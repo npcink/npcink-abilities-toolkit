@@ -5578,3 +5578,13 @@ msgstr "此入口可通过 REST 发现，未标记为默认 MCP 入口。"
 #: includes/Admin/Catalog_Presentation.php
 msgid "Entry registered without REST or MCP exposure."
 msgstr "此入口已注册，未标记为通过 REST 或 MCP 公开。"
+
+#: includes/Support/Site_Settings.php
+#, php-format
+msgid "Homepage: %s"
+msgstr "主页：%s"
+
+#: includes/Support/Site_Settings.php
+#, php-format
+msgid "Posts page: %s"
+msgstr "文章页：%s"

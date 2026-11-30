@@ -546,6 +546,7 @@ final class Core_WordPress_Read_Definitions {
 				'capability'       => 'edit_posts',
 				'contract_version' => 'v1',
 				'source'           => 'official',
+				'meta'             => Smart_Ask_Read_Metadata::published_count(),
 				'input_schema'     => array(
 					'type'       => 'object',
 					'properties' => array(

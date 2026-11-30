@@ -33,7 +33,7 @@ final class Core_Read_Package {
 	use Content_Intent_Router_Read_Methods;
 	use Content_Inventory_Read_Methods;
 	use Content_Refresh_SEO_Read_Methods;
-	use Diagnostics_Read_Methods;
+	use Diagnostics_Read_Methods, Read_Traits\Environment_Snapshot_Methods;
 	use Gutenberg_Block_Capability_Catalog_Read_Methods;
 	use Gutenberg_Composer_Repair_Read_Methods;
 	use Gutenberg_Recipe_Evaluation_Read_Methods;
@@ -136,6 +136,7 @@ final class Core_Read_Package {
 		return array(
 			'npcink-abilities-toolkit/wp-diagnostics-summary',
 			'npcink-abilities-toolkit/wp-ops-diagnostics-detail',
+			'npcink-abilities-toolkit/get-environment-snapshot',
 			'npcink-abilities-toolkit/list-workflow-recipes',
 			'npcink-abilities-toolkit/get-workflow-recipe',
 		);
@@ -3132,7 +3133,7 @@ final class Core_Read_Package {
 				'user_password_hashes',
 				'api_keys',
 			),
-		);
+		) + $this->collect_optional_opcache_diagnostics( $this->read_bool_input( $input, 'include_opcache', false ) );
 	}
 
 	/**

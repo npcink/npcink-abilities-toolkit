@@ -1212,6 +1212,20 @@
             "family": "success_envelope",
             "runtime_verified": true
         },
+        "npcink-abilities-toolkit/get-environment-snapshot": {
+            "keys": [
+                "observed_at",
+                "runtime",
+                "theme",
+                "plugins",
+                "volume",
+                "cache_and_debug",
+                "load",
+                "opcache"
+            ],
+            "family": "raw",
+            "runtime_verified": false
+        },
         "npcink-abilities-toolkit/wp-diagnostics-summary": {
             "keys": [
                 "summary_version",
@@ -1245,6 +1259,7 @@
                 "current_user",
                 "php",
                 "object_cache",
+                "opcache",
                 "rewrite",
                 "https",
                 "server",

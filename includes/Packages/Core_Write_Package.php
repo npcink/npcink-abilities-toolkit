@@ -11,6 +11,7 @@ use Npcink_Abilities_Toolkit\Registry\Ability_Registrar;
 use Npcink_Abilities_Toolkit\Registry\Category_Registrar;
 use Npcink_Abilities_Toolkit\Support\Cloud_Derivative_Artifact;
 use Npcink_Abilities_Toolkit\Support\Gutenberg_Block_Document;
+use Npcink_Abilities_Toolkit\Support\Site_Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -401,6 +402,43 @@ final class Core_Write_Package {
 					array( 'target_type', 'target_name', 'updated', 'value_type', 'impact_ranges', 'patch_preview', 'dry_run' )
 				),
 				'execute_callback' => array( $this, 'patch_setting_value' ),
+			),
+			Site_Settings::ABILITY => array(
+				'label'            => __( 'Change one WordPress setting' ),
+				'description'      => __( 'Updates one supported site setting if its current value still matches the review.' ),
+				'category'         => 'npcink-abilities-toolkit-write',
+				'capability'       => 'manage_options',
+				'required_scopes'  => array( 'site.write' ),
+				'channels'         => array( 'agent' ),
+				'meta'             => array( 'show_in_rest' => true ),
+				'input_schema'     => $this->schema(
+					array(
+						'setting'  => array( 'type' => 'string', 'enum' => array_keys( Site_Settings::catalog() ) ),
+						'expected' => array( 'type' => 'string', 'maxLength' => 512 ),
+						'value'    => array( 'type' => 'string', 'maxLength' => 512 ),
+					),
+					array( 'setting', 'expected', 'value' )
+				),
+				'output_schema'    => array( 'type' => 'object', 'additionalProperties' => true ),
+				'execute_callback' => array( $this, 'set_site_setting' ),
+			),
+			'npcink-abilities-toolkit/set-site-timezone' => array(
+				'label'            => __( 'Set Site Time Zone', 'npcink-abilities-toolkit' ),
+				'description'      => __( 'Changes only the current site time zone after approval, if it still matches the reviewed value.', 'npcink-abilities-toolkit' ),
+				'category'         => 'npcink-abilities-toolkit-write',
+				'capability'       => 'manage_options',
+				'required_scopes'  => array( 'site.write' ),
+				'channels'         => array( 'agent' ),
+				'meta'             => array( 'show_in_rest' => true ),
+				'input_schema'     => $this->schema(
+					array(
+						'expected_timezone' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 64 ),
+						'timezone'          => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 64 ),
+					),
+					array( 'expected_timezone', 'timezone' )
+				),
+				'output_schema'    => array( 'type' => 'object', 'additionalProperties' => true ),
+				'execute_callback' => array( $this, 'set_site_timezone' ),
 			),
 				'npcink-abilities-toolkit/update-post-blocks' => array(
 				'label'           => __( 'Update Post Blocks', 'npcink-abilities-toolkit' ),
@@ -1831,6 +1869,75 @@ final class Core_Write_Package {
 		$payload['dry_run'] = false;
 		unset( $payload['preview'] );
 		return $payload;
+	}
+
+	/**
+	 * Updates one reviewed scalar setting after Core authorization.
+	 *
+	 * @param mixed $input Ability input.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function set_site_setting( $input ) {
+		$input = is_array( $input ) ? $input : array();
+		if ( ! is_string( $input['expected'] ?? null ) ) {
+			return new \WP_Error( 'npcink_setting_review_required', '', array( 'status' => 400 ) );
+		}
+		$review = Site_Settings::review( $input );
+		if ( is_wp_error( $review ) ) {
+			return $review;
+		}
+		$result = array( 'setting' => $review['setting'], 'updated' => false, 'dry_run' => false );
+		if ( $this->should_dry_run( $input ) ) {
+			return $this->dry_run_payload( $result );
+		}
+		$allowed = $this->assert_commit_allowed( Site_Settings::ABILITY, $input );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		if ( $review['before'] !== $review['after'] ) {
+			if ( ! Site_Settings::save( $review ) ) {
+				return new \WP_Error( 'npcink_setting_unverified', '', array( 'status' => 409 ) );
+			}
+			$result['updated'] = true;
+		}
+		return $result;
+	}
+
+	/**
+	 * Updates the current site's named time zone with a reviewed old value.
+	 *
+	 * @param mixed $input Ability input.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function set_site_timezone( $input ) {
+		if ( ! Site_Settings::can_review( 'timezone_string', 'general' ) ) {
+			return new \WP_Error( 'npcink_timezone_permission_denied', __( 'You cannot change this site setting.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
+		}
+		$target   = $input['timezone'] ?? null;
+		$expected = $input['expected_timezone'] ?? null;
+		if ( ! is_string( $target ) || ! is_string( $expected ) || ! in_array( $target, \DateTimeZone::listIdentifiers(), true ) ) {
+			return new \WP_Error( 'npcink_timezone_invalid', __( 'Choose a valid named time zone.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
+		$before = wp_timezone_string();
+		if ( $expected !== $before ) {
+			return new \WP_Error( 'npcink_timezone_changed', __( 'The site time zone changed. Review its current value before trying again.', 'npcink-abilities-toolkit' ), array( 'status' => 409 ) );
+		}
+		$result = array( 'before' => $before, 'timezone' => $target, 'updated' => false, 'dry_run' => false );
+		if ( $this->should_dry_run( $input ) ) {
+			return $this->dry_run_payload( $result );
+		}
+		$allowed = $this->assert_commit_allowed( 'npcink-abilities-toolkit/set-site-timezone', $input );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		if ( $target !== $before ) {
+			update_option( 'timezone_string', $target );
+			if ( $target !== wp_timezone_string() ) {
+				return new \WP_Error( 'npcink_timezone_unverified', __( 'The new time zone could not be verified.', 'npcink-abilities-toolkit' ), array( 'status' => 500 ) );
+			}
+			$result['updated'] = true;
+		}
+		return $result;
 	}
 
 	/**
