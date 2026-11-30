@@ -53,6 +53,21 @@ site-owner choice that a host filter cannot widen:
   for the built-in `patch-setting-value` ability. It receives and returns an
   array with `option` and `theme_mod` name lists. It defaults to no permitted
   targets; hosts must opt in only to reviewed, non-sensitive settings.
+
+The separate `npcink-abilities-toolkit/set-site-setting` ability updates one
+core setting from `Support\Site_Settings::catalog()`. Input is
+`setting`, `expected`, and `value` (strings, including an empty reviewed value
+when appropriate). It defaults to dry-run, requires `manage_options` plus the
+native settings page capability, requires host approval to commit, rejects
+stale expected values, and verifies the saved value. It does not broaden
+`patch-setting-value` or accept arbitrary options.
+
+`site_icon` accepts an eligible readable square image attachment ID or `0` to
+remove the icon. `homepage` binds the mode, homepage ID, and posts-page ID as
+`posts:<front>:<posts>` or `page:<front>:<posts>`. Static pages must be published,
+unprotected and distinct. Changing the mode to latest posts preserves saved
+page IDs. Toolkit verifies the entire tuple and attempts to restore values it
+changed if a later option fails verification.
 - `npcink_abilities_toolkit_is_sensitive_post_meta_key`: marks a post-meta key
   as non-exportable. Built-in credential-like key names are blocked by default;
   hosts can mark additional site-specific keys as sensitive.

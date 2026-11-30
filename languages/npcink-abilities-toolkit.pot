@@ -4891,3 +4891,13 @@ msgstr ""
 #: includes/Admin/Catalog_Presentation.php
 msgid "Entry registered without REST or MCP exposure."
 msgstr ""
+
+#: includes/Support/Site_Settings.php
+#, php-format
+msgid "Homepage: %s"
+msgstr ""
+
+#: includes/Support/Site_Settings.php
+#, php-format
+msgid "Posts page: %s"
+msgstr ""
