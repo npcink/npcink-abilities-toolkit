@@ -122,6 +122,13 @@ surface. `npcink_abilities_toolkit_get_registered()` and the Toolkit contract
 endpoint are inspection aids for hosts; they must not become a second
 authoritative ability registry or control plane.
 
+`meta.npcink_smart_ask.outbound=summary_v1` is an explicit output review marker
+for Toolkit-owned read abilities whose schema fields are suitable for Cloud
+question answering. It does not replace WordPress permissions or enable MCP.
+Optional `meta.npcink_smart_ask.input_schema` narrows the input for this
+consumer (for example, counting only published posts and pages). The generic
+ops detail and log reads are not marked for outbound use.
+
 ## Risk And Governance
 
 - `risk_level`

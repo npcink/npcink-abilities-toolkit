@@ -260,6 +260,14 @@ npcink_abilities_toolkit_assert_same( 50, $package_abilities['npcink-abilities-t
 npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_log_contents']['default'] ?? null, 'ops diagnostics does not include log contents by default' );
 npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_current_user']['default'] ?? null, 'ops diagnostics omits current user details by default' );
 npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_database']['default'] ?? null, 'ops diagnostics omits database table status by default' );
+npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_opcache']['default'] ?? null, 'ops diagnostics requires explicit OPcache opt-in' );
+$ops_ask = $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['meta']['npcink_smart_ask'];
+npcink_abilities_toolkit_assert_same( 'report_v1', $ops_ask['local']['format'], 'ops diagnostics declares local display through WordPress Abilities API' );
+$cron_report = $ops_ask['local']['sections']['cron_events'];
+npcink_abilities_toolkit_assert_same( array( 'next_run_gmt' ), array_keys( $cron_report['site_time_columns'] ), 'only the UTC schedule column requests site-time rendering' );
+npcink_abilities_toolkit_assert_true( str_contains( $cron_report['columns']['next_run_gmt'], 'UTC' ), 'older consumers retain an accurate UTC heading' );
+npcink_abilities_toolkit_assert_same( array( 'plugins', 'database', 'cron_events', 'opcache' ), array_keys( $ops_ask['summary_fields'] ), 'ops diagnostics permits only selected aggregate groups for Cloud' );
+npcink_abilities_toolkit_assert_true( ! isset( $ops_ask['input_schema']['properties']['profile'] ) && ! isset( $ops_ask['input_schema']['properties']['include_log_contents'] ), 'Cloud cannot choose a diagnostic profile or raw logs' );
 npcink_abilities_toolkit_assert_true( ! isset( $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_log_tail'] ), 'ops diagnostics uses one log contents control' );
 npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_inactive_plugins']['default'] ?? null, 'ops diagnostics omits inactive plugin rows by default' );
 npcink_abilities_toolkit_assert_same( false, $package_abilities['npcink-abilities-toolkit/wp-ops-diagnostics-detail']['input_schema']['properties']['include_plugin_updates']['default'] ?? null, 'ops diagnostics omits plugin update rows by default' );
@@ -860,7 +868,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	);
 	$media_governance_definitions = Media_Governance_Read_Definitions::definitions( $core_read_package );
 	npcink_abilities_toolkit_assert_same( $media_governance_definition_ids, array_keys( $media_governance_definitions ), 'media governance definition provider owns the expected 24 definitions in stable source order' );
-	npcink_abilities_toolkit_assert_same( 112, count( $core_read_definition_ids ), 'core read package exposes 112 definitions after removing redundant entrypoints' );
+	npcink_abilities_toolkit_assert_same( 113, count( $core_read_definition_ids ), 'core read package adds one environment snapshot to the consolidated read definitions' );
 	npcink_abilities_toolkit_assert_same( array_keys( Core_Read_Pack_Classifier::known_pack_map() ), $core_read_definition_ids, 'core read package preserves the classifier map as the complete public order' );
 	npcink_abilities_toolkit_assert_true( false !== strpos( $core_read_package_source, 'Media_Governance_Read_Definitions::definitions( $this )' ), 'core read package composes media governance definitions through the dedicated provider' );
 	foreach ( $media_governance_definition_ids as $media_ability_id ) {
@@ -869,12 +877,13 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	}
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/site-info', $core_read_definition_ids[0] ?? '', 'core read definitions keep site-info first after provider split' );
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/wp-diagnostics-summary', $core_read_definition_ids[1] ?? '', 'core read definitions keep diagnostics second after provider split' );
-	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/wp-ops-diagnostics-detail', $core_read_definition_ids[2] ?? '', 'core read definitions keep ops diagnostics after diagnostics summary' );
-	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-workflow-recipes', $core_read_definition_ids[3] ?? '', 'core read definitions keep workflow list after diagnostics' );
-	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/get-workflow-recipe', $core_read_definition_ids[4] ?? '', 'core read definitions keep workflow get after workflow list' );
-	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-types', $core_read_definition_ids[5] ?? '', 'core read definitions keep post types after workflow definitions' );
-		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-media', $core_read_definition_ids[7] ?? '', 'core read definitions keep media governance order after provider split' );
-		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[8] ?? '', 'core read definitions keep media URL resolver near media inventory' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/get-environment-snapshot', $core_read_definition_ids[2] ?? '', 'core read definitions group environment snapshots with diagnostics' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/wp-ops-diagnostics-detail', $core_read_definition_ids[3] ?? '', 'core read definitions keep ops diagnostics after environment snapshot' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-workflow-recipes', $core_read_definition_ids[4] ?? '', 'core read definitions keep workflow list after diagnostics' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/get-workflow-recipe', $core_read_definition_ids[5] ?? '', 'core read definitions keep workflow get after workflow list' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-types', $core_read_definition_ids[6] ?? '', 'core read definitions keep post types after workflow definitions' );
+		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-media', $core_read_definition_ids[8] ?? '', 'core read definitions keep media governance order after provider split' );
+		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[9] ?? '', 'core read definitions keep media URL resolver near media inventory' );
 	$taxonomy_suggest_index = array_search( 'npcink-abilities-toolkit/suggest-post-taxonomy-terms', $core_read_definition_ids, true );
 	$taxonomy_review_index = array_search( 'npcink-abilities-toolkit/build-taxonomy-tag-review-set', $core_read_definition_ids, true );
 	$metadata_plan_index = array_search( 'npcink-abilities-toolkit/resolve-post-metadata-plan', $core_read_definition_ids, true );

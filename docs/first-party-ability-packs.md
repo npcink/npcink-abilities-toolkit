@@ -315,6 +315,15 @@ Abilities:
 
 - `npcink-abilities-toolkit/wp-diagnostics-summary`
 - `npcink-abilities-toolkit/wp-ops-diagnostics-detail`
+- `npcink-abilities-toolkit/get-environment-snapshot`
+
+The snapshot runs only the requested sections (`runtime`, `theme`, `plugins`,
+`volume`, `cache_and_debug`, `load`, `opcache`). It owns the environment reads
+previously used by Toolbox and returns an observation time. Load is the
+1/5/15-minute average visible to PHP, not a site CPU percentage. OPcache is
+limited to the request-serving cache's summary, with unavailable distinct
+from disabled, and no script paths or reset operation. The Toolbox plugin-list
+limit hook remains compatible. The snapshot is outside default MCP exposure.
 
 The detail ability is the support-facing follow-up surface for bounded plugin
 rows, caller permissions, log severity summaries, optional structured log
@@ -323,6 +332,30 @@ hints, top repeated log messages, cache/rewrite/HTTPS, database/cron/server
 state, content type/role/widget/block-theme inventories, search/integration
 hints, and SEO/security/performance summaries. Inactive plugin rows are omitted
 by default and can be requested explicitly for deeper conflict diagnosis.
+
+For a local inventory, request `include_plugins` and the desired plugin
+groups; versions come from WordPress plugin metadata. `include_database`
+returns `scope: current_database` and estimated data-plus-index bytes for that
+database, which may also contain other sites' tables. It does not measure query
+speed. `include_cron_events` reports `due_events_total` across the queue and
+`is_due` on each returned event. The event list is bounded by `max_cron_events`
+and identifies truncation; due status describes the queue, not execution history.
+`include_opcache` is off in all profiles unless explicitly requested. It adds
+request-serving PHP cache memory, keys, hit/miss counts and restart counters.
+CLI reports this section as unavailable. No script paths or reset operation are
+included.
+
+Smart Ask can discover the `npcink_smart_ask.local` report on this ability:
+`report_v1` supplies aliases, fixed arguments, section labels, visible scalar
+fields and optional table columns. A section may declare `site_time_columns`,
+a map of existing column keys to site-time headings for raw UTC
+`Y-m-d H:i:s` values. Consumers which support it format those cells in the
+WordPress site timezone. The underlying UTC values and fallback headings stay
+unchanged for older consumers. This uses the same ability permissions and
+schema. The separately declared `summary_fields` permits only the listed
+numeric or boolean aggregates for Cloud. The local table rows, addresses,
+admin URLs, credentials and log contents are excluded. Tools which only
+request the local report do not need a Cloud connection.
 
 ## Workflow Definition Pack
 

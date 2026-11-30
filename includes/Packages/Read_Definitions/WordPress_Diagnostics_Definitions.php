@@ -7,13 +7,9 @@
 
 namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
-/**
- * Provides redacted WordPress diagnostics read ability definitions.
- */
+/** Provides redacted WordPress diagnostics read ability definitions. */
 final class WordPress_Diagnostics_Definitions {
 	/**
 	 * Returns diagnostics ability definitions.
@@ -79,6 +75,7 @@ final class WordPress_Diagnostics_Definitions {
 				'capability'       => 'manage_options',
 				'contract_version' => 'v1',
 				'source'           => 'official',
+				'meta'             => Smart_Ask_Read_Metadata::operations_diagnostics(),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -93,6 +90,7 @@ final class WordPress_Diagnostics_Definitions {
 						'include_current_user'   => array( 'type' => 'boolean', 'default' => false ),
 						'include_php'            => array( 'type' => 'boolean', 'default' => true ),
 						'include_object_cache'   => array( 'type' => 'boolean', 'default' => true ),
+						'include_opcache'        => array( 'type' => 'boolean', 'default' => false ),
 						'include_rewrite'        => array( 'type' => 'boolean', 'default' => true ),
 						'include_https'          => array( 'type' => 'boolean', 'default' => true ),
 						'include_server'         => array( 'type' => 'boolean', 'default' => true ),
@@ -131,6 +129,7 @@ final class WordPress_Diagnostics_Definitions {
 						'current_user'   => array( 'type' => 'object' ),
 						'php'            => array( 'type' => 'object' ),
 						'object_cache'   => array( 'type' => 'object' ),
+						'opcache'        => array( 'type' => 'object' ),
 						'rewrite'        => array( 'type' => 'object' ),
 						'https'          => array( 'type' => 'object' ),
 						'server'         => array( 'type' => 'object' ),
@@ -155,6 +154,6 @@ final class WordPress_Diagnostics_Definitions {
 				),
 				'execute_callback' => array( $callbacks, 'wp_ops_diagnostics_detail' ),
 			),
-		);
+		) + Environment_Snapshot_Definition::definitions( $callbacks );
 	}
 }

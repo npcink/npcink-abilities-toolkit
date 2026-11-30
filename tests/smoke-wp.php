@@ -802,6 +802,16 @@ $diagnostics_run_request->set_query_params( array( 'input' => array() ) );
 	npcink_abilities_toolkit_smoke_assert( isset( $ops_diagnostics_run_data['database']['included'] ) && false === $ops_diagnostics_run_data['database']['included'], 'Ops diagnostics omits database table status by default.' );
 	npcink_abilities_toolkit_smoke_assert( isset( $ops_diagnostics_run_data['plugins']['included'] ) && false === $ops_diagnostics_run_data['plugins']['included'], 'Ops diagnostics summary profile omits plugin rows by default.' );
 	npcink_abilities_toolkit_smoke_assert( isset( $ops_diagnostics_run_data['error_log']['included'] ) && false === $ops_diagnostics_run_data['error_log']['included'], 'Ops diagnostics summary profile omits error log inspection by default.' );
+	npcink_abilities_toolkit_smoke_assert( ! array_key_exists( 'opcache', $ops_diagnostics_run_data ), 'Ops diagnostics default response omits OPcache.' );
+
+	$ops_local_request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/npcink-abilities-toolkit/wp-ops-diagnostics-detail/run' );
+	$ops_local_request->set_query_params( array( 'input' => array( 'include_database' => true, 'include_cron_events' => true, 'max_cron_events' => 1, 'include_opcache' => true ) ) );
+	$ops_local_response = rest_do_request( $ops_local_request );
+	$ops_local_data = $ops_local_response->get_data();
+	$ops_cron = $ops_local_data['cron_events'] ?? array();
+	npcink_abilities_toolkit_smoke_assert( 200 === (int) $ops_local_response->get_status() && 'current_database' === ( $ops_local_data['database']['scope'] ?? '' ), 'Ops diagnostics reports the database estimate scope.' );
+	npcink_abilities_toolkit_smoke_assert( isset( $ops_cron['due_events_total'], $ops_cron['truncated'] ) && $ops_cron['due_events_total'] <= $ops_cron['scheduled_events_total'] && $ops_cron['returned_events_count'] <= 1, 'Ops diagnostics returns queue totals separately from bounded event rows.' );
+	npcink_abilities_toolkit_smoke_assert( 'request_serving_php' === ( $ops_local_data['opcache']['scope'] ?? '' ) && false === ( $ops_local_data['opcache']['available'] ?? null ), 'CLI smoke does not report OPcache of the request-serving PHP process.' );
 
 	$ops_diagnostics_detail_request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/npcink-abilities-toolkit/wp-ops-diagnostics-detail/run' );
 	$ops_diagnostics_detail_request->set_query_params( array( 'input' => array( 'profile' => 'detail', 'max_cron_events' => 5, 'max_plugins_per_group' => 5 ) ) );

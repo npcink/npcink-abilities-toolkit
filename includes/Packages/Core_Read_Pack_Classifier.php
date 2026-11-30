@@ -40,13 +40,13 @@ final class Core_Read_Pack_Classifier {
 	 *
 	 * This map is the stable split point for future source-file extraction. Keep
 	 * new built-in read abilities here instead of relying on name heuristics.
-	 *
 	 * @return array<string,string>
 	 */
 	public static function known_pack_map() {
 			return array(
 				'npcink-abilities-toolkit/site-info'                                => 'core_wordpress_read',
 				'npcink-abilities-toolkit/wp-diagnostics-summary'        => 'wordpress_diagnostics',
+				'npcink-abilities-toolkit/get-environment-snapshot'      => 'wordpress_diagnostics',
 				'npcink-abilities-toolkit/wp-ops-diagnostics-detail'     => 'wordpress_diagnostics',
 				'npcink-abilities-toolkit/list-workflow-recipes'          => 'workflow_definitions',
 				'npcink-abilities-toolkit/get-workflow-recipe'            => 'workflow_definitions',

@@ -19,6 +19,8 @@ Abilities declare authorization surfaces through `required_scope` /
   expected to check the declared scope in addition to the WordPress
   capability. All write and destructive abilities are scope-gated.
 - **Capability-gated** (`required_scope` and `required_scopes` both empty):
+  `get-environment-snapshot` uses `manage_options`, like the other optional
+  diagnostics reads. It does not grant a connector scope or MCP exposure.
   the WordPress capability is the only authorization surface and there is no
   host-side scope expectation. An empty scope is therefore a deliberate
   decision, not an omission: `composer check:contracts` enforces that every

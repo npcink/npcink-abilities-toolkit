@@ -490,6 +490,7 @@ function npcink_abilities_toolkit_contract_audit_scope_semantics( array $abiliti
 	$capability_gated = array(
 		'npcink-abilities-toolkit/wp-diagnostics-summary',
 		'npcink-abilities-toolkit/wp-ops-diagnostics-detail',
+		'npcink-abilities-toolkit/get-environment-snapshot', // Read-only diagnostics guarded by manage_options.
 		'npcink-abilities-toolkit/list-workflow-recipes',
 		'npcink-abilities-toolkit/get-workflow-recipe',
 		'npcink-abilities-toolkit/list-post-types',

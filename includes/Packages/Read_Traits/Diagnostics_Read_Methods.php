@@ -694,6 +694,7 @@ private function build_database_diagnostics_detail() {
 		'available'               => $available,
 		'engine'                  => $engine,
 		'version'                 => $version,
+		'scope'                   => 'current_database',
 		'server_info'             => $server_info,
 		'table_count'             => $table_count,
 		'estimated_size_bytes'    => is_array( $tables ) ? $total_size_bytes : null,
@@ -733,56 +734,6 @@ private function read_database_table_status_rows() {
 	}
 
 	return $rows;
-}
-
-/**
- * Builds bounded cron event diagnostics.
- *
- * @param int $max_events Maximum number of events to include.
- * @return array<string,mixed>
- */
-private function build_cron_events_diagnostics_detail( $max_events ) {
-	$total = 0;
-	$events = array();
-	$cron_array = function_exists( '_get_cron_array' ) ? _get_cron_array() : array();
-	$cron_array = is_array( $cron_array ) ? $cron_array : array();
-	ksort( $cron_array );
-
-	foreach ( $cron_array as $timestamp => $hooks ) {
-		$timestamp = absint( $timestamp );
-		if ( ! is_array( $hooks ) ) {
-			continue;
-		}
-		foreach ( $hooks as $hook => $instances ) {
-			if ( ! is_array( $instances ) ) {
-				continue;
-			}
-			foreach ( $instances as $instance ) {
-				++$total;
-				if ( count( $events ) >= $max_events ) {
-					continue;
-				}
-				$instance = is_array( $instance ) ? $instance : array();
-				$args = isset( $instance['args'] ) && is_array( $instance['args'] ) ? $instance['args'] : array();
-				$events[] = array(
-					'hook'         => sanitize_key( (string) $hook ),
-					'next_run_gmt' => $timestamp > 0 ? gmdate( 'Y-m-d H:i:s', $timestamp ) : '',
-					'schedule'     => sanitize_key( (string) ( $instance['schedule'] ?? '' ) ),
-					'interval'     => absint( $instance['interval'] ?? 0 ),
-					'args_count'   => count( $args ),
-				);
-			}
-		}
-	}
-
-	return array(
-		'included'               => true,
-		'disabled'               => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
-		'scheduled_events_total' => $total,
-		'returned_events_count'  => count( $events ),
-		'events'                 => $events,
-		'args_redacted'          => true,
-	);
 }
 
 /**
