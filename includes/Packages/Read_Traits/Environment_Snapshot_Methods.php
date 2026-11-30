@@ -49,7 +49,7 @@ trait Environment_Snapshot_Methods {
 	/** @return array<string,mixed> */
 	private function collect_system_load(): array {
 		$load = function_exists( 'sys_getloadavg' ) ? sys_getloadavg() : false;
-		if ( ! is_array( $load ) || ! isset( $load[0], $load[1], $load[2] ) ) {
+		if ( false === $load ) {
 			return array( 'available' => false );
 		}
 		return array(
@@ -119,7 +119,7 @@ trait Environment_Snapshot_Methods {
 		$wp_version = function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'version' ) : '';
 		$php_full   = PHP_VERSION;
 		$parts      = explode( '.', $php_full );
-		$php_mm     = isset( $parts[0], $parts[1] ) ? ( $parts[0] . '.' . $parts[1] ) : $php_full;
+		$php_mm     = isset( $parts[1] ) ? ( $parts[0] . '.' . $parts[1] ) : $php_full;
 		if ( isset( $parts[2] ) && '' !== $parts[2] ) {
 			$patch  = preg_replace( '/[^0-9].*$/', '', (string) $parts[2] );
 			$php_mm = $php_mm . ( '' !== (string) $patch ? ( '.' . $patch ) : '' );
@@ -131,7 +131,7 @@ trait Environment_Snapshot_Methods {
 		$uploads_writable = null;
 		if ( function_exists( 'wp_upload_dir' ) ) {
 			$uploads = wp_upload_dir( null, false, true );
-			if ( is_array( $uploads ) && empty( $uploads['error'] ) && isset( $uploads['basedir'] ) && is_string( $uploads['basedir'] ) ) {
+			if ( empty( $uploads['error'] ) ) {
 				$uploads_writable = is_writable( $uploads['basedir'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- boolean only; path never returned.
 			}
 		}
@@ -157,11 +157,9 @@ trait Environment_Snapshot_Methods {
 		$version = '';
 		if ( function_exists( 'wp_get_theme' ) ) {
 			$theme = wp_get_theme();
-			if ( is_object( $theme ) && method_exists( $theme, 'get' ) ) {
-				$version = (string) $theme->get( 'Version' );
-				if ( '' === $slug && method_exists( $theme, 'get_stylesheet' ) ) {
-					$slug = (string) $theme->get_stylesheet();
-				}
+			$version = (string) $theme->get( 'Version' );
+			if ( '' === $slug ) {
+				$slug = (string) $theme->get_stylesheet();
 			}
 		}
 
@@ -186,7 +184,7 @@ trait Environment_Snapshot_Methods {
 				continue;
 			}
 			$slug = dirname( $file );
-			if ( '.' === $slug || '' === $slug ) {
+			if ( '.' === $slug ) {
 				$slug = preg_replace( '/\.php$/', '', basename( $file ) );
 			}
 			$rows[] = array(
@@ -197,7 +195,7 @@ trait Environment_Snapshot_Methods {
 		usort(
 			$rows,
 			static function ( array $a, array $b ): int {
-				return strcmp( (string) ( $a['slug'] ?? '' ), (string) ( $b['slug'] ?? '' ) );
+				return strcmp( $a['slug'], $b['slug'] );
 			}
 		);
 		$total     = count( $rows );
@@ -206,7 +204,7 @@ trait Environment_Snapshot_Methods {
 
 		$slugs      = array_map(
 			static function ( array $row ): string {
-				return (string) ( $row['slug'] ?? '' );
+				return $row['slug'];
 			},
 			$rows
 		);
@@ -238,20 +236,19 @@ trait Environment_Snapshot_Methods {
 		if ( function_exists( 'wp_count_posts' ) ) {
 			$pc    = wp_count_posts( 'post' );
 			$pg    = wp_count_posts( 'page' );
-			$posts = is_object( $pc ) ? max( 0, (int) ( $pc->publish ?? 0 ) ) : 0;
-			$pages = is_object( $pg ) ? max( 0, (int) ( $pg->publish ?? 0 ) ) : 0;
+			$posts = max( 0, (int) ( $pc->publish ?? 0 ) );
+			$pages = max( 0, (int) ( $pg->publish ?? 0 ) );
 		}
 		if ( function_exists( 'wp_count_attachments' ) ) {
-			$att = wp_count_attachments();
-			if ( is_object( $att ) ) {
-				foreach ( get_object_vars( $att ) as $n ) {
-					$media += max( 0, (int) $n );
-				}
+			foreach ( get_object_vars( wp_count_attachments() ) as $n ) {
+				$media += max( 0, (int) $n );
 			}
 		}
 
 		$cron_count = null;
 		if ( function_exists( '_get_cron_array' ) ) {
+			// WordPress returns persisted Cron data; individual rows may be malformed.
+			/** @var array<mixed>|false $cron */
 			$cron = _get_cron_array();
 			if ( is_array( $cron ) ) {
 				$n = 0;
@@ -309,6 +306,8 @@ trait Environment_Snapshot_Methods {
 		$due_total = 0;
 		$observed_at = time();
 		$events = array();
+		// Validate the persisted option before reading its nested event records.
+		/** @var array<mixed>|false $cron_array */
 		$cron_array = function_exists( '_get_cron_array' ) ? _get_cron_array() : array();
 		$cron_array = is_array( $cron_array ) ? $cron_array : array();
 		ksort( $cron_array );
