@@ -53,13 +53,19 @@
 		$custom_draft_url = get_permalink( $custom_id );
 		$custom_by_id = $resolve->execute( array( 'url' => $custom_draft_url ) );
 		$assert( 'resolved' === $custom_by_id['resolution'] && $custom_id === $custom_by_id['candidates'][0]['post_id'], 'A generated custom draft permalink resolves to the correct type and ID.' );
-		$public_slug = sanitize_title( 'Public ' . $title );
+		$duplicate_drafts = array();
 		if ( ! get_option( 'permalink_structure' ) ) {
 			for ( $i = 0; $i < 51; ++$i ) {
-				$hierarchy_ids[] = $create( array( 'post_type' => $type, 'post_name' => $public_slug ) );
+				$duplicate_drafts[] = $create( array( 'post_type' => $type ) );
 			}
 		}
 		$public_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => 'Public ' . $title ) );
+		$public_slug = get_post_field( 'post_name', $public_custom_id );
+		foreach ( $duplicate_drafts as $draft_id ) {
+			$hierarchy_ids[] = $draft_id;
+			wp_update_post( array( 'ID' => $draft_id, 'post_name' => $public_slug ) );
+			$assert( $draft_id < $public_custom_id && $public_slug === get_post_field( 'post_name', $draft_id ), 'An older draft shares the published custom post slug.' );
+		}
 		wp_update_post( array( 'ID' => $public_custom_id, 'post_parent' => $own_id ) );
 		$public_by_url = $resolve->execute( array( 'url' => get_permalink( $public_custom_id ) ) );
 		$assert( 'resolved' === $public_by_url['resolution'] && $public_custom_id === $public_by_url['candidates'][0]['post_id'], 'A generated custom published permalink resolves with plain or pretty permalinks.' );
