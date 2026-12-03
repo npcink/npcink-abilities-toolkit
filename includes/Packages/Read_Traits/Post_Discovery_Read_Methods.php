@@ -104,7 +104,7 @@ trait Post_Discovery_Read_Methods {
 			}
 			$candidates[] = array(
 				'post_id'   => $post->ID,
-				'title'     => sanitize_text_field( $post->post_title ),
+				'title'     => $post->post_title,
 				'post_type' => $post->post_type,
 				'status'    => $post->post_status,
 				'edit_link' => (string) get_edit_post_link( $post->ID, 'raw' ),
@@ -153,6 +153,9 @@ trait Post_Discovery_Read_Methods {
 
 		$home_path = trailingslashit( $home['path'] ?? '/' );
 		$path = $parts['path'] ?? '/';
+		if ( untrailingslashit( $home_path ) !== $path && ! str_starts_with( $path, $home_path ) ) {
+			return array();
+		}
 		$is_index = in_array( $path, array( $home_path, untrailingslashit( $home_path ), $home_path . 'index.php' ), true );
 		$query_string = $parts['query'] ?? '';
 		if ( '' !== $query_string ) {
@@ -178,7 +181,7 @@ trait Post_Discovery_Read_Methods {
 		if ( preg_match( '/\A(p|page_id)=([1-9][0-9]*)\z/', $query, $match ) ) {
 			$id = filter_var( $match[2], FILTER_VALIDATE_INT );
 			if ( false !== $id ) {
-				return 'page_id' === $match[1] ? array( 'id' => $id, 'type' => 'page' ) : array( 'id' => $id );
+				return array( 'id' => $id, 'type' => 'page_id' === $match[1] ? 'page' : 'post' );
 			}
 			return array();
 		}

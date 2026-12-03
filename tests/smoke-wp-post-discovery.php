@@ -83,6 +83,19 @@
 			$assert( $by_url === $resolve->execute( array( 'url' => $equivalent_url, 'post_type' => 'post' ) ), 'The home authority is canonicalized for an equivalent host and default port.' );
 		}
 		$assert( 'not_found' === $resolve->execute( array( 'url' => home_url( '/?page_id=' . $own_id ) ) )['resolution'], 'A page selector must identify a page.' );
+		$assert( 'not_found' === $resolve->execute( array( 'url' => home_url( '/?p=' . $custom_id ) ) )['resolution'], 'A bare post selector does not resolve a custom type.' );
+		$original_home = home_url();
+		$subdirectory_home = static function () use ( $original_home ) {
+			return $original_home . '/blog';
+		};
+		add_filter( 'pre_option_home', $subdirectory_home );
+		try {
+			$assert( is_wp_error( $resolve->execute( array( 'url' => $original_home . '/blogger/example/' ) ) ), 'A sibling path with the same prefix is outside the site.' );
+			$subdirectory_target = $resolve->execute( array( 'url' => $original_home . '/blog/?p=' . $own_id ) );
+			$assert( 'resolved' === $subdirectory_target['resolution'] && $own_id === $subdirectory_target['candidates'][0]['post_id'], 'An index permalink under the site path remains valid.' );
+		} finally {
+			remove_filter( 'pre_option_home', $subdirectory_home );
+		}
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?p=invalid' ) ) ) ), 'A non-numeric plain permalink selector is rejected.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?s=editorial' ) ) ) ), 'A site search URL does not resolve to a post.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/content/?preview=true' ) ) ) ), 'A non-index URL with query parameters is not treated as a canonical permalink.' );
@@ -103,6 +116,7 @@
 		}
 		$padded = $resolve->execute( array( 'title' => ' ' . $title ) );
 		$assert( 'inconclusive' === $padded['resolution'] && array( $padded_id ) === array_column( $padded['candidates'], 'post_id' ), 'Only the title with the requested leading space matches.' );
+		$assert( ' ' . $title === $padded['candidates'][0]['title'], 'Candidate responses preserve the literal stored title.' );
 		$slug = sanitize_title( $title );
 		$slug_limit = '';
 		$capture_limit = static function ( $limit, $query ) use ( $slug, &$slug_limit ) {
