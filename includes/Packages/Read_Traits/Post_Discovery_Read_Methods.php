@@ -99,6 +99,9 @@ trait Post_Discovery_Read_Methods {
 				continue;
 			}
 			$permalink = esc_url_raw( (string) get_permalink( $post->ID ) );
+			if ( isset( $url_target['url'] ) && untrailingslashit( $url_target['url'] ) !== untrailingslashit( $permalink ) ) {
+				continue;
+			}
 			if ( isset( $url_target['query'] ) ) {
 				parse_str( (string) wp_parse_url( $permalink, PHP_URL_QUERY ), $canonical_query );
 				if ( $url_target['query'] !== $canonical_query ) {
@@ -242,10 +245,11 @@ trait Post_Discovery_Read_Methods {
 	private function post_target_hierarchy_ids( array $path, string $type, array $statuses, int $scan_limit ) {
 		$ids = array( 0 );
 		$complete = true;
-		foreach ( $path as $segment ) {
+		$leaf_index = count( $path ) - 1;
+		foreach ( $path as $index => $segment ) {
 			$args = array(
 				'post_type'           => $type,
-				'post_status'         => $statuses,
+				'post_status'         => $index === $leaf_index ? array( 'publish', 'private' ) : $statuses,
 				'post_name__in'       => array( $segment ),
 				'posts_per_page'      => $scan_limit + 1,
 				'fields'              => 'ids',

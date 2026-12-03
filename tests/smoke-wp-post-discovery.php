@@ -53,6 +53,12 @@
 		$custom_draft_url = get_permalink( $custom_id );
 		$custom_by_id = $resolve->execute( array( 'url' => $custom_draft_url ) );
 		$assert( 'resolved' === $custom_by_id['resolution'] && $custom_id === $custom_by_id['candidates'][0]['post_id'], 'A generated custom draft permalink resolves to the correct type and ID.' );
+		$public_slug = sanitize_title( 'Public ' . $title );
+		if ( ! get_option( 'permalink_structure' ) ) {
+			for ( $i = 0; $i < 51; ++$i ) {
+				$hierarchy_ids[] = $create( array( 'post_type' => $type, 'post_name' => $public_slug ) );
+			}
+		}
 		$public_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => 'Public ' . $title ) );
 		wp_update_post( array( 'ID' => $public_custom_id, 'post_parent' => $own_id ) );
 		$public_by_url = $resolve->execute( array( 'url' => get_permalink( $public_custom_id ) ) );
@@ -75,6 +81,8 @@
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
 		if ( get_option( 'permalink_structure' ) ) {
+			$feed_target = $resolve->execute( array( 'url' => trailingslashit( $url ) . 'feed/' ) );
+			$assert( 'not_found' === $feed_target['resolution'], 'A post feed endpoint is not the canonical post permalink.' );
 			$posts_page = $create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Posts ' . $title ) );
 			$show_page = static function () {
 				return 'page';
