@@ -500,7 +500,6 @@ trait Catalog_Sections {
 							<?php $risk_level = (string) ( $definition['risk_level'] ?? 'other' ); ?>
 							<span class="npcink-abilities-toolkit-risk-cell">
 								<span class="npcink-abilities-toolkit-badge is-risk-<?php echo esc_attr( $risk_level ); ?>"><?php echo esc_html( $this->get_risk_display_label( $risk_level ) ); ?></span>
-								<span class="npcink-abilities-toolkit-risk-cell__sep" aria-hidden="true">·</span>
 								<span class="<?php echo esc_attr( $has_callback ? 'npcink-abilities-toolkit-ready' : 'npcink-abilities-toolkit-missing' ); ?>">
 									<?php echo esc_html( $has_callback ? __( 'available', 'npcink-abilities-toolkit' ) : __( 'needs attention', 'npcink-abilities-toolkit' ) ); ?>
 								</span>

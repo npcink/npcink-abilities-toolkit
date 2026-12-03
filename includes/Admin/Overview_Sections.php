@@ -86,32 +86,34 @@ trait Overview_Sections {
 		</section>
 
 		<?php $this->render_status_attention( $status, $registered ); ?>
-		<?php Task_Groups::render_map( $registered ); ?>
-
-		<section class="npcink-abilities-toolkit-next" aria-labelledby="npcink-abilities-toolkit-next-title">
-			<h2 id="npcink-abilities-toolkit-next-title"><?php echo esc_html__( 'Next actions', 'npcink-abilities-toolkit' ); ?></h2>
-			<div class="npcink-abilities-toolkit-actions">
-				<a class="button button-primary" href="<?php echo esc_url( Task_Groups::catalog_url() ); ?>"><?php echo esc_html__( 'View Abilities', 'npcink-abilities-toolkit' ); ?></a>
-				<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'checks', 'npcink-abilities-toolkit-readonly-checks' ) ); ?>"><?php echo esc_html__( 'Open Checks', 'npcink-abilities-toolkit' ); ?></a>
-				<?php if ( function_exists( 'npcink_abilities_toolkit_get_workflow_definitions' ) ) : ?>
-					<?php $scenario_count = count( (array) ( npcink_abilities_toolkit_get_workflow_definitions()['cases'] ?? array() ) ); ?>
-					<?php if ( $scenario_count > 0 ) : ?>
-						<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'scenarios', 'npcink-abilities-toolkit-scenarios' ) ); ?>">
-							<?php
-							printf(
-								/* translators: %d: published workflow scenario count. */
-								esc_html( _n( 'View %d Workflow Scenario', 'View %d Workflow Scenarios', $scenario_count, 'npcink-abilities-toolkit' ) ),
-								absint( $scenario_count )
-							);
-							?>
-						</a>
-					<?php endif; ?>
-				<?php endif; ?>
-				<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'connection', 'npcink-abilities-toolkit-connection-values' ) ); ?>"><?php echo esc_html__( 'View Connection Info', 'npcink-abilities-toolkit' ); ?></a>
+		<div class="npcink-abilities-toolkit-overview-work">
+			<?php Task_Groups::render_map( $registered ); ?>
+			<div class="npcink-abilities-toolkit-overview-sidebar">
+				<section class="npcink-abilities-toolkit-next" aria-labelledby="npcink-abilities-toolkit-next-title">
+					<h2 id="npcink-abilities-toolkit-next-title"><?php echo esc_html__( 'Next actions', 'npcink-abilities-toolkit' ); ?></h2>
+					<div class="npcink-abilities-toolkit-actions">
+						<a class="button button-primary" href="<?php echo esc_url( Task_Groups::catalog_url() ); ?>"><?php echo esc_html__( 'View Abilities', 'npcink-abilities-toolkit' ); ?></a>
+						<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'checks', 'npcink-abilities-toolkit-readonly-checks' ) ); ?>"><?php echo esc_html__( 'Open Checks', 'npcink-abilities-toolkit' ); ?></a>
+						<?php if ( function_exists( 'npcink_abilities_toolkit_get_workflow_definitions' ) ) : ?>
+							<?php $scenario_count = count( (array) ( npcink_abilities_toolkit_get_workflow_definitions()['cases'] ?? array() ) ); ?>
+							<?php if ( $scenario_count > 0 ) : ?>
+								<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'scenarios', 'npcink-abilities-toolkit-scenarios' ) ); ?>">
+									<?php
+									printf(
+										/* translators: %d: published workflow scenario count. */
+										esc_html( _n( 'View %d Workflow Scenario', 'View %d Workflow Scenarios', $scenario_count, 'npcink-abilities-toolkit' ) ),
+										absint( $scenario_count )
+									);
+									?>
+								</a>
+							<?php endif; ?>
+						<?php endif; ?>
+						<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'connection', 'npcink-abilities-toolkit-connection-values' ) ); ?>"><?php echo esc_html__( 'View Connection Info', 'npcink-abilities-toolkit' ); ?></a>
+					</div>
+				</section>
+				<?php $this->render_package_status(); ?>
 			</div>
-		</section>
-
-		<?php $this->render_package_status(); ?>
+		</div>
 		<?php
 	}
 

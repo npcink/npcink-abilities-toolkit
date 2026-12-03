@@ -179,7 +179,7 @@ final class Test_Page {
 		?>
 		<div class="wrap npcink-abilities-toolkit-admin" data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-admin-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-admin-nonce="<?php echo esc_attr( wp_create_nonce( self::ADMIN_REQUEST_ACTION ) ); ?>" data-copied-label="<?php echo esc_attr__( 'Copied', 'npcink-abilities-toolkit' ); ?>" data-requesting-label="<?php echo esc_attr__( 'Requesting', 'npcink-abilities-toolkit' ); ?>" data-running-label="<?php echo esc_attr__( 'Running', 'npcink-abilities-toolkit' ); ?>" data-request-failed-label="<?php echo esc_attr__( 'Request failed', 'npcink-abilities-toolkit' ); ?>" data-copy-failed-label="<?php echo esc_attr__( 'Copy failed', 'npcink-abilities-toolkit' ); ?>" data-check-summary-labels="<?php echo esc_attr( wp_json_encode( $this->get_check_summary_labels() ) ); ?>">
 			<?php
-			$page_blurb = __( 'Review the WordPress abilities this site exposes to AI clients, including which actions are read-only and which require host approval. This plugin exposes WordPress abilities; it does not run models, approve proposals, or execute AI workflows by itself.', 'npcink-abilities-toolkit' );
+			$page_blurb = __( 'This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows.', 'npcink-abilities-toolkit' );
 			?>
 			<h1><?php echo esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>
 			<p class="description npcink-abilities-toolkit-page-lede"><?php echo esc_html( $page_blurb ); ?></p>
@@ -418,7 +418,6 @@ final class Test_Page {
 		}
 
 		$write_like_enabled = ! empty( $packages['core_write'] ) || ! empty( $packages['core_destructive'] );
-		$packages_blurb     = __( 'Built-in ability bundles currently registered by this plugin. A host product can turn individual bundles on or off.', 'npcink-abilities-toolkit' );
 		?>
 		<section class="npcink-abilities-toolkit-packages" aria-labelledby="npcink-abilities-toolkit-packages-title">
 			<h2 id="npcink-abilities-toolkit-packages-title">
@@ -428,15 +427,14 @@ final class Test_Page {
 					<span class="screen-reader-text"><?php echo esc_html__( 'See how to turn ability packages on or off', 'npcink-abilities-toolkit' ); ?></span>
 				</a>
 			</h2>
-			<p class="description"><?php echo esc_html( $packages_blurb ); ?></p>
-			<ul class="npcink-abilities-toolkit-packages__list">
+			<ul class="npcink-abilities-toolkit-packages__list npcink-abilities-toolkit-packages__list--operator">
 				<?php foreach ( $operator_slugs as $slug ) : ?>
 					<?php $this->render_package_item( $slug, ! empty( $packages[ $slug ] ), $labels ); ?>
 				<?php endforeach; ?>
 			</ul>
 			<?php if ( $write_like_enabled ) : ?>
 				<p class="description npcink-abilities-toolkit-packages__write-note">
-					<?php echo esc_html__( 'Write and destructive abilities are registered. They stay dry-run by default and only change content after a host product approves the commit.', 'npcink-abilities-toolkit' ); ?>
+					<?php echo esc_html__( 'Write and destructive abilities default to dry-run. Changes require host approval.', 'npcink-abilities-toolkit' ); ?>
 					<a href="<?php echo esc_url( Docs_Links::host_contract() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Read the host approval contract', 'npcink-abilities-toolkit' ); ?></a>
 				</p>
 			<?php endif; ?>

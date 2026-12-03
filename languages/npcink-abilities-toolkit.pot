@@ -4917,6 +4917,18 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
+#: includes/Admin/Test_Page.php
+msgid "This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows."
+msgstr ""
+
+#: includes/Admin/Test_Page.php
+msgid "Write and destructive abilities default to dry-run. Changes require host approval."
+msgstr ""
+
+#: includes/Admin/Read_Only_Mode_View.php
+msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice."
+msgstr ""
+
 
 msgid "Taxonomies"
 msgstr ""

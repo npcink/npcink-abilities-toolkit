@@ -52,9 +52,8 @@ The default page should show:
   clicking a group opens that group in the Ability Catalog;
 - stable, shareable admin URLs for tabs and read-only filters;
 - next actions for viewing abilities, running safe checks, reviewing
-  workflow scenarios, and using a host product, rendered as one compact
-  button row next to the capability map rather than at the bottom of a
-  long status stack.
+  workflow scenarios, and opening connection information, grouped beside
+  the capability map on desktop rather than at the bottom of a long stack.
 
 The concrete always-visible vs foldable split for Overview is locked in
 [Overview Information Architecture](#overview-information-architecture).
@@ -76,8 +75,10 @@ Simplified Chinese).
 
 ### Always visible
 
-These blocks must remain on the Overview first screen. Do not hide them behind
-disclosures in the name of decluttering:
+These blocks belong in the first viewport of the normal desktop Overview
+(1440 × 900 and 1280 × 713 content viewports). At narrow widths or higher zoom,
+keep the same content in the reading order and let it scroll rather than
+hiding it behind disclosures:
 
 - **One-sentence conclusion** plus **four compact status metrics:** Status,
   Toolkit registry, Write safeguards, and Host. Each metric has a visible
@@ -94,9 +95,9 @@ disclosures in the name of decluttering:
   and the read-only mode control, with its consequences visible, that can force
   write-like packages off. Catalog bridge, admin status page, cache refresh,
   and other runtime items belong in a developer disclosure.
-- **Next actions (four entries in one compact button row, placed next to the
-  task map):** View Abilities, Open Checks, View N Workflow Scenarios (when
-  scenarios exist), and View Connection Info. View Abilities, including the
+- **Next actions (four entries in a compact button group beside the task map
+  on desktop, following it at narrow widths):** View Abilities, Open Checks,
+  View N Workflow Scenarios (when scenarios exist), and View Connection Info. View Abilities, including the
   plugin-list shortcut of the same name, opens the Ability Catalog browse
   view. Keep a single entry per target (see Navigation discipline above).
 
@@ -162,8 +163,8 @@ view, not the default browsing mode. Plain labels and task descriptions come
 first. Developer-only technical details should not appear in this
 customer-facing list.
 
-- group matching abilities by task by default, with optional accordion
-  sections and a task-group filter that Overview map links can set;
+- group matching abilities by task with visible disclosure markers and
+  keyboard focus; open matching groups for search or a selected task group;
 - offer an **Audit table** developer view for the flat, paginated list;
 - use a Quiet catalog toolbar: primary search (+ reset), with risk, category,
   and page-size under **More filters** (auto-open when those params are set);

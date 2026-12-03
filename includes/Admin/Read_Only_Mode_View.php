@@ -28,7 +28,7 @@ final class Read_Only_Mode_View {
 			<div class="npcink-abilities-toolkit-setting-row">
 				<div class="npcink-abilities-toolkit-setting-row__copy">
 					<label class="npcink-abilities-toolkit-setting-row__title" for="npcink-abilities-toolkit-readonly-mode"><?php echo esc_html__( 'Read-only mode', 'npcink-abilities-toolkit' ); ?></label>
-					<p class="description"><?php echo esc_html__( 'Stop registering write and destructive abilities on this site. Read abilities, comment helpers, and this status page keep working. Host products cannot widen past this choice, and it takes effect on the next request.', 'npcink-abilities-toolkit' ); ?></p>
+					<p class="description"><?php echo esc_html__( 'Stop registering write and destructive abilities on the next request. Hosts cannot override this choice.', 'npcink-abilities-toolkit' ); ?></p>
 					<?php if ( $enabled ) : ?>
 						<p class="description npcink-abilities-toolkit-readonly-mode__note"><?php echo esc_html__( 'Read-only mode is on: the write and destructive packages above show as not registered because of this choice.', 'npcink-abilities-toolkit' ); ?></p>
 					<?php endif; ?>

@@ -391,7 +391,7 @@ $old_admin_slug = 'npcink-abilities-toolkit-' . 'test';
 npcink_abilities_toolkit_assert_true( false === strpos( $admin_test_page, $old_admin_slug ), 'admin test page no longer uses the old test admin slug' );
 foreach (
 	array(
-		'Review the WordPress abilities this site exposes to AI clients',
+		'Host products run models, approve proposals, and execute workflows',
 		'Site ability status',
 		'Write safeguards',
 		'host approval',

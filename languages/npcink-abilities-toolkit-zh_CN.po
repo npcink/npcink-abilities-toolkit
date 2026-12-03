@@ -5595,6 +5595,26 @@ msgstr "文章"
 msgid "Pages"
 msgstr "页面"
 
+#: includes/Admin/Task_Groups.php
+msgid "Media"
+msgstr "媒体"
+
+#: includes/Admin/Task_Groups.php
+msgid "Comments"
+msgstr "评论"
+
+#: includes/Admin/Test_Page.php
+msgid "This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows."
+msgstr "本插件提供 WordPress 能力。模型调用、审批提案和执行工作流由宿主产品负责。"
+
+#: includes/Admin/Test_Page.php
+msgid "Write and destructive abilities default to dry-run. Changes require host approval."
+msgstr "写入和破坏性能力默认只做预演。实际变更需经宿主审批。"
+
+#: includes/Admin/Read_Only_Mode_View.php
+msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice."
+msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。"
+
 msgid "Taxonomies"
 msgstr "分类与标签"
 
