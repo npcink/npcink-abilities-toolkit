@@ -2838,10 +2838,11 @@ msgstr "返回网站名称、URL、语言、WordPress 版本、时区和活动�
 msgid "List Post Types"
 msgstr "列出文章类型"
 
-#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:64
+#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:61
 msgid ""
-"Returns available post types, including REST exposure and hierarchy flags."
-msgstr "返回可用的文章类型，包括 REST 曝光度和层次结构标志。"
+"Returns post types and optionally their standard features, taxonomies, and "
+"Toolkit read hints."
+msgstr "返回文章类型，并可按需返回支持的标准功能、分类法和 Toolkit 只读操作提示。"
 
 #: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:108
 msgid "List Taxonomies"
@@ -2976,15 +2977,15 @@ msgid ""
 "media, blocks, revisions, and optional scoped metadata."
 msgstr "返回一个代理就绪的后上下文捆绑包，其中包含内容、统计信息、术语、媒体、块、修订和可选范围元数据。"
 
-#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:739
-msgid "Resolve URL to Post"
-msgstr "解决 URL 发布问题"
+#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:716
+msgid "Resolve Post Target"
+msgstr "定位文章目标"
 
-#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:740
+#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:717
 msgid ""
-"Resolves a URL or slug to a post ID, post type, status, edit link, and "
-"permalink."
-msgstr "将 URL 或 slug 解析为文章 ID、文章类型、状态、编辑链接和永久链接。"
+"Resolve one same-site URL, slug, or exact title. Stop and narrow the target "
+"if the result is ambiguous or inconclusive."
+msgstr "按本站 URL、别名或精确标题定位文章。若有多个匹配项或无法确认唯一目标，请先缩小范围。"
 
 #: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:768
 msgid "Get Post Blocks"
@@ -4320,14 +4321,17 @@ msgstr "此文章元数据键无法通过能力暴露。"
 msgid "At least one non-sensitive meta key is required."
 msgstr "至少需要一个非敏感元密钥。"
 
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:816
-msgid "A URL or slug is required."
-msgstr "需要 URL 或 slug。"
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:25
+msgid "Supply exactly one non-empty URL, slug, or title."
+msgstr "请提供一个非空的 URL、别名或标题，只能填写其中一项。"
 
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:848
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:853
-msgid "No matching post was found."
-msgstr "没有找到匹配的文章。"
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:40
+msgid "Use an absolute URL on this site."
+msgstr "请使用本站的绝对 URL。"
+
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:48
+msgid "The post slug is invalid."
+msgstr "文章别名无效。"
 
 #: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:894
 msgid "Revision was not found."

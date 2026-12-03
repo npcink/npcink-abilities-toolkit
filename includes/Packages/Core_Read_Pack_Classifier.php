@@ -141,7 +141,7 @@ final class Core_Read_Pack_Classifier {
 			'npcink-abilities-toolkit/get-site-topic-coverage-report'          => 'content_operations',
 			'npcink-abilities-toolkit/get-taxonomy-inventory-health'           => 'taxonomy_governance',
 			'npcink-abilities-toolkit/get-revision-change-risk-report'         => 'content_operations',
-			'npcink-abilities-toolkit/resolve-url-to-post'                     => 'core_wordpress_read',
+			'npcink-abilities-toolkit/resolve-post-target'                     => 'core_wordpress_read',
 			'npcink-abilities-toolkit/get-post-blocks'                         => 'core_wordpress_read',
 			'npcink-abilities-toolkit/list-post-revisions'                     => 'core_wordpress_read',
 			'npcink-abilities-toolkit/build-media-reference-repair-plan'       => 'media_governance',

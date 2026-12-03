@@ -2803,7 +2803,7 @@ msgid "List Post Types"
 msgstr ""
 
 #: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:61
-msgid "Returns available post types, including REST exposure and hierarchy flags."
+msgid "Returns post types and optionally their standard features, taxonomies, and Toolkit read hints."
 msgstr ""
 
 #: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:105
@@ -2926,12 +2926,12 @@ msgstr ""
 msgid "Returns one agent-ready post context bundle with content, stats, terms, media, blocks, revisions, and optional scoped metadata."
 msgstr ""
 
-#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:736
-msgid "Resolve URL to Post"
+#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:716
+msgid "Resolve Post Target"
 msgstr ""
 
-#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:737
-msgid "Resolves a URL or slug to a post ID, post type, status, edit link, and permalink."
+#: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:717
+msgid "Resolve one same-site URL, slug, or exact title. Stop and narrow the target if the result is ambiguous or inconclusive."
 msgstr ""
 
 #: includes/Packages/Read_Definitions/Core_WordPress_Read_Definitions.php:765
@@ -4111,13 +4111,16 @@ msgstr ""
 msgid "At least one non-sensitive meta key is required."
 msgstr ""
 
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:806
-msgid "A URL or slug is required."
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:25
+msgid "Supply exactly one non-empty URL, slug, or title."
 msgstr ""
 
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:838
-#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:843
-msgid "No matching post was found."
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:40
+msgid "Use an absolute URL on this site."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Discovery_Read_Methods.php:48
+msgid "The post slug is invalid."
 msgstr ""
 
 #: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:884

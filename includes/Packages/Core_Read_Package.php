@@ -46,6 +46,7 @@ final class Core_Read_Package {
 	use Page_Pattern_Read_Methods;
 	use Page_Read_Methods;
 	use Post_Primitives_Read_Methods;
+	use Read_Traits\Post_Discovery_Read_Methods;
 	use Publishing_Workflow_Read_Methods;
 	use Style_Read_Methods;
 	use Taxonomy_Read_Methods;

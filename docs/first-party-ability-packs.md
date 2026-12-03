@@ -39,12 +39,32 @@ Representative abilities:
 - `npcink-abilities-toolkit/build-nonproduction-content-cleanup-plan`
 - `npcink-abilities-toolkit/build-content-inventory-fix-plan`
 - `npcink-abilities-toolkit/get-site-operations-dashboard`
-- `npcink-abilities-toolkit/resolve-url-to-post`
+- `npcink-abilities-toolkit/resolve-post-target`
 - `npcink-abilities-toolkit/get-post-blocks`
 - `npcink-abilities-toolkit/list-post-revisions`
 - `npcink-abilities-toolkit/list-media`
 - `npcink-abilities-toolkit/resolve-media-attachment-by-url`
 - `npcink-abilities-toolkit/get-media-inventory-health`
+
+`resolve-post-target` replaces `resolve-url-to-post` without a compatibility
+alias. Supply exactly one of `url` (absolute, same origin as the site's home
+URL), `slug`, or `title` (exact WordPress title match, not a keyword search).
+Optionally set `post_type` to a registered type; `any` searches public types.
+The resolver considers published, draft, pending, scheduled and private
+content, but only returns objects the caller has `edit_post` access to. It
+does not infer a slug from an unrecognized URL or return hidden match counts.
+Read the `resolution` field before using a candidate: `resolved` selects the
+only visible candidate in a completed lookup; `ambiguous` lists up to 10;
+`inconclusive` means the 50-row scan limit prevented establishing uniqueness;
+`not_found` means there was no visible match in the bounded lookup. A selected
+ID is not write authorization. Use `search-posts` for broad keyword searches.
+
+`list-post-types` preserves the default result. Send `include_details: true`
+to add `details.supports`, `details.taxonomies`, and `details.read_ability_ids`
+to types for which the caller has the type's edit capability. The read IDs are
+registered Toolkit lookups that pass their ability-level permission check.
+They are type-level hints: each run still needs object authorization and any
+transport scopes. No additional MCP entries or write operations are exposed.
 
 `get-media-inventory-health` defaults to the existing date-descending order for
 operator scans. Resumable Cloud media recognition may pass the bounded
