@@ -288,8 +288,9 @@ post delete, or empty-trash ability. Restore, permanent deletion, and emptying
 article trash use native WordPress admin; the scheduled cleanup leaves articles
 in the trash. The nonproduction cleanup planner lists article candidates in
 its preview and cannot batch them. This policy does not change media or
-settings operations. Toolkit guards the supported WordPress and Adapter
-paths; it does not isolate arbitrary trusted plugin PHP or database access.
+settings operations. Trusted local site operators retain the WP-CLI maintenance
+path; that path is not an AI ability. Toolkit guards the WordPress API and
+Adapter paths, not arbitrary trusted plugin PHP or database access.
 
 `build-flagged-media-removal-plan` prepares one manually reviewed attachment
 deletion plus optional exact reference patches. It returns a Core-ready

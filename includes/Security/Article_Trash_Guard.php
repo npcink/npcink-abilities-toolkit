@@ -21,23 +21,23 @@ final class Article_Trash_Guard {
 		if ( 'auto-draft' === $post->post_status && wp_doing_cron() && doing_action( 'wp_scheduled_auto_draft_delete' ) ) {
 			return $decision;
 		}
-		return 'post' === $post->post_type && self::noninteractive() ? false : $decision;
+		return 'post' === $post->post_type && ! self::operator_request() ? false : $decision;
 	}
 
 	/** @param mixed $decision Existing WordPress decision. @return mixed */
 	public static function protect_trash( $decision, \WP_Post $post ) {
-		if ( 'post' !== $post->post_type || ! self::noninteractive() ) {
+		if ( 'post' !== $post->post_type ) {
 			return $decision;
 		}
-		if ( self::has_handoff( $post->ID ) || ( self::is_rest() && true === ( $GLOBALS['wp_rest_auth_cookie'] ?? false ) && is_user_logged_in() && ! did_action( 'application_password_did_authenticate' ) ) ) {
-			return $decision;
+		if ( self::runtime_request() ) {
+			return self::has_handoff( $post->ID ) ? $decision : false;
 		}
-		return false;
+		return self::operator_request() || self::native_editor_delete( $post->ID ) ? $decision : false;
 	}
 
 	/** @param mixed $decision Existing WordPress decision. @return mixed */
 	public static function protect_restore( $decision, \WP_Post $post ) {
-		return 'post' === $post->post_type && self::noninteractive() ? false : $decision;
+		return 'post' === $post->post_type && ! self::operator_request() ? false : $decision;
 	}
 
 	/** @param object $prepared Proposed REST post or an existing WP_Error. */
@@ -62,9 +62,20 @@ final class Article_Trash_Guard {
 			&& $post_id === ( $context['article_trash_post_id'] ?? 0 );
 	}
 
-	private static function noninteractive(): bool {
-		return self::is_rest() || wp_doing_cron() || doing_action( 'wp_scheduled_delete' ) || self::is_xmlrpc()
-			|| ! empty( $GLOBALS['npcink_ai_runtime_wp_ability_context'] );
+	private static function runtime_request(): bool {
+		return ! empty( $GLOBALS['npcink_ai_runtime_wp_ability_context'] );
+	}
+
+	private static function operator_request(): bool {
+		return ! self::runtime_request() && ! self::is_rest() && ! self::is_xmlrpc() && ! wp_doing_cron() && ! doing_action( 'wp_scheduled_delete' )
+			&& ( ( is_admin() && is_user_logged_in() && ! did_action( 'application_password_did_authenticate' ) ) || ( defined( 'WP_CLI' ) && WP_CLI ) );
+	}
+
+	private static function native_editor_delete( int $post_id ): bool {
+		$route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
+		return self::is_rest() && '/wp/v2/posts/' . $post_id === untrailingslashit( $route )
+			&& 'DELETE' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && true === ( $GLOBALS['wp_rest_auth_cookie'] ?? false )
+			&& is_user_logged_in() && ! did_action( 'application_password_did_authenticate' );
 	}
 
 	private static function changes_trash_status( int $id, string $status ): bool {

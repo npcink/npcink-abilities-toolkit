@@ -753,8 +753,11 @@ npcink_abilities_toolkit_smoke_assert( $article_guard_id > 0, 'Article trash gua
 $article_guard_ability = wp_get_ability( 'npcink-abilities-toolkit/trash-post' );
 $article_guard_args = array( 'post_id' => $article_guard_id, 'dry_run' => false, 'commit' => true );
 $previous_article_context = $GLOBALS['npcink_ai_runtime_wp_ability_context'] ?? null;
+$previous_rest_cookie = $GLOBALS['wp_rest_auth_cookie'] ?? null;
 try {
 	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context'] = array( 'approval_commit_authorized' => true, 'ability_id' => 'npcink-abilities-toolkit/trash-post', 'article_trash_post_id' => $article_guard_id + 1 );
+	$GLOBALS['wp_rest_auth_cookie'] = true;
+	npcink_abilities_toolkit_smoke_assert( false === wp_trash_post( $article_guard_id ), 'A cookie marker cannot override a mismatched runtime target in the WordPress trash hook.' );
 	$wrong_article = $article_guard_ability->execute( $article_guard_args );
 	npcink_abilities_toolkit_smoke_assert( is_wp_error( $wrong_article ) && 'draft' === get_post_status( $article_guard_id ), 'An approval bound to a different article does not mutate the fixture.' );
 	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context']['article_trash_post_id'] = $article_guard_id;
@@ -762,6 +765,7 @@ try {
 	npcink_abilities_toolkit_smoke_assert( ! is_wp_error( $trashed_article ) && 'trash' === get_post_status( $article_guard_id ), 'A matching simulated Core handoff trashes only the fixture.' );
 } finally {
 	$GLOBALS['npcink_ai_runtime_wp_ability_context'] = $previous_article_context;
+	$GLOBALS['wp_rest_auth_cookie'] = $previous_rest_cookie;
 	wp_delete_post( $article_guard_id, true );
 }
 
