@@ -590,21 +590,14 @@ $cleanup_plan = $core_read_package->build_nonproduction_content_cleanup_plan(
 npcink_abilities_toolkit_assert_same( true, $cleanup_plan['success'] ?? null, 'build-nonproduction-content-cleanup-plan returns a success envelope' );
 npcink_abilities_toolkit_assert_same( 'batch', $cleanup_plan['data']['proposal_mode'] ?? '', 'nonproduction content cleanup plan requests batch proposal intake' );
 npcink_abilities_toolkit_assert_same( true, $cleanup_plan['data']['batch_approval'] ?? null, 'nonproduction content cleanup plan requests one approval for the generated action batch' );
-npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/trash-post', $cleanup_plan['data']['write_actions'][0]['target_ability_id'] ?? '', 'nonproduction content cleanup plan reuses trash-post' );
-npcink_abilities_toolkit_assert_same( false, $cleanup_plan['data']['write_actions'][0]['commit_execution'] ?? null, 'nonproduction content cleanup plan does not execute commits' );
+npcink_abilities_toolkit_assert_true( ! in_array( 'npcink-abilities-toolkit/trash-post', array_column( $cleanup_plan['data']['write_actions'], 'target_ability_id' ), true ), 'nonproduction content cleanup plan never batches article trash' );
+npcink_abilities_toolkit_assert_same( false, $cleanup_plan['data']['commit_execution'] ?? null, 'nonproduction content cleanup plan does not execute commits' );
 $default_cleanup_plan = $core_read_package->build_nonproduction_content_cleanup_plan(
 	array(
 		'max_actions' => 5,
 	)
 );
-$default_cleanup_plan_bridge_action = null;
-foreach ( (array) ( $default_cleanup_plan['data']['write_actions'] ?? array() ) as $default_cleanup_action ) {
-	if ( 81 === (int) ( $default_cleanup_action['input']['post_id'] ?? 0 ) ) {
-		$default_cleanup_plan_bridge_action = $default_cleanup_action;
-		break;
-	}
-}
-npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/trash-post', $default_cleanup_plan_bridge_action['target_ability_id'] ?? '', 'nonproduction content cleanup plan includes Core Plan Bridge fixture posts by default' );
+npcink_abilities_toolkit_assert_true( in_array( 81, array_column( $default_cleanup_plan['data']['preview']['posts'], 'post_id' ), true ), 'nonproduction cleanup plan retains fixture posts in its review preview' );
 $terms_only_cleanup_plan = $core_read_package->build_nonproduction_content_cleanup_plan(
 	array(
 		'include_posts'    => false,

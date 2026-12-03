@@ -727,7 +727,6 @@ foreach (
 		'npcink-abilities-toolkit/set-post-featured-image',
 		'npcink-abilities-toolkit/schedule-post',
 		'npcink-abilities-toolkit/publish-post',
-		'npcink-abilities-toolkit/restore-post',
 		'npcink-abilities-toolkit/approve-comment',
 		'npcink-abilities-toolkit/reply-comment',
 		'npcink-abilities-toolkit/delete-term',
@@ -737,7 +736,6 @@ foreach (
 		'npcink-abilities-toolkit/trash-comment',
 		'npcink-abilities-toolkit/delete-media-permanently',
 		'npcink-abilities-toolkit/trash-post',
-		'npcink-abilities-toolkit/delete-post-permanently',
 	) as $migrated_ability_id
 ) {
 	npcink_abilities_toolkit_smoke_assert(
@@ -745,6 +743,37 @@ foreach (
 		"WordPress registry contains core package ability {$migrated_ability_id}."
 	);
 }
+
+foreach ( array( 'restore-post', 'delete-post-permanently' ) as $retired_article_ability ) {
+	npcink_abilities_toolkit_smoke_assert( ! wp_has_ability( 'npcink-abilities-toolkit/' . $retired_article_ability ), "Article removal ability {$retired_article_ability} stays unregistered." );
+}
+
+$article_guard_id = wp_insert_post( array( 'post_title' => 'Disposable article trash guard fixture', 'post_status' => 'draft' ) );
+npcink_abilities_toolkit_smoke_assert( $article_guard_id > 0, 'Article trash guard fixture exists.' );
+npcink_abilities_toolkit_smoke_register_post_fixture( $article_guard_id );
+$article_guard_ability = wp_get_ability( 'npcink-abilities-toolkit/trash-post' );
+$article_guard_args = array( 'post_id' => $article_guard_id, 'dry_run' => false, 'commit' => true );
+$previous_article_context = $GLOBALS['npcink_ai_runtime_wp_ability_context'] ?? null;
+$previous_rest_cookie = $GLOBALS['wp_rest_auth_cookie'] ?? null;
+try {
+	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context'] = array( 'approval_commit_authorized' => true, 'ability_id' => 'npcink-abilities-toolkit/trash-post', 'article_trash_post_id' => $article_guard_id + 1 );
+	$GLOBALS['wp_rest_auth_cookie'] = true;
+	$cookie_marker_blocked = false === wp_trash_post( $article_guard_id );
+	$wrong_article = $article_guard_ability->execute( $article_guard_args );
+	$wrong_article_blocked = is_wp_error( $wrong_article ) && 'draft' === get_post_status( $article_guard_id );
+	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context']['article_trash_post_id'] = $article_guard_id;
+	$trashed_article = $article_guard_ability->execute( $article_guard_args );
+	$article_trashed = ! is_wp_error( $trashed_article ) && 'trash' === get_post_status( $article_guard_id );
+} finally {
+	$GLOBALS['npcink_ai_runtime_wp_ability_context'] = $previous_article_context;
+	$GLOBALS['wp_rest_auth_cookie'] = $previous_rest_cookie;
+	// This fixture is removed by the trusted WP-CLI runner, not the simulated runtime.
+	wp_delete_post( $article_guard_id, true );
+	npcink_abilities_toolkit_smoke_assert( null === get_post( $article_guard_id ), 'WP-CLI removes the disposable article trash fixture.' );
+}
+npcink_abilities_toolkit_smoke_assert( $cookie_marker_blocked, 'A cookie marker cannot override a mismatched runtime target in the WordPress trash hook.' );
+npcink_abilities_toolkit_smoke_assert( $wrong_article_blocked, 'An approval bound to a different article does not mutate the fixture.' );
+npcink_abilities_toolkit_smoke_assert( $article_trashed, 'A matching simulated Core handoff trashes only the fixture.' );
 
 $categories_request  = new WP_REST_Request( 'GET', '/wp-abilities/v1/categories' );
 $categories_response = rest_do_request( $categories_request );
@@ -1031,6 +1060,8 @@ $test_cleanup_plan_run_data = $test_cleanup_plan_run_response->get_data();
 npcink_abilities_toolkit_smoke_assert( false === ( $test_cleanup_plan_run_data['data']['commit_execution'] ?? null ), 'Nonproduction content cleanup plan does not execute commits.' );
 npcink_abilities_toolkit_smoke_assert( 'batch' === (string) ( $test_cleanup_plan_run_data['data']['proposal_mode'] ?? '' ), 'Nonproduction content cleanup plan requests batch proposal mode.' );
 npcink_abilities_toolkit_smoke_assert( true === (bool) ( $test_cleanup_plan_run_data['data']['batch_approval'] ?? false ), 'Nonproduction content cleanup plan requests one approval for the generated batch.' );
+$cleanup_preview = $test_cleanup_plan_run_data['data']['preview'];
+npcink_abilities_toolkit_smoke_assert( count( $cleanup_preview['posts'] ) + count( $cleanup_preview['terms'] ) + count( $cleanup_preview['comments'] ) <= 5, 'Nonproduction cleanup uses one shared limit across all previews.' );
 
 $content_fix_plan_run_request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/npcink-abilities-toolkit/build-content-inventory-fix-plan/run' );
 $content_fix_plan_run_request->set_query_params(

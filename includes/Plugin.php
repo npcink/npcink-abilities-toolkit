@@ -149,15 +149,13 @@ final class Plugin {
 		$this->booted = true;
 		$this->load_textdomain();
 		if ( function_exists( 'add_action' ) ) {
+			Security\Article_Trash_Guard::register();
 			add_action( 'rest_api_init', array( $this, 'boot_runtime_packages' ), 0 );
 			add_action( 'rest_api_init', array( new Contract_Controller(), 'register_routes' ) );
 		}
 		$this->categories->boot();
 		$this->abilities->boot();
-		/*
-		 * Health notices surface silent failure modes; they must stay visible
-		 * even when a host disables the admin status page package.
-		 */
+		// Health notices remain visible without the admin status page package.
 		( new Health_Notices( $this->abilities ) )->boot();
 		$this->boot_runtime_packages();
 		if ( $this->is_package_enabled( 'npcink_catalog_bridge' ) ) {

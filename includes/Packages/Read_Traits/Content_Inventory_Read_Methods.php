@@ -241,26 +241,20 @@ trait Content_Inventory_Read_Methods {
 		);
 
 		foreach ( (array) ( $data['posts']['items'] ?? array() ) as $post ) {
-			if ( count( $actions ) >= $max_actions || ! is_array( $post ) ) {
+			if ( count( $preview['posts'] ) >= $max_actions || ! is_array( $post ) ) {
 				break;
 			}
 			$post_id = $this->absint_value( $post['post_id'] ?? 0 );
 			if ( $post_id <= 0 ) {
 				continue;
 			}
-			$actions[] = $this->build_plan_action(
-				'trash_nonproduction_post_' . $post_id,
-				'npcink-abilities-toolkit/trash-post',
-				array( 'post_id' => $post_id ),
-				array( 'post.delete' ),
-				'medium',
-				'Move detected nonproduction post to trash after approval.'
-			);
 			$preview['posts'][] = $post;
 		}
 
+		// Review-only articles still count toward the plan's total candidate limit.
+		$count_remaining = $max_actions - count( $preview['posts'] );
 		foreach ( (array) ( $data['terms']['items'] ?? array() ) as $term ) {
-			if ( count( $actions ) >= $max_actions || ! is_array( $term ) ) {
+			if ( count( $actions ) >= $count_remaining || ! is_array( $term ) ) {
 				break;
 			}
 			$term_id = $this->absint_value( $term['term_id'] ?? 0 );
@@ -283,7 +277,7 @@ trait Content_Inventory_Read_Methods {
 		}
 
 		foreach ( (array) ( $data['comments']['items'] ?? array() ) as $comment ) {
-			if ( count( $actions ) >= $max_actions || ! is_array( $comment ) ) {
+			if ( count( $actions ) >= $count_remaining || ! is_array( $comment ) ) {
 				break;
 			}
 			$comment_id = $this->absint_value( $comment['comment_id'] ?? 0 );
@@ -314,7 +308,7 @@ trait Content_Inventory_Read_Methods {
 				'preview'           => $preview,
 				'risk'              => array(
 					'level'  => empty( $preview['terms'] ) ? 'medium' : 'high',
-					'reason' => __( 'Posts and comments are trashable; term deletion is irreversible and only proposed for unused terms.', 'npcink-abilities-toolkit' ),
+					'reason' => __( 'Posts are review-only. Comments may be moved to Trash; only unused terms are proposed for deletion.', 'npcink-abilities-toolkit' ),
 				),
 				'inventory_summary' => is_array( $data['summary'] ?? null ) ? $data['summary'] : array(),
 			),

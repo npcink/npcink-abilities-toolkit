@@ -1976,7 +1976,7 @@ final class Core_Read_Package {
 			),
 			'npcink-abilities-toolkit/build-nonproduction-content-cleanup-plan' => array(
 				'label'            => __( 'Build Nonproduction Content Cleanup Plan', 'npcink-abilities-toolkit' ),
-				'description'      => __( 'Builds a read-only cleanup plan for detected nonproduction content, mapping each candidate to existing governed write abilities without trashing or deleting anything.', 'npcink-abilities-toolkit' ),
+				'description'      => __( 'Lists detected nonproduction articles for review and proposes governed cleanup actions only for comments and unused terms.', 'npcink-abilities-toolkit' ),
 				'category'         => 'npcink-abilities-toolkit-data',
 				'capability'       => 'edit_posts',
 				'required_scope'   => 'post.read',

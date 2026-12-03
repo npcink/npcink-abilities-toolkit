@@ -39,7 +39,7 @@ $check = static function ( $ok, $message ) use ( &$failures ) {
 $core_only = ! in_array( $profile, array( 'full', 'read_only' ), true );
 $writes    = 'full' === $profile && '' === $mode;
 $check( isset( $abilities['npcink-abilities-toolkit/create-draft'] ) === $writes, 'write registration follows profile, host and operator narrowing' );
-$check( isset( $abilities['npcink-abilities-toolkit/delete-post-permanently'] ) === ( 'full' === $profile && 'operator' !== $mode ), 'destructive registration follows profile and operator choice' );
+$check( isset( $abilities['npcink-abilities-toolkit/trash-post'] ) === ( 'full' === $profile && 'operator' !== $mode ), 'destructive registration follows profile and operator choice' );
 $check( isset( $abilities['npcink-abilities-toolkit/site-info'] ) === ( 'host' !== $mode ), 'host can still disable core reads' );
 $check( isset( $abilities['npcink-abilities-toolkit/list-workflow-recipes'] ) === ( ! $core_only && 'host' !== $mode ), 'workflow discovery follows read breadth' );
 $check( isset( $abilities['npcink-abilities-toolkit/wp-diagnostics-summary'] ) === ( ! $core_only && ! in_array( $mode, array( 'host', 'media' ), true ) ), 'optional diagnostics cannot leak past a narrowed profile' );
