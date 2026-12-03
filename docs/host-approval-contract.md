@@ -72,8 +72,12 @@ another runtime's authorization.
 The filter is a single switch across every built-in write and destructive
 ability. A callback that returns `true` without checking its arguments does not
 just approve one integration — it removes the approval gate for
-`delete-post-permanently`, `delete-media-permanently`, and every other governed
+`delete-media-permanently` and other governed
 operation at once. This is the single highest-leverage misuse of the contract.
+
+For `trash-post`, the generic switch is not sufficient. The server-side Core
+handoff must also bind `article_trash_post_id` to the exact approved article.
+Clients cannot supply this proof in ability input.
 
 Required shape for a safe callback:
 

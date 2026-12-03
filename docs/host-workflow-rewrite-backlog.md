@@ -128,8 +128,9 @@ Ability chain:
 1. `npcink-abilities-toolkit/get-content-inventory-health`
 2. `npcink-abilities-toolkit/list-posts`
 3. `npcink-abilities-toolkit/get-revision-change-risk-report`
-4. Optional dry-run: `npcink-abilities-toolkit/trash-post`
-5. Optional destructive dry-run: `npcink-abilities-toolkit/delete-post-permanently`
+4. Optional dry-run: `npcink-abilities-toolkit/trash-post` for one article;
+   submit a dedicated Core proposal if execution is needed.
+5. Restore or permanently delete articles only in native WordPress admin.
 
 Host-owned pieces:
 

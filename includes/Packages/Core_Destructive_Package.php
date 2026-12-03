@@ -325,30 +325,6 @@ final class Core_Destructive_Package {
 				),
 				'execute_callback' => array( $this, 'trash_post' ),
 			),
-			'npcink-abilities-toolkit/delete-post-permanently'  => array(
-				'label'           => __( 'Delete Post Permanently', 'npcink-abilities-toolkit' ),
-				'description'     => __( 'Permanently deletes one post after host approval, or returns a dry-run preview by default.', 'npcink-abilities-toolkit' ),
-				'category'        => 'npcink-abilities-toolkit-write',
-				'capability'      => 'delete_posts',
-				'required_scopes' => array( 'post.delete' ),
-				'channels'        => array( 'agent', 'mcp' ),
-				'meta'            => $this->destructive_meta(),
-				'input_schema'    => $this->schema(
-					array(
-						'post_id' => $post_id,
-					),
-					array( 'post_id' )
-				),
-				'output_schema'   => $this->schema(
-					array(
-						'post_id' => array( 'type' => 'integer' ),
-						'deleted' => array( 'type' => 'boolean' ),
-						'dry_run' => array( 'type' => 'boolean' ),
-					),
-					array( 'post_id', 'deleted', 'dry_run' )
-				),
-				'execute_callback' => array( $this, 'delete_post_permanently' ),
-			),
 		);
 	}
 
@@ -826,10 +802,16 @@ final class Core_Destructive_Package {
 	 */
 	public function trash_post( $input ) {
 		$input   = is_array( $input ) ? $input : array();
-		$post_id = absint( $input['post_id'] ?? 0 );
+		$post_id = $input['post_id'] ?? 0;
+		if ( ! is_int( $post_id ) || $post_id <= 0 || array_key_exists( 'write_actions', $input ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_post_invalid', __( 'Post ID is invalid.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
 		$post    = $this->get_deletable_post( $post_id );
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+		if ( 'post' !== $post->post_type || ( defined( 'EMPTY_TRASH_DAYS' ) && (int) constant( 'EMPTY_TRASH_DAYS' ) <= 0 ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_article_trash_unavailable', __( 'Reversible trash is not available for this item.', 'npcink-abilities-toolkit' ), array( 'status' => 409 ) );
 		}
 
 		$payload = array(
@@ -848,55 +830,16 @@ final class Core_Destructive_Package {
 		if ( is_wp_error( $allowed ) ) {
 			return $allowed;
 		}
+		if ( ! \Npcink_Abilities_Toolkit\Security\Article_Trash_Guard::has_handoff( $post_id ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_article_trash_manual_review_required', __( 'Article trash requires current manual review for this article.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
+		}
 
 		$result = wp_trash_post( $post_id );
-		if ( ! $result ) {
+		if ( ! $result || 'trash' !== get_post_status( $post_id ) ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_trash_failed', __( 'Post trash failed.', 'npcink-abilities-toolkit' ), array( 'status' => 500 ) );
 		}
 
 		$payload['trashed'] = true;
-		$payload['dry_run'] = false;
-		unset( $payload['preview'] );
-		return $payload;
-	}
-
-	/**
-	 * Permanently deletes one post.
-	 *
-	 * @param mixed $input Input args.
-	 * @return array<string,mixed>|\WP_Error
-	 */
-	public function delete_post_permanently( $input ) {
-		$input   = is_array( $input ) ? $input : array();
-		$post_id = absint( $input['post_id'] ?? 0 );
-		$post    = $this->get_deletable_post( $post_id );
-		if ( is_wp_error( $post ) ) {
-			return $post;
-		}
-
-		$payload = array(
-			'post_id' => $post_id,
-			'deleted' => false,
-			'preview' => array(
-				'action'      => 'delete_post_permanently',
-				'from_status' => sanitize_key( (string) ( $post->post_status ?? '' ) ),
-				'to_status'   => 'deleted',
-			),
-		);
-		if ( $this->should_dry_run( $input ) ) {
-			return $this->dry_run_payload( $payload );
-		}
-		$allowed = $this->assert_commit_allowed( 'npcink-abilities-toolkit/delete-post-permanently', $input );
-		if ( is_wp_error( $allowed ) ) {
-			return $allowed;
-		}
-
-		$result = wp_delete_post( $post_id, true );
-		if ( ! $result ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_delete_failed', __( 'Post deletion failed.', 'npcink-abilities-toolkit' ), array( 'status' => 500 ) );
-		}
-
-		$payload['deleted'] = true;
 		$payload['dry_run'] = false;
 		unset( $payload['preview'] );
 		return $payload;

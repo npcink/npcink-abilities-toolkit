@@ -157,7 +157,6 @@ Representative write abilities:
 - `npcink-abilities-toolkit/set-post-featured-image`
 - `npcink-abilities-toolkit/schedule-post`
 - `npcink-abilities-toolkit/publish-post`
-- `npcink-abilities-toolkit/restore-post`
 
 `npcink-abilities-toolkit/build-image-candidate-review-artifact` is the reusable
 review artifact builder for already retrieved `image_candidate.v1` rows. It
@@ -282,7 +281,15 @@ Representative destructive abilities:
 - `npcink-abilities-toolkit/delete-media-permanently`
 - `npcink-abilities-toolkit/delete-attachment`
 - `npcink-abilities-toolkit/trash-post`
-- `npcink-abilities-toolkit/delete-post-permanently`
+
+Article trash is limited to one `post` and requires a matching manual Core
+approval for the provided `post_id`. Toolkit has no post restore, permanent
+post delete, or empty-trash ability. Restore, permanent deletion, and emptying
+article trash use native WordPress admin; the scheduled cleanup leaves articles
+in the trash. The nonproduction cleanup planner lists article candidates in
+its preview and cannot batch them. This policy does not change media or
+settings operations. Toolkit guards the supported WordPress and Adapter
+paths; it does not isolate arbitrary trusted plugin PHP or database access.
 
 `build-flagged-media-removal-plan` prepares one manually reviewed attachment
 deletion plus optional exact reference patches. It returns a Core-ready

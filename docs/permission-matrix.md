@@ -54,7 +54,6 @@ Abilities declare authorization surfaces through `required_scope` /
 | `npcink-abilities-toolkit/set-post-featured-image` | `write` | `edit_posts` | `media.write` |
 | `npcink-abilities-toolkit/schedule-post` | `write` | `publish_posts` | `post.write` |
 | `npcink-abilities-toolkit/publish-post` | `write` | `publish_posts` | `post.write` |
-| `npcink-abilities-toolkit/restore-post` | `write` | `edit_posts` | `post.write` |
 | `npcink-abilities-toolkit/approve-comment` | `write` | `moderate_comments` | `comments.manage` |
 | `npcink-abilities-toolkit/reply-comment` | `write` | `moderate_comments` | `comments.manage` |
 | `npcink-abilities-toolkit/delete-term` | `destructive` | `manage_categories` | `taxonomy.manage` |
@@ -65,7 +64,6 @@ Abilities declare authorization surfaces through `required_scope` /
 | `npcink-abilities-toolkit/delete-media-permanently` | `destructive` | `delete_posts` | `media.write` |
 | `npcink-abilities-toolkit/delete-attachment` | `destructive` | `delete_posts` | `media.write` |
 | `npcink-abilities-toolkit/trash-post` | `destructive` | `delete_posts` | `post.delete` |
-| `npcink-abilities-toolkit/delete-post-permanently` | `destructive` | `delete_posts` | `post.delete` |
 
 ## Host Boundary
 

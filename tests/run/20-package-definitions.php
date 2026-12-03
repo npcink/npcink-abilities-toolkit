@@ -184,7 +184,6 @@ $migrated_write_ability_ids = array(
 	'npcink-abilities-toolkit/set-post-featured-image',
 	'npcink-abilities-toolkit/schedule-post',
 	'npcink-abilities-toolkit/publish-post',
-	'npcink-abilities-toolkit/restore-post',
 	'npcink-abilities-toolkit/approve-comment',
 	'npcink-abilities-toolkit/reply-comment',
 	'npcink-abilities-toolkit/adopt-article-audio',
@@ -205,7 +204,6 @@ $migrated_destructive_ability_ids = array(
 	'npcink-abilities-toolkit/delete-media-permanently',
 	'npcink-abilities-toolkit/delete-attachment',
 	'npcink-abilities-toolkit/trash-post',
-	'npcink-abilities-toolkit/delete-post-permanently',
 );
 $core_governance_snapshot_path = __DIR__ . '/../fixtures/core-governance-catalog-snapshot.json';
 $core_governance_snapshot_json = file_get_contents( $core_governance_snapshot_path );

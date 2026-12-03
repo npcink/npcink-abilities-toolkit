@@ -84,7 +84,7 @@ final class Agent_Usage_Metadata {
 				'when_to_use'     => array( 'Turn detected smoke, fixture, or nonproduction content into a bounded dry-run cleanup plan mapped to existing governed write or destructive abilities.' ),
 				'not_for'         => array( 'Do not use this as a cleanup executor, approval record, trash endpoint, delete endpoint, or bypass for destructive gating.' ),
 				'best_for'        => array( 'Preparing reviewable cleanup proposal input with write_actions, preview, requires_approval, and commit_execution=false.' ),
-				'stopping_points' => array( 'Stop at proposal-ready plan output; Core proposal creation, approval, commit-preflight, audit, and final execution belong to the host.' ),
+				'stopping_points' => array( 'Articles are preview only: submit each article to trash, if needed, through a separate direct Core proposal. Only comments and unused terms can be included in this cleanup batch.' ),
 			),
 			'npcink-abilities-toolkit/build-content-inventory-fix-plan' => array(
 				'when_to_use'     => array( 'Turn bounded content inventory issues such as missing SEO metadata, slug, excerpt, title, featured image, or content gaps into a dry-run remediation plan.' ),

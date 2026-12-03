@@ -1298,32 +1298,6 @@ final class Core_Write_Package {
 				),
 				'execute_callback' => array( $this, 'publish_post' ),
 			),
-			'npcink-abilities-toolkit/restore-post' => array(
-				'label'           => __( 'Restore Post', 'npcink-abilities-toolkit' ),
-				'description'     => __( 'Restores a trashed post or page after host approval, or returns a dry-run preview by default.', 'npcink-abilities-toolkit' ),
-				'category'        => 'npcink-abilities-toolkit-write',
-				'capability'      => 'edit_posts',
-				'required_scopes' => array( 'post.write' ),
-				'channels'        => array( 'agent', 'mcp' ),
-				'meta'            => $this->write_meta(),
-				'input_schema'    => $this->schema(
-					array(
-						'post_id' => $post_id,
-					),
-					array( 'post_id' )
-				),
-				'output_schema'   => $this->schema(
-					array(
-						'post_id'  => array( 'type' => 'integer' ),
-						'restored' => array( 'type' => 'boolean' ),
-						'status'   => array( 'type' => 'string' ),
-						'edit_link' => array( 'type' => 'string' ),
-						'dry_run'  => array( 'type' => 'boolean' ),
-					),
-					array( 'post_id', 'restored', 'status', 'dry_run' )
-				),
-				'execute_callback' => array( $this, 'restore_post' ),
-			),
 			'npcink-abilities-toolkit/approve-comment'      => array(
 				'label'           => __( 'Approve Comment', 'npcink-abilities-toolkit' ),
 				'description'     => __( 'Approves one comment after host approval, or returns a dry-run preview by default.', 'npcink-abilities-toolkit' ),
@@ -2855,53 +2829,6 @@ final class Core_Write_Package {
 	}
 
 	/**
-	 * Restores one trashed post.
-	 *
-	 * @param mixed $input Input args.
-	 * @return array<string,mixed>|\WP_Error
-	 */
-	public function restore_post( $input ) {
-		$input   = is_array( $input ) ? $input : array();
-		$post_id = absint( $input['post_id'] ?? 0 );
-		$post    = $this->get_editable_post( $post_id );
-		if ( is_wp_error( $post ) ) {
-			return $post;
-		}
-		if ( 'trash' !== sanitize_key( (string) ( $post->post_status ?? '' ) ) ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_not_trashed', __( 'This post is not in the trash.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
-		}
-
-		$payload = array(
-			'post_id'  => $post_id,
-			'restored' => false,
-			'status'   => 'dry_run',
-			'edit_link' => $this->edit_link( $post_id ),
-			'preview'  => array(
-				'action'      => 'restore_post',
-				'from_status' => 'trash',
-			),
-		);
-		if ( $this->should_dry_run( $input ) ) {
-			return $this->dry_run_payload( $payload );
-		}
-		$allowed = $this->assert_commit_allowed( 'npcink-abilities-toolkit/restore-post', $input );
-		if ( is_wp_error( $allowed ) ) {
-			return $allowed;
-		}
-
-		$result = function_exists( 'wp_untrash_post' ) ? wp_untrash_post( $post_id ) : false;
-		if ( ! $result ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_restore_failed', __( 'Post restore failed.', 'npcink-abilities-toolkit' ), array( 'status' => 500 ) );
-		}
-
-		$payload['restored'] = true;
-		$payload['status']   = $this->post_status( $post_id );
-		$payload['dry_run']  = false;
-		unset( $payload['preview'] );
-		return $payload;
-	}
-
-	/**
 	 * Approves one comment.
 	 *
 	 * @param mixed $input Input args.
@@ -3565,6 +3492,9 @@ final class Core_Write_Package {
 		}
 		if ( ! current_user_can( 'publish_post', $post_id ) ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_permission_denied', $permission_message, array( 'status' => 403 ) );
+		}
+		if ( 'post' === $post->post_type && 'trash' === $post->post_status ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_article_trash_status_blocked', __( 'Use the article trash or restore action instead of editing its status.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
 		}
 		return $post;
 	}

@@ -86,7 +86,7 @@ npcink_abilities_toolkit_assert_true( $loaded_toolkit_textdomain, 'plugin boot l
 $plugin_abilities = $plugin->abilities()->all();
 npcink_abilities_toolkit_assert_true( isset( $plugin_abilities['npcink-abilities-toolkit/site-info'] ), 'package filter keeps enabled core read package' );
 npcink_abilities_toolkit_assert_true( ! isset( $plugin_abilities['npcink-abilities-toolkit/create-draft'] ), 'package filter disables core write package' );
-npcink_abilities_toolkit_assert_true( ! isset( $plugin_abilities['npcink-abilities-toolkit/delete-post-permanently'] ), 'package filter disables core destructive package' );
+npcink_abilities_toolkit_assert_true( ! isset( $plugin_abilities['npcink-abilities-toolkit/trash-post'] ), 'package filter disables core destructive package' );
 npcink_abilities_toolkit_assert_true( ! isset( $plugin_abilities['npcink-abilities-toolkit/get-comment-queue-health'] ), 'package filter disables core comment package' );
 $rest_actions = isset( $GLOBALS['npcink_abilities_toolkit_unit_actions']['rest_api_init'] ) && is_array( $GLOBALS['npcink_abilities_toolkit_unit_actions']['rest_api_init'] )
 	? $GLOBALS['npcink_abilities_toolkit_unit_actions']['rest_api_init']
@@ -844,7 +844,7 @@ $readonly_rest_plugin = Plugin::instance();
 $readonly_rest_plugin->boot();
 do_action( 'rest_api_init' );
 $readonly_rest_abilities = $readonly_rest_plugin->abilities()->all();
-npcink_abilities_toolkit_assert_true( isset( $readonly_rest_abilities['npcink-abilities-toolkit/site-info'] ) && ! isset( $readonly_rest_abilities['npcink-abilities-toolkit/create-draft'] ) && ! isset( $readonly_rest_abilities['npcink-abilities-toolkit/delete-post-permanently'] ), 'deferred REST registration honors operator read-only mode' );
+npcink_abilities_toolkit_assert_true( isset( $readonly_rest_abilities['npcink-abilities-toolkit/site-info'] ) && ! isset( $readonly_rest_abilities['npcink-abilities-toolkit/create-draft'] ) && ! isset( $readonly_rest_abilities['npcink-abilities-toolkit/trash-post'] ), 'deferred REST registration honors operator read-only mode' );
 delete_option( 'npcink_abilities_toolkit_read_only_mode' );
 $GLOBALS['npcink_abilities_toolkit_unit_actions']['rest_api_init'] = $saved_rest_actions;
 unset( $GLOBALS['npcink_abilities_toolkit_unit_cleared_hooks'] );

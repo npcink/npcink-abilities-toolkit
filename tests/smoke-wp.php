@@ -727,7 +727,6 @@ foreach (
 		'npcink-abilities-toolkit/set-post-featured-image',
 		'npcink-abilities-toolkit/schedule-post',
 		'npcink-abilities-toolkit/publish-post',
-		'npcink-abilities-toolkit/restore-post',
 		'npcink-abilities-toolkit/approve-comment',
 		'npcink-abilities-toolkit/reply-comment',
 		'npcink-abilities-toolkit/delete-term',
@@ -737,13 +736,33 @@ foreach (
 		'npcink-abilities-toolkit/trash-comment',
 		'npcink-abilities-toolkit/delete-media-permanently',
 		'npcink-abilities-toolkit/trash-post',
-		'npcink-abilities-toolkit/delete-post-permanently',
 	) as $migrated_ability_id
 ) {
 	npcink_abilities_toolkit_smoke_assert(
 		! function_exists( 'wp_has_ability' ) || wp_has_ability( $migrated_ability_id ),
 		"WordPress registry contains core package ability {$migrated_ability_id}."
 	);
+}
+
+foreach ( array( 'restore-post', 'delete-post-permanently' ) as $retired_article_ability ) {
+	npcink_abilities_toolkit_smoke_assert( ! wp_has_ability( 'npcink-abilities-toolkit/' . $retired_article_ability ), "Article removal ability {$retired_article_ability} stays unregistered." );
+}
+
+$article_guard_id = wp_insert_post( array( 'post_title' => 'Disposable article trash guard fixture', 'post_status' => 'draft' ) );
+npcink_abilities_toolkit_smoke_assert( $article_guard_id > 0, 'Article trash guard fixture exists.' );
+$article_guard_ability = wp_get_ability( 'npcink-abilities-toolkit/trash-post' );
+$article_guard_args = array( 'post_id' => $article_guard_id, 'dry_run' => false, 'commit' => true );
+$previous_article_context = $GLOBALS['npcink_ai_runtime_wp_ability_context'] ?? null;
+try {
+	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context'] = array( 'approval_commit_authorized' => true, 'ability_id' => 'npcink-abilities-toolkit/trash-post', 'article_trash_post_id' => $article_guard_id + 1 );
+	$wrong_article = $article_guard_ability->execute( $article_guard_args );
+	npcink_abilities_toolkit_smoke_assert( is_wp_error( $wrong_article ) && 'draft' === get_post_status( $article_guard_id ), 'An approval bound to a different article does not mutate the fixture.' );
+	$GLOBALS['npcink_ai_runtime_wp_ability_context']['context']['article_trash_post_id'] = $article_guard_id;
+	$trashed_article = $article_guard_ability->execute( $article_guard_args );
+	npcink_abilities_toolkit_smoke_assert( ! is_wp_error( $trashed_article ) && 'trash' === get_post_status( $article_guard_id ), 'A matching simulated Core handoff trashes only the fixture.' );
+} finally {
+	$GLOBALS['npcink_ai_runtime_wp_ability_context'] = $previous_article_context;
+	wp_delete_post( $article_guard_id, true );
 }
 
 $categories_request  = new WP_REST_Request( 'GET', '/wp-abilities/v1/categories' );
