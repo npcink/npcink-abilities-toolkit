@@ -99,7 +99,7 @@ trait Post_Discovery_Read_Methods {
 				continue;
 			}
 			$permalink = esc_url_raw( (string) get_permalink( $post->ID ) );
-			if ( isset( $url_target['url'] ) && untrailingslashit( $url_target['url'] ) !== untrailingslashit( $permalink ) ) {
+			if ( isset( $url_target['url'] ) && $this->post_target_url_key( $url_target['url'] ) !== $this->post_target_url_key( $permalink ) ) {
 				continue;
 			}
 			if ( isset( $url_target['query'] ) ) {
@@ -139,11 +139,18 @@ trait Post_Discovery_Read_Methods {
 	private function post_target_pretty_id( string $url ): int {
 		if ( 'page' === get_option( 'show_on_front' ) ) {
 			$posts_page = absint( get_option( 'page_for_posts' ) );
-			if ( $posts_page > 0 && untrailingslashit( $url ) === untrailingslashit( (string) get_permalink( $posts_page ) ) ) {
+			if ( $posts_page > 0 && $this->post_target_url_key( $url ) === $this->post_target_url_key( (string) get_permalink( $posts_page ) ) ) {
 				return $posts_page;
 			}
 		}
 		return url_to_postid( $url );
+	}
+
+	private function post_target_url_key( string $url ): string {
+		// Normalize escape spelling without decoding path separators or changing literal path case.
+		return (string) preg_replace_callback( '/%[0-9a-fA-F]{2}/', static function ( array $match ): string {
+			return strtolower( $match[0] );
+		}, untrailingslashit( $url ) );
 	}
 
 	/**

@@ -83,6 +83,12 @@
 		if ( get_option( 'permalink_structure' ) ) {
 			$feed_target = $resolve->execute( array( 'url' => trailingslashit( $url ) . 'feed/' ) );
 			$assert( 'not_found' === $feed_target['resolution'], 'A post feed endpoint is not the canonical post permalink.' );
+			$encoded_id = $create( array( 'post_status' => 'publish', 'post_name' => '%e6%96%87-' . $run ) );
+			$encoded_url = (string) get_permalink( $encoded_id );
+			$encoded_variant = str_replace( '%e6%96%87', '%E6%96%87', $encoded_url );
+			$assert( $encoded_variant !== $encoded_url, 'The URL fixture changes the case of a percent escape.' );
+			$encoded_target = $resolve->execute( array( 'url' => $encoded_variant ) );
+			$assert( 'resolved' === $encoded_target['resolution'] && $encoded_id === $encoded_target['candidates'][0]['post_id'], 'Percent escapes with different hex case resolve to the same pretty permalink.' );
 			$posts_page = $create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Posts ' . $title ) );
 			$show_page = static function () {
 				return 'page';
