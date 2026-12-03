@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Overview rendering used only by Test_Page.
  *
  * The page supplies get_callback_issue_count(), count_abilities_by_risk(),
- * render_capability_summary(), render_package_status(), and get_technical_url().
+ * render_package_status(), and get_technical_url().
  * These remain private page implementation details, not a reusable view API.
  *
  * @mixin Test_Page
@@ -54,36 +54,24 @@ trait Overview_Sections {
 		$host_detail       = $host_detected
 			? __( 'A Npcink AI host menu is available.', 'npcink-abilities-toolkit' )
 			: __( 'This package provides abilities; use a host product to run AI workflows.', 'npcink-abilities-toolkit' );
+		$conclusion        = $package_ready
+			? __( 'Review registered abilities and how AI clients can discover them.', 'npcink-abilities-toolkit' )
+			: __( 'This site\'s ability surface needs attention before AI clients can rely on it.', 'npcink-abilities-toolkit' );
 		?>
 		<section class="npcink-abilities-toolkit-overview-panel" aria-labelledby="npcink-abilities-toolkit-status-title">
 			<h2 id="npcink-abilities-toolkit-status-title"><?php echo esc_html__( 'Site ability status', 'npcink-abilities-toolkit' ); ?></h2>
+			<p class="npcink-abilities-toolkit-overview-conclusion"><?php echo esc_html( $conclusion ); ?></p>
 			<div class="npcink-abilities-toolkit-metrics" role="list">
 				<?php
-				$this->render_status_metric(
-					__( 'Status', 'npcink-abilities-toolkit' ),
-					$status_label,
-					$status_state,
-					$status_detail,
-					true
-				);
+				$this->render_status_metric( __( 'Status', 'npcink-abilities-toolkit' ), $status_label, $status_state, $status_detail, true );
 				$this->render_status_metric(
 					__( 'Toolkit registry', 'npcink-abilities-toolkit' ),
 					(string) count( $registered ),
 					empty( $registered ) ? 'warning' : 'ok',
 					Catalog_Presentation::registry_summary( $registered )
 				);
-				$this->render_status_metric(
-					__( 'Write safeguards', 'npcink-abilities-toolkit' ),
-					$write_value,
-					'ok',
-					$write_detail
-				);
-				$this->render_status_metric(
-					__( 'Host', 'npcink-abilities-toolkit' ),
-					$host_value,
-					$host_detected ? 'ok' : 'inactive',
-					$host_detail
-				);
+				$this->render_status_metric( __( 'Write safeguards', 'npcink-abilities-toolkit' ), $write_value, 'ok', $write_detail );
+				$this->render_status_metric( __( 'Host', 'npcink-abilities-toolkit' ), $host_value, $host_detected ? 'ok' : 'inactive', $host_detail );
 				?>
 			</div>
 			<p class="npcink-abilities-toolkit-overview-panel__meta description">
@@ -98,15 +86,12 @@ trait Overview_Sections {
 		</section>
 
 		<?php $this->render_status_attention( $status, $registered ); ?>
-
-		<?php $this->render_capability_summary( $registered ); ?>
-
-		<?php $this->render_package_status(); ?>
+		<?php Task_Groups::render_map( $registered ); ?>
 
 		<section class="npcink-abilities-toolkit-next" aria-labelledby="npcink-abilities-toolkit-next-title">
 			<h2 id="npcink-abilities-toolkit-next-title"><?php echo esc_html__( 'Next actions', 'npcink-abilities-toolkit' ); ?></h2>
 			<div class="npcink-abilities-toolkit-actions">
-				<a class="button button-primary" href="<?php echo esc_url( $this->get_technical_url( 'catalog', 'npcink-abilities-toolkit-ability-catalog' ) ); ?>"><?php echo esc_html__( 'View Abilities', 'npcink-abilities-toolkit' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( Task_Groups::catalog_url() ); ?>"><?php echo esc_html__( 'View Abilities', 'npcink-abilities-toolkit' ); ?></a>
 				<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'checks', 'npcink-abilities-toolkit-readonly-checks' ) ); ?>"><?php echo esc_html__( 'Open Checks', 'npcink-abilities-toolkit' ); ?></a>
 				<?php if ( function_exists( 'npcink_abilities_toolkit_get_workflow_definitions' ) ) : ?>
 					<?php $scenario_count = count( (array) ( npcink_abilities_toolkit_get_workflow_definitions()['cases'] ?? array() ) ); ?>
@@ -125,6 +110,8 @@ trait Overview_Sections {
 				<a class="button" href="<?php echo esc_url( $this->get_technical_url( 'connection', 'npcink-abilities-toolkit-connection-values' ) ); ?>"><?php echo esc_html__( 'View Connection Info', 'npcink-abilities-toolkit' ); ?></a>
 			</div>
 		</section>
+
+		<?php $this->render_package_status(); ?>
 		<?php
 	}
 
@@ -142,14 +129,16 @@ trait Overview_Sections {
 		?>
 		<div class="npcink-abilities-toolkit-metric is-<?php echo esc_attr( $state ); ?>" role="listitem">
 			<span class="npcink-abilities-toolkit-metric__label"><?php echo esc_html( $label ); ?></span>
-			<span class="npcink-abilities-toolkit-metric__value"<?php echo '' !== $detail ? ' title="' . esc_attr( $detail ) . '"' : ''; ?>>
+			<span class="npcink-abilities-toolkit-metric__value">
 				<?php if ( $as_badge ) : ?>
 					<span class="npcink-abilities-toolkit-badge is-<?php echo esc_attr( $state ); ?>"><?php echo esc_html( $value ); ?></span>
 				<?php else : ?>
 					<?php echo esc_html( $value ); ?>
 				<?php endif; ?>
 			</span>
-			<span class="npcink-abilities-toolkit-status__detail screen-reader-text"><?php echo esc_html( $detail ); ?></span>
+			<?php if ( '' !== $detail ) : ?>
+				<span class="npcink-abilities-toolkit-status__detail"><?php echo esc_html( $detail ); ?></span>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -196,4 +185,5 @@ trait Overview_Sections {
 		</div>
 		<?php
 	}
+
 }

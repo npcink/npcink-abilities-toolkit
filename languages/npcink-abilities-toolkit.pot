@@ -202,7 +202,7 @@ msgid "Read-only mode"
 msgstr ""
 
 #: includes/Admin/Read_Only_Mode_View.php:34
-msgid "Read-only mode is on: the write and destructive packages above show Off because of this choice."
+msgid "Read-only mode is on: the write and destructive packages above show as not registered because of this choice."
 msgstr ""
 
 #: includes/Admin/Read_Only_Mode_View.php:39
@@ -547,13 +547,10 @@ msgid "Read the host approval contract"
 msgstr ""
 
 #: includes/Admin/Test_Page.php:593
-msgid "Review what AI clients can use on this WordPress site. Developer-only ability IDs and schema signals are kept in Developer Access."
+msgid "Review what AI clients can use on this WordPress site. Technical ability IDs and schema signals stay in Connection."
 msgstr ""
 
 #: includes/Admin/Test_Page.php:594
-msgid "Available AI Abilities"
-msgstr ""
-
 #. translators: 1: first visible row, 2: last visible row, 3: total filtered rows.
 #: includes/Admin/Test_Page.php:616
 #, php-format
@@ -717,7 +714,7 @@ msgid "It does not expose secrets, inspect private files, or fix configuration b
 msgstr ""
 
 #: includes/Admin/Test_Page.php:976
-msgid "Together, these checks confirm that this ability package is reachable and safe to inspect. Use Available Abilities to review what the site exposes, and Developer Access when a host or client needs connection values."
+msgid "Together, these checks confirm that this ability package is reachable and safe to inspect. Use Ability Catalog to review what the site exposes, and Connection when a host or client needs connection values."
 msgstr ""
 
 #: includes/Admin/Test_Page.php:981
@@ -904,11 +901,11 @@ msgid "Yes"
 msgstr ""
 
 #: includes/Admin/Test_Page.php:1086
-msgid "Copy REST endpoints, inspect raw discovery responses, and export technical ability IDs. Most site users do not need this tab."
+msgid "Copy REST endpoints, inspect raw discovery responses, and export technical ability IDs. Most site operators do not need Connection values."
 msgstr ""
 
 #: includes/Admin/Test_Page.php:1089
-msgid "Developer Access"
+msgid "Browse by task"
 msgstr ""
 
 #: includes/Admin/Test_Page.php:1093
@@ -4904,3 +4901,77 @@ msgstr ""
 #, php-format
 msgid "Posts page: %s"
 msgstr ""
+
+msgid "Articles"
+msgstr ""
+
+
+msgid "Pages"
+msgstr ""
+
+
+msgid "Media"
+msgstr ""
+
+
+msgid "Comments"
+msgstr ""
+
+
+msgid "Taxonomies"
+msgstr ""
+
+
+msgid "SEO & GEO"
+msgstr ""
+
+
+msgid "Diagnostics"
+msgstr ""
+
+
+msgid "Site & WordPress"
+msgstr ""
+
+
+msgid "Workflow recipes"
+msgstr ""
+
+
+msgid "Audit table"
+msgstr ""
+
+
+msgid "All groups"
+msgstr ""
+
+
+msgid "registered"
+msgstr ""
+
+
+msgid "not registered"
+msgstr ""
+
+
+msgid "Runtime and developer packages"
+msgstr ""
+
+
+msgid "Grouped by the work they support. Open a group to review those abilities in the catalog."
+msgstr ""
+
+
+msgid "This site's ability surface needs attention before AI clients can rely on it."
+msgstr ""
+
+
+msgid "Review registered abilities and how AI clients can discover them."
+msgstr ""
+
+
+#, php-format
+msgid "%d ability."
+msgid_plural "%d abilities."
+msgstr[0] ""
+msgstr[1] ""

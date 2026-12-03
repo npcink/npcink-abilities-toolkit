@@ -17,13 +17,14 @@ default first impression.
 
 The page has exactly two tabs, split by audience rather than by surface type:
 
-- **Overview** (default) answers the site owner in one screen: status tiles,
-  a plain-language capability summary grouped by category, write posture, and
-  guided next actions.
+- **Overview** (default) answers the site owner in one screen: a one-sentence
+  conclusion, compact status tiles, a task-grouped capability map, write
+  posture, and guided next actions placed next to the map.
 - **Developer Tools** hosts every technical surface behind one WordPress
   standard `.subsubsub` sub-navigation cut by developer task: Connection
-  (endpoints, discovery fetches, catalog export), Ability Catalog (the
-  Available Abilities audit table), Checks (read-only site checks), and
+  (endpoints, discovery fetches, catalog export), Ability Catalog (task-grouped
+  browse by default, with a paginated audit table as a developer view), Checks
+  (read-only site checks), and
   Workflow scenarios. Only the active sub-section renders. Legacy tab URLs
   (`abilities`, `checks`, `developer`, `catalog`, `connections`) alias to
   this tab with the matching sub-section so bookmarks keep working.
@@ -42,16 +43,18 @@ arrive with "give me endpoints and ids".
 The default page should show:
 
 - compact environment status for WordPress Abilities API support;
-- available ability count;
+- available ability count in the Toolkit registry, distinct from REST and MCP exposure counts;
 - write-safeguard posture for write/destructive abilities;
 - host detection status;
-- a plain-language capability summary grouped by category (label, capability
-  counts, how many can change content) that answers "what can AI do on this
-  site" without exposing technical ids;
+- a plain-language capability map grouped by task (articles, media, comments,
+  diagnostics, and related work), with counts and host-approval marks, that
+  answers "what can AI do on this site" without exposing technical ids;
+  clicking a group opens that group in the Ability Catalog;
 - stable, shareable admin URLs for tabs and read-only filters;
 - next actions for viewing abilities, running safe checks, reviewing
   workflow scenarios, and using a host product, rendered as one compact
-  button row.
+  button row next to the capability map rather than at the bottom of a
+  long status stack.
 
 The concrete always-visible vs foldable split for Overview is locked in
 [Overview Information Architecture](#overview-information-architecture).
@@ -66,8 +69,8 @@ checks, scenarios, or connection values.
 
 Quiet density is welcome. **Positioning decides what stays visible; do not
 delete positioning facts only to look simpler.** Important facts stay
-always-on. Long tutorials, full contracts, and developer-side detail may fold,
-use a quiet `ⓘ` / `title` affordance, or link out. User-visible chrome and
+always-on and readable without hovering. Long tutorials, full contracts, and
+developer-side detail may fold or link out. User-visible chrome and
 copy must remain localized through the plugin text domain (including
 Simplified Chinese).
 
@@ -76,26 +79,33 @@ Simplified Chinese).
 These blocks must remain on the Overview first screen. Do not hide them behind
 disclosures in the name of decluttering:
 
-- **Four status metrics:** Status, Available abilities, Write safeguards, and
-  Host. WordPress runtime version may appear as one quiet meta line under the
-  metrics, not as a competing tile or a disclosure stack.
-- **Category composition:** a plain-language capability summary grouped by
-  category, with counts and host-approval marks for abilities that can change
-  content (no technical ability ids on Overview).
-- **Ability packages:** the full On/Off map for built-in packages; a visible
+- **One-sentence conclusion** plus **four compact status metrics:** Status,
+  Toolkit registry, Write safeguards, and Host. Each metric has a visible
+  supporting line. WordPress runtime version may appear as one quiet meta line
+  under the metrics, not as a competing tile or a disclosure stack.
+- **Task map:** a plain-language capability summary grouped by operator task
+  (not the three Abilities API risk categories Read / Write Proposals / Tools),
+  with counts and host-approval marks for abilities that can change content
+  (no technical ability ids on Overview). Each group links to the Ability
+  Catalog filtered to that group.
+- **Ability packages:** the operator-facing bundles (read, write, destructive,
+  and comment helpers) shown as status text, not as switches; a visible
   dry-run / host-approval note when write or destructive packages are enabled;
-  and the read-only mode control that can force write-like packages Off.
-- **Next actions (four entries in one compact button row):** View Abilities,
-  Open Checks, View N Workflow Scenarios (when scenarios exist), and View
-  Connection Info. Keep a single entry per target (see Navigation discipline
-  above).
+  and the read-only mode control, with its consequences visible, that can force
+  write-like packages off. Catalog bridge, admin status page, cache refresh,
+  and other runtime items belong in a developer disclosure.
+- **Next actions (four entries in one compact button row, placed next to the
+  task map):** View Abilities, Open Checks, View N Workflow Scenarios (when
+  scenarios exist), and View Connection Info. View Abilities, including the
+  plugin-list shortcut of the same name, opens the Ability Catalog browse
+  view. Keep a single entry per target (see Navigation discipline above).
 
 ### May fold, use ⓘ, or link out
 
 These must not compete with the always-visible facts on first paint:
 
-- page-header long orientation copy (title / screen-reader text is enough);
 - package “how to turn bundles on or off” tutorial detail (`ⓘ` or docs link);
+  the page-header positioning sentence itself stays visible;
 - the full Host Approval Contract body (external docs link only);
 - Developer Tools check purpose tables, raw JSON support disclosures, and
   deep environment / REST detail that already live outside Overview.
@@ -104,9 +114,10 @@ These must not compete with the always-visible facts on first paint:
 
 Collapse secondary tutorial and contract material; never collapse the
 operator facts listed under Always visible. A quieter style (muted meta,
-inline `ⓘ`, compact chips) is fine; an empty or numbers-only Overview that
-omits host posture, package state, category write marks, or next-action
-entries is not.
+inline `ⓘ`, typographic lists) is fine; an empty or numbers-only Overview that
+omits host posture, package state, task-group write marks, or next-action
+entries is not. Do not hide those facts in `title` attributes or
+`.screen-reader-text` alone.
 
 ## Workflow Scenario Overview
 
@@ -142,21 +153,27 @@ Contract so a site owner can hand the next step to an integrator. Overview
 attention notes may link the troubleshooting guide because every attention
 message describes a failure the troubleshooting doc explains how to resolve.
 
-## Available Abilities
+## Ability Catalog
 
-The Available Abilities section is the audit table inside the Developer Tools
-tab. The default ability review should use plain labels and task descriptions
+The Ability Catalog lives inside the Developer Tools tab. The default review
+is a task-grouped browse list (articles, media, comments, diagnostics, and
+related work) with full-text search. The paginated audit table is a developer
+view, not the default browsing mode. Plain labels and task descriptions come
 first. Developer-only technical details should not appear in this
 customer-facing list.
 
-- show matching abilities in one flat table by default;
+- group matching abilities by task by default, with optional accordion
+  sections and a task-group filter that Overview map links can set;
+- offer an **Audit table** developer view for the flat, paginated list;
 - use a Quiet catalog toolbar: primary search (+ reset), with risk, category,
   and page-size under **More filters** (auto-open when those params are set);
+- default the audit table to 50 rows per page (5, 10, 25, 50, and 100 remain
+  available);
 - show label, description, risk, and availability;
 - keep ability ids searchable, but do not render schema or callback signals in
   the main list;
-- support filtering by ability name, description, category, risk, technical ID,
-  and page size.
+- support filtering by ability name, description, task group, category, risk,
+  technical ID, and page size.
 
 ## Checks
 
@@ -175,7 +192,7 @@ from developer REST fetches:
 - raw JSON response details may be kept behind an explicit support disclosure
   after a check runs.
 
-## Developer Access
+## Connection
 
 Connection and low-frequency details open the Developer Tools tab as its
 first section:
@@ -226,7 +243,9 @@ Developer Tools sub-view keeps **at most one solid primary button**.
 
 ### May fold, use ⓘ, or live under More filters
 
-- long orientation copy on Connection / Catalog / Checks (title / SR / ⓘ);
+- long orientation copy on Connection / Catalog / Checks may use a visible
+  quiet description; do not leave important facts in title or screen-reader
+  text only;
 - Risk, Category, and Per page under **More filters** (force-open when set);
 - Check details purpose table ("what it proves" / "what it does not prove");
 - Discovery response textarea and Copy response;

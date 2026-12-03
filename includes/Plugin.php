@@ -9,6 +9,7 @@ namespace Npcink_Abilities_Toolkit;
 
 use Npcink_Abilities_Toolkit\Admin\Health_Notices;
 use Npcink_Abilities_Toolkit\Admin\Read_Only_Mode;
+use Npcink_Abilities_Toolkit\Admin\Task_Groups;
 use Npcink_Abilities_Toolkit\Admin\Test_Page;
 use Npcink_Abilities_Toolkit\Integration\Npcink_Catalog_Bridge;
 use Npcink_Abilities_Toolkit\Packages\Core_Comment_Package;
@@ -273,29 +274,7 @@ final class Plugin {
 	 * @return string
 	 */
 	private function plugin_abilities_url(): string {
-		if ( function_exists( 'menu_page_url' ) ) {
-			$url = menu_page_url( 'npcink-abilities-toolkit', false );
-			if ( is_string( $url ) && '' !== $url ) {
-				return $url;
-			}
-		}
-		return admin_url( $this->has_npcink_parent_menu() ? 'admin.php?page=npcink-abilities-toolkit' : 'tools.php?page=npcink-abilities-toolkit' );
-	}
-
-	/**
-	 * Returns whether a Npcink AI parent menu was registered by a host plugin.
-	 *
-	 * @return bool
-	 */
-	private function has_npcink_parent_menu(): bool {
-		global $menu;
-
-		foreach ( (array) $menu as $item ) {
-			if ( isset( $item[2] ) && 'npcink-ai' === $item[2] ) {
-				return true;
-			}
-		}
-		return false;
+		return Task_Groups::catalog_url();
 	}
 
 	/**
