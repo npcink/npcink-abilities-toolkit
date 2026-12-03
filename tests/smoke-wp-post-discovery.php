@@ -36,10 +36,11 @@
 		$custom_id = $create( array( 'post_type' => $type ) );
 		$assert( 'ambiguous' === $resolve->execute( array( 'title' => $title ) )['resolution'], 'An exact title can match multiple content types without guessing.' );
 		$custom = $resolve->execute( array( 'title' => $title, 'post_type' => $type ) );
-		$assert( 'resolved' === $custom['resolution'] && $custom_id === $custom['candidates'][0]['post_id'], 'The type filter uniquely resolves the custom content.' );
+		$assert( 'inconclusive' === $custom['resolution'] && $custom_id === $custom['candidates'][0]['post_id'], 'The type filter suggests the matching custom content without claiming uniqueness.' );
 		$url = get_permalink( $own_id );
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
+		$assert( $by_url === $resolve->execute( array( 'url' => $url . '#section-2', 'post_type' => 'post' ) ), 'A URL fragment does not change the selected post.' );
 		$assert( 'not_found' === $resolve->execute( array( 'url' => $url, 'post_type' => 'page' ) )['resolution'], 'A URL cannot bypass the post type filter.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => 'https://example.invalid/' . sanitize_title( $title ) ) ) ), 'A foreign URL never falls back to the matching local slug.' );
 		$assert( is_wp_error( $resolve->execute( array( 'slug' => sanitize_title( $title ), 'title' => $title ) ) ), 'A request must supply exactly one selector.' );
@@ -47,8 +48,31 @@
 		$literal_title = $title . ' \\ example';
 		$literal_id = $create( array( 'post_title' => wp_slash( $literal_title ) ) );
 		$literal = $resolve->execute( array( 'title' => $literal_title ) );
-		$assert( 'resolved' === $literal['resolution'] && $literal_id === $literal['candidates'][0]['post_id'], 'Exact title matching preserves literal backslashes.' );
-		$assert( 'resolved' === $resolve->execute( array( 'slug' => sanitize_title( $title ), 'post_type' => 'post' ) )['resolution'], 'Slug matching remains available.' );
+		$assert( 'inconclusive' === $literal['resolution'] && $literal_id === $literal['candidates'][0]['post_id'], 'Exact title matching preserves literal backslashes.' );
+		remove_filter( 'title_save_pre', 'trim' );
+		try {
+			$padded_id = $create( array( 'post_title' => ' ' . $title ) );
+		} finally {
+			add_filter( 'title_save_pre', 'trim' );
+		}
+		$padded = $resolve->execute( array( 'title' => ' ' . $title ) );
+		$assert( 'inconclusive' === $padded['resolution'] && array( $padded_id ) === array_column( $padded['candidates'], 'post_id' ), 'Only the title with the requested leading space matches.' );
+		$slug = sanitize_title( $title );
+		$slug_limit = '';
+		$capture_limit = static function ( $limit, $query ) use ( $slug, &$slug_limit ) {
+			if ( array( $slug ) === $query->get( 'post_name__in' ) ) {
+				$slug_limit = $limit;
+			}
+			return $limit;
+		};
+		add_filter( 'post_limits', $capture_limit, 10, 2 );
+		try {
+			$by_slug = $resolve->execute( array( 'slug' => $slug, 'post_type' => 'post' ) );
+		} finally {
+			remove_filter( 'post_limits', $capture_limit, 10 );
+		}
+		$assert( 'inconclusive' === $by_slug['resolution'] && array( $own_id ) === array_column( $by_slug['candidates'], 'post_id' ), 'Slug matching returns the visible candidate for confirmation.' );
+		$assert( 'LIMIT 0, 50' === trim( $slug_limit ), 'Slug discovery applies the scan cap at the SQL query boundary.' );
 
 		$plain = $list->execute( array() );
 		$detailed = $list->execute( array( 'include_details' => true ) );
@@ -64,7 +88,7 @@
 		$author_type_rows = array_column( $list->execute( array( 'include_details' => true ) )['items'], null, 'post_type' );
 		$assert( isset( $author_type_rows[ $type ]['details'], $author_type_rows[ $restricted_type ] ) && ! isset( $author_type_rows[ $restricted_type ]['details'] ), 'Type details are omitted when the caller lacks the type-specific capability.' );
 		$scoped = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
-		$assert( 'resolved' === $scoped['resolution'] && array( $own_id ) === array_column( $scoped['candidates'], 'post_id' ), 'Another author cannot see the administrator draft or its count.' );
+		$assert( 'inconclusive' === $scoped['resolution'] && array( $own_id ) === array_column( $scoped['candidates'], 'post_id' ), 'An author can only see the editable candidate.' );
 		$hidden_url = $resolve->execute( array( 'url' => home_url( '/?p=' . $other_id ) ) );
 		$assert( 'not_found' === $hidden_url['resolution'] && array() === $hidden_url['candidates'], 'An inaccessible object has the same result as a missing one.' );
 		wp_set_current_user( $subscriber_id );
@@ -72,18 +96,20 @@
 		wp_set_current_user( $admin_id );
 
 		$request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/npcink-abilities-toolkit/resolve-post-target/run' );
-		$request->set_query_params( array( 'input' => array( 'title' => $title, 'post_type' => $type ) ) );
+		$request->set_query_params( array( 'input' => array( 'url' => $url, 'post_type' => 'post' ) ) );
 		$response = rest_do_request( $request );
 		$assert( 200 === $response->get_status() && 'resolved' === $response->get_data()['resolution'], 'The Ability runs through the official authenticated REST surface.' );
 
-		// Force a capped scan with one visible early match and a second past the scan limit.
+		// Cross the scan limit using only records the author cannot edit.
 		for ( $i = 0; $i < 49; ++$i ) {
 			$create( array() );
 		}
-		$create( array( 'post_author' => $author_id ) );
 		$limited = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
 		$assert( 'ambiguous' === $limited['resolution'] && 10 === count( $limited['candidates'] ), 'An ambiguous result returns at most ten authorized candidates.' );
 		wp_set_current_user( $author_id );
+		$limited = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
+		$assert( $scoped === $limited, 'Inaccessible rows do not change the visible result across the scan limit.' );
+		$create( array( 'post_author' => $author_id ) );
 		$limited = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
 		$assert( 'inconclusive' === $limited['resolution'] && array( $own_id ) === array_column( $limited['candidates'], 'post_id' ), 'A capped scan never falsely claims a unique match.' );
 		$assert( 'Unchanged fixture.' === get_post_field( 'post_content', $own_id ) && 'publish' === get_post_status( $own_id ), 'Discovery did not change the post body or status.' );

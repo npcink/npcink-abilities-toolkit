@@ -48,14 +48,17 @@ Representative abilities:
 
 `resolve-post-target` replaces `resolve-url-to-post` without a compatibility
 alias. Supply exactly one of `url` (absolute, same origin as the site's home
-URL), `slug`, or `title` (exact WordPress title match, not a keyword search).
+URL, ignoring fragments), `slug`, or `title` (literal stored title, not a
+keyword search).
 Optionally set `post_type` to a registered type; `any` searches public types.
 The resolver considers published, draft, pending, scheduled and private
 content, but only returns objects the caller has `edit_post` access to. It
 does not infer a slug from an unrecognized URL or return hidden match counts.
-Read the `resolution` field before using a candidate: `resolved` selects the
-only visible candidate in a completed lookup; `ambiguous` lists up to 10;
-`inconclusive` means the 50-row scan limit prevented establishing uniqueness;
+Read the `resolution` field before using a candidate: `resolved` identifies
+the authorized target of a permalink; `ambiguous` lists up to 10 candidates;
+`inconclusive` returns one visible candidate from a title/slug scan and asks
+clients to confirm it or repeat the lookup by permalink. Title/slug scans are
+limited to 50 rows, and never use inaccessible row counts to imply uniqueness.
 `not_found` means there was no visible match in the bounded lookup. A selected
 ID is not write authorization. Use `search-posts` for broad keyword searches.
 

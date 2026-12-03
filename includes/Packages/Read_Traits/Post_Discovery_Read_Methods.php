@@ -25,7 +25,7 @@ trait Post_Discovery_Read_Methods {
 			return new \WP_Error( 'npcink_abilities_toolkit_resolve_selector_invalid', __( 'Supply exactly one non-empty URL, slug, or title.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
 		$selector = (string) key( $selectors );
-		$value = trim( (string) current( $selectors ) );
+		$value = (string) current( $selectors );
 		$type = (string) ( $input['post_type'] ?? 'any' );
 		if ( 'any' !== $type && ! post_type_exists( $type ) ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_post_type_invalid', __( 'Post type does not exist.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
@@ -35,31 +35,43 @@ trait Post_Discovery_Read_Methods {
 		$scan_limit = 50;
 		$ids = array();
 		if ( 'url' === $selector ) {
-			$url = $this->post_target_url( $value );
+			$url = $this->post_target_url( trim( $value ) );
 			if ( '' === $url ) {
 				return new \WP_Error( 'npcink_abilities_toolkit_resolve_url_invalid', __( 'Use an absolute URL on this site.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 			}
 			$ids = array( url_to_postid( $url ) );
 		} elseif ( ! empty( $types ) ) {
-			$query_key = 'slug' === $selector ? 'name' : 'title';
-			// WP_Query unslashes its title argument before comparing it with post_title.
-			$lookup = 'slug' === $selector ? sanitize_title( $value ) : wp_slash( $value );
-			if ( '' === $lookup ) {
-				return new \WP_Error( 'npcink_abilities_toolkit_resolve_selector_invalid', __( 'The post slug is invalid.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
-			}
-			$query = new \WP_Query(
-				array(
-					$query_key               => $lookup,
-					'post_type'              => $types,
-					'post_status'            => $statuses,
-					'posts_per_page'         => $scan_limit + 1,
-					'fields'                 => 'ids',
-					'orderby'                => 'ID',
-					'order'                  => 'ASC',
-					'ignore_sticky_posts'    => true,
-					'no_found_rows'          => true,
-				)
+			$args = array(
+				'post_type'           => $types,
+				'post_status'         => $statuses,
+				'posts_per_page'      => $scan_limit,
+				'fields'              => 'ids',
+				'orderby'             => 'ID',
+				'order'               => 'ASC',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
 			);
+			$query = new \WP_Query();
+			if ( 'slug' === $selector ) {
+				$value = sanitize_title( trim( $value ) );
+				if ( '' === $value ) {
+					return new \WP_Error( 'npcink_abilities_toolkit_resolve_selector_invalid', __( 'The post slug is invalid.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+				}
+				// The singular `name` selector disables pagination in WP_Query.
+				$query->query( $args + array( 'post_name__in' => array( $value ) ) );
+			} else {
+				// WP_Query trims its built-in `title` argument. Scope a literal comparison to this query only.
+				$exact_title = static function ( string $where, \WP_Query $current ) use ( $query, $value ): string {
+					global $wpdb;
+					return $current === $query ? $where . $wpdb->prepare( " AND CAST({$wpdb->posts}.post_title AS BINARY) = CAST(%s AS BINARY)", $value ) : $where;
+				};
+				add_filter( 'posts_where', $exact_title, 10, 2 );
+				try {
+					$query->query( $args );
+				} finally {
+					remove_filter( 'posts_where', $exact_title, 10 );
+				}
+			}
 			$ids = array_values( array_unique( $query->posts ) );
 		}
 
@@ -70,6 +82,9 @@ trait Post_Discovery_Read_Methods {
 			}
 			$post = get_post( (int) $id );
 			if ( ! $post || ! in_array( $post->post_type, $types, true ) || ! in_array( $post->post_status, $statuses, true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+				continue;
+			}
+			if ( ( 'title' === $selector && $value !== $post->post_title ) || ( 'slug' === $selector && $value !== $post->post_name ) ) {
 				continue;
 			}
 			$candidates[] = array(
@@ -90,7 +105,8 @@ trait Post_Discovery_Read_Methods {
 		if ( count( $candidates ) > 1 ) {
 			$resolution = 'ambiguous';
 		} elseif ( 1 === count( $candidates ) ) {
-			$resolution = count( $ids ) > $scan_limit ? 'inconclusive' : 'resolved';
+			// Do not let the count of inaccessible rows distinguish a lone candidate from an overflow.
+			$resolution = 'url' === $selector ? 'resolved' : 'inconclusive';
 		}
 
 		return array(
@@ -107,6 +123,7 @@ trait Post_Discovery_Read_Methods {
 	 * @return string
 	 */
 	private function post_target_url( $value ) {
+		$value = explode( '#', $value, 2 )[0];
 		$url = esc_url_raw( $value, array( 'http', 'https' ) );
 		$parts = wp_parse_url( $value );
 		$home = wp_parse_url( home_url() );
