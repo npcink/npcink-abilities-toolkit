@@ -34,11 +34,14 @@ trait Post_Discovery_Read_Methods {
 		$statuses = array( 'publish', 'draft', 'pending', 'future', 'private' );
 		$scan_limit = 50;
 		$ids = array();
+		$url_type = '';
 		if ( 'url' === $selector ) {
 			$url = $this->post_target_url( trim( $value ) );
 			if ( '' === $url ) {
 				return new \WP_Error( 'npcink_abilities_toolkit_resolve_url_invalid', __( 'Use an absolute URL on this site.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 			}
+			$query_string = (string) wp_parse_url( $url, PHP_URL_QUERY );
+			$url_type = str_starts_with( $query_string, 'page_id=' ) ? 'page' : ( str_starts_with( $query_string, 'attachment_id=' ) ? 'attachment' : '' );
 			$ids = array( url_to_postid( $url ) );
 		} elseif ( ! empty( $types ) ) {
 			$args = array(
@@ -82,6 +85,9 @@ trait Post_Discovery_Read_Methods {
 			}
 			$post = get_post( (int) $id );
 			if ( ! $post || ! in_array( $post->post_type, $types, true ) || ! in_array( $post->post_status, $statuses, true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+				continue;
+			}
+			if ( '' !== $url_type && $url_type !== $post->post_type ) {
 				continue;
 			}
 			if ( ( 'title' === $selector && $value !== $post->post_title ) || ( 'slug' === $selector && $value !== $post->post_name ) ) {
@@ -137,7 +143,28 @@ trait Post_Discovery_Read_Methods {
 			return '';
 		}
 
-		return $url;
+		$home_path = trailingslashit( $home['path'] ?? '/' );
+		$path = $parts['path'] ?? '/';
+		$is_index = in_array( $path, array( $home_path, untrailingslashit( $home_path ), $home_path . 'index.php' ), true );
+		$query_string = $parts['query'] ?? '';
+		parse_str( $query_string, $params );
+		if ( array_intersect_key( $params, array_flip( array( 'p', 'page_id', 'attachment_id' ) ) ) ) {
+			// Core's numeric shortcut is broader than a permalink. Only pass valid index selectors.
+			if ( ! $is_index
+				|| ! preg_match( '/\A(p|page_id|attachment_id)=([1-9][0-9]*)\z/', $query_string, $matches )
+				|| false === filter_var( $matches[2], FILTER_VALIDATE_INT ) ) {
+				return '';
+			}
+		} else {
+			// Do not reinterpret an unknown query-style URL as the homepage.
+			if ( $is_index && '' !== $query_string ) {
+				return '';
+			}
+			$query_string = '';
+		}
+
+		$origin = $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+		return esc_url_raw( $origin . $path . ( '' === $query_string ? '' : '?' . $query_string ), array( 'http', 'https' ) );
 	}
 
 	/**

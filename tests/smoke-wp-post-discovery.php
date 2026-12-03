@@ -41,6 +41,17 @@
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
 		$assert( $by_url === $resolve->execute( array( 'url' => $url . '#section-2', 'post_type' => 'post' ) ), 'A URL fragment does not change the selected post.' );
+		$home = wp_parse_url( home_url() );
+		$default_port = 'https' === $home['scheme'] ? 443 : 80;
+		$equivalent_url = $home['scheme'] . '://' . strtoupper( $home['host'] ) . ':' . $default_port . (string) wp_parse_url( $url, PHP_URL_PATH );
+		$url_query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$equivalent_url .= '' === $url_query ? '' : '?' . $url_query;
+		if ( ! isset( $home['port'] ) ) {
+			$assert( $by_url === $resolve->execute( array( 'url' => $equivalent_url, 'post_type' => 'post' ) ), 'The home authority is canonicalized for an equivalent host and default port.' );
+		}
+		$assert( 'not_found' === $resolve->execute( array( 'url' => home_url( '/?page_id=' . $own_id ) ) )['resolution'], 'A page selector must identify a page.' );
+		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?p=invalid' ) ) ) ), 'A non-numeric plain permalink selector is rejected.' );
+		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?s=editorial' ) ) ) ), 'A site search URL does not resolve to a post.' );
 		$assert( 'not_found' === $resolve->execute( array( 'url' => $url, 'post_type' => 'page' ) )['resolution'], 'A URL cannot bypass the post type filter.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => 'https://example.invalid/' . sanitize_title( $title ) ) ) ), 'A foreign URL never falls back to the matching local slug.' );
 		$assert( is_wp_error( $resolve->execute( array( 'slug' => sanitize_title( $title ), 'title' => $title ) ) ), 'A request must supply exactly one selector.' );

@@ -49,7 +49,8 @@ Representative abilities:
 `resolve-post-target` replaces `resolve-url-to-post` without a compatibility
 alias. Supply exactly one of `url` (absolute, same origin as the site's home
 URL, ignoring fragments), `slug`, or `title` (literal stored title, not a
-keyword search).
+keyword search). For a plain numeric permalink, send just one complete `p`,
+`page_id`, or `attachment_id` selector on the site's index path.
 Optionally set `post_type` to a registered type; `any` searches public types.
 The resolver considers published, draft, pending, scheduled and private
 content, but only returns objects the caller has `edit_post` access to. It
