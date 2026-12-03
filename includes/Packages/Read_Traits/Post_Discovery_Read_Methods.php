@@ -45,7 +45,8 @@ trait Post_Discovery_Read_Methods {
 			if ( isset( $url_target['path'], $url_target['type'] ) ) {
 				$lookup = $this->post_target_hierarchy_ids( $url_target['path'], $url_target['type'], $statuses, $scan_limit );
 				$ids = $lookup['ids'];
-				$complete = $lookup['complete'];
+				// A bounded ancestor scan supplies candidates, not authoritative URL resolution.
+				$complete = ! is_post_type_hierarchical( $url_target['type'] ) && $lookup['complete'];
 			} else {
 				$ids = array( $url_target['id'] ?? $this->post_target_pretty_id( $url_target['url'] ?? '' ) );
 			}
@@ -164,7 +165,7 @@ trait Post_Discovery_Read_Methods {
 		$url = esc_url_raw( $value, array( 'http', 'https' ) );
 		$parts = wp_parse_url( $value );
 		$home = wp_parse_url( home_url() );
-		if ( ! is_array( $parts ) || ! is_array( $home ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || '' === $url ) {
+		if ( ! is_array( $parts ) || ! is_array( $home ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || '' === $url || $value !== $url ) {
 			return array();
 		}
 		$scheme = strtolower( $parts['scheme'] ?? '' );
@@ -190,7 +191,7 @@ trait Post_Discovery_Read_Methods {
 		}
 
 		$origin = $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-		return array( 'url' => esc_url_raw( $origin . $path, array( 'http', 'https' ) ) );
+		return array( 'url' => $origin . $path );
 	}
 
 	/**

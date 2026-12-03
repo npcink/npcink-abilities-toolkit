@@ -75,7 +75,7 @@
 				$hierarchy_ids[] = $child_id;
 			}
 			$tree_url = $resolve->execute( array( 'url' => get_permalink( $child_id ) ) );
-			$assert( 'resolved' === $tree_url['resolution'] && $child_id === $tree_url['candidates'][0]['post_id'], 'A custom query permalink finds the correct parent even with more than 50 matching leaf slugs.' );
+			$assert( 'inconclusive' === $tree_url['resolution'] && array( $child_id ) === array_column( $tree_url['candidates'], 'post_id' ), 'A custom hierarchy query suggests the correct leaf without asserting uniqueness.' );
 		}
 		$url = get_permalink( $own_id );
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
@@ -89,6 +89,8 @@
 			$assert( $encoded_variant !== $encoded_url, 'The URL fixture changes the case of a percent escape.' );
 			$encoded_target = $resolve->execute( array( 'url' => $encoded_variant ) );
 			$assert( 'resolved' === $encoded_target['resolution'] && $encoded_id === $encoded_target['candidates'][0]['post_id'], 'Percent escapes with different hex case resolve to the same pretty permalink.' );
+			$rewritten_url = str_replace( '%e6%96%87', '%0a%e6%96%87', $encoded_url );
+			$assert( is_wp_error( $resolve->execute( array( 'url' => $rewritten_url ) ) ), 'A path altered by URL sanitization is rejected instead of resolving a different URL.' );
 			$posts_page = $create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Posts ' . $title ) );
 			$show_page = static function () {
 				return 'page';
