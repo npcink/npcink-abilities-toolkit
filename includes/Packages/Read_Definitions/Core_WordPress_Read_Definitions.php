@@ -728,6 +728,11 @@ final class Core_WordPress_Read_Definitions {
 						'title'     => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 512 ),
 						'post_type' => array( 'type' => 'string', 'default' => 'any' ),
 					),
+					'oneOf'                => array(
+						array( 'type' => 'object', 'required' => array( 'url' ) ),
+						array( 'type' => 'object', 'required' => array( 'slug' ) ),
+						array( 'type' => 'object', 'required' => array( 'title' ) ),
+					),
 				),
 				'output_schema'    => array(
 					'type'       => 'object',

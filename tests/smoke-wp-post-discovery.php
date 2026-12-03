@@ -29,7 +29,17 @@
 	register_post_type( $type, array( 'public' => true, 'show_in_rest' => true, 'supports' => array( 'title', 'excerpt' ) ) );
 	register_post_type( $restricted_type, array( 'public' => true, 'supports' => array( 'title' ), 'capabilities' => array( 'edit_posts' => 'manage_options' ) ) );
 	register_taxonomy( $taxonomy, $type, array( 'public' => true ) );
+	global $wp_rewrite;
+	$original_matches = $wp_rewrite->matches;
+	$wp_rewrite->matches = 'matches';
+	$rules = $wp_rewrite->rewrite_rules();
+	$wp_rewrite->matches = $original_matches;
+	$fixture_rules = static function () use ( $rules ) {
+		return $rules;
+	};
+	add_filter( 'pre_option_rewrite_rules', $fixture_rules );
 	$custom_id = 0;
+	$public_custom_id = 0;
 	try {
 		$own_id = $create( array( 'post_author' => $author_id, 'post_status' => 'publish', 'post_name' => sanitize_title( $title ), 'post_content' => 'Unchanged fixture.' ) );
 		$other_id = $create( array() );
@@ -37,6 +47,12 @@
 		$assert( 'ambiguous' === $resolve->execute( array( 'title' => $title ) )['resolution'], 'An exact title can match multiple content types without guessing.' );
 		$custom = $resolve->execute( array( 'title' => $title, 'post_type' => $type ) );
 		$assert( 'inconclusive' === $custom['resolution'] && $custom_id === $custom['candidates'][0]['post_id'], 'The type filter suggests the matching custom content without claiming uniqueness.' );
+		$custom_draft_url = get_permalink( $custom_id );
+		$custom_by_id = $resolve->execute( array( 'url' => $custom_draft_url ) );
+		$assert( 'resolved' === $custom_by_id['resolution'] && $custom_id === $custom_by_id['candidates'][0]['post_id'], 'A generated custom draft permalink resolves to the correct type and ID.' );
+		$public_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => 'Public ' . $title ) );
+		$public_by_url = $resolve->execute( array( 'url' => get_permalink( $public_custom_id ) ) );
+		$assert( 'resolved' === $public_by_url['resolution'] && $public_custom_id === $public_by_url['candidates'][0]['post_id'], 'A generated custom published permalink resolves with plain or pretty permalinks.' );
 		$url = get_permalink( $own_id );
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
@@ -55,7 +71,8 @@
 		$assert( 'not_found' === $resolve->execute( array( 'url' => $url, 'post_type' => 'page' ) )['resolution'], 'A URL cannot bypass the post type filter.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => 'https://example.invalid/' . sanitize_title( $title ) ) ) ), 'A foreign URL never falls back to the matching local slug.' );
 		$assert( is_wp_error( $resolve->execute( array( 'slug' => sanitize_title( $title ), 'title' => $title ) ) ), 'A request must supply exactly one selector.' );
-		$assert( 'not_found' === $resolve->execute( array( 'title' => 'Toolkit discovery' ) )['resolution'], 'A partial title is not a match.' );
+		$partial = $resolve->execute( array( 'title' => 'Toolkit discovery' ) );
+		$assert( 'inconclusive' === $partial['resolution'] && array() === $partial['candidates'], 'A partial title does not return any candidates.' );
 		$literal_title = $title . ' \\ example';
 		$literal_id = $create( array( 'post_title' => wp_slash( $literal_title ) ) );
 		$literal = $resolve->execute( array( 'title' => $literal_title ) );
@@ -110,6 +127,8 @@
 		$request->set_query_params( array( 'input' => array( 'url' => $url, 'post_type' => 'post' ) ) );
 		$response = rest_do_request( $request );
 		$assert( 200 === $response->get_status() && 'resolved' === $response->get_data()['resolution'], 'The Ability runs through the official authenticated REST surface.' );
+		$request->set_query_params( array( 'input' => array( 'title' => $title, 'url' => $url ) ) );
+		$assert( 400 === rest_do_request( $request )->get_status(), 'The official REST surface rejects conflicting selector inputs.' );
 
 		// Cross the scan limit using only records the author cannot edit.
 		for ( $i = 0; $i < 49; ++$i ) {
@@ -123,12 +142,20 @@
 		$create( array( 'post_author' => $author_id ) );
 		$limited = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
 		$assert( 'inconclusive' === $limited['resolution'] && array( $own_id ) === array_column( $limited['candidates'], 'post_id' ), 'A capped scan never falsely claims a unique match.' );
+		wp_set_current_user( $admin_id );
+		wp_update_post( array( 'ID' => $own_id, 'post_title' => 'Other ' . $title ) );
+		wp_set_current_user( $author_id );
+		$limited = $resolve->execute( array( 'title' => $title, 'post_type' => 'post' ) );
+		$assert( 'inconclusive' === $limited['resolution'] && array() === $limited['candidates'], 'A scan with no visible candidate does not claim absence when the editable item may be beyond the bound.' );
 		$assert( 'Unchanged fixture.' === get_post_field( 'post_content', $own_id ) && 'publish' === get_post_status( $own_id ), 'Discovery did not change the post body or status.' );
 	} finally {
 		wp_set_current_user( $admin_id );
-		if ( $custom_id > 0 ) {
-			wp_delete_post( $custom_id, true );
+		foreach ( array( $custom_id, $public_custom_id ) as $fixture_id ) {
+			if ( $fixture_id > 0 ) {
+				wp_delete_post( $fixture_id, true );
+			}
 		}
+		remove_filter( 'pre_option_rewrite_rules', $fixture_rules );
 		unregister_taxonomy( $taxonomy );
 		unregister_post_type( $type );
 		unregister_post_type( $restricted_type );
