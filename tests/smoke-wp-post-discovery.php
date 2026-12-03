@@ -99,6 +99,8 @@
 			$assert( $encoded_variant !== $encoded_url, 'The URL fixture changes the case of a percent escape.' );
 			$encoded_target = $resolve->execute( array( 'url' => $encoded_variant ) );
 			$assert( 'resolved' === $encoded_target['resolution'] && $encoded_id === $encoded_target['candidates'][0]['post_id'], 'Percent escapes with different hex case resolve to the same pretty permalink.' );
+			$literal_variant = str_replace( '%e6%96%87', "\u{6587}", $encoded_url );
+			$assert( $encoded_target === $resolve->execute( array( 'url' => $literal_variant ) ), 'Literal UTF-8 and its percent-encoded spelling resolve identically.' );
 			$rewritten_url = str_replace( '%e6%96%87', '%0a%e6%96%87', $encoded_url );
 			$assert( is_wp_error( $resolve->execute( array( 'url' => $rewritten_url ) ) ), 'A path altered by URL sanitization is rejected instead of resolving a different URL.' );
 			$posts_page = $create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Posts ' . $title ) );

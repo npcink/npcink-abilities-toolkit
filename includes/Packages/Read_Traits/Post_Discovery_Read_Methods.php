@@ -47,8 +47,11 @@ trait Post_Discovery_Read_Methods {
 				$ids = $lookup['ids'];
 				// A bounded ancestor scan supplies candidates, not authoritative URL resolution.
 				$complete = ! is_post_type_hierarchical( $url_target['type'] ) && $lookup['complete'];
+			} elseif ( isset( $url_target['url'] ) ) {
+				$ids = $this->post_target_pretty_ids( $url_target['url'], $types, $scan_limit );
+				$complete = count( $ids ) <= $scan_limit;
 			} else {
-				$ids = array( $url_target['id'] ?? $this->post_target_pretty_id( $url_target['url'] ?? '' ) );
+				$ids = array( $url_target['id'] ?? 0 );
 			}
 		} elseif ( ! empty( $types ) ) {
 			$args = array(
@@ -123,7 +126,7 @@ trait Post_Discovery_Read_Methods {
 		}
 
 		// A bounded text lookup cannot imply uniqueness or absence from inaccessible rows.
-		$resolution = 'url' === $selector && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
+		$resolution = 'url' === $selector && $complete && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
 		if ( count( $candidates ) > 1 ) {
 			$resolution = 'ambiguous';
 		} elseif ( 1 === count( $candidates ) && 'url' === $selector && $complete ) {
@@ -137,25 +140,45 @@ trait Post_Discovery_Read_Methods {
 		);
 	}
 
-	private function post_target_pretty_id( string $url ): int {
+	/**
+	 * @param string   $url        Canonicalized site URL to check.
+	 * @param string[] $types      Eligible content types.
+	 * @param int      $scan_limit Maximum fallback candidates.
+	 * @return int[]
+	 */
+	private function post_target_pretty_ids( string $url, array $types, int $scan_limit ): array {
 		if ( 'page' === get_option( 'show_on_front' ) ) {
 			$posts_page = absint( get_option( 'page_for_posts' ) );
 			if ( $posts_page > 0 && $this->post_target_url_key( $url ) === $this->post_target_url_key( (string) get_permalink( $posts_page ) ) ) {
-				return $posts_page;
+				return array( $posts_page );
 			}
 		}
-		// Drafts can share a slug with a published post, but their permalinks use IDs.
-		$pretty_statuses = static function ( \WP_Query $query ): void {
-			if ( $query->is_singular() && ! $query->is_main_query() ) {
-				$query->set( 'post_status', array( 'publish', 'private' ) );
-			}
-		};
-		add_action( 'pre_get_posts', $pretty_statuses );
-		try {
-			return url_to_postid( $url );
-		} finally {
-			remove_action( 'pre_get_posts', $pretty_statuses );
+		$id = url_to_postid( $url );
+		if ( $id > 0 && $this->post_target_url_key( $url ) === $this->post_target_url_key( (string) get_permalink( $id ) ) ) {
+			return array( $id );
 		}
+
+		// A newer draft may shadow a published slug in WordPress's singular query.
+		// A fallback hit is only a candidate until its full permalink is checked.
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$slug = sanitize_title_for_query( basename( untrailingslashit( $path ) ) );
+		if ( '' === $slug || empty( $types ) ) {
+			return array();
+		}
+		$query = new \WP_Query(
+			array(
+				'post_type'           => $types,
+				'post_status'         => array( 'publish', 'private' ),
+				'post_name__in'       => array( $slug ),
+				'posts_per_page'      => $scan_limit + 1,
+				'fields'              => 'ids',
+				'orderby'             => 'ID',
+				'order'               => 'ASC',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			)
+		);
+		return array_values( array_map( 'intval', $query->posts ) );
 	}
 
 	private function post_target_url_key( string $url ): string {
@@ -174,7 +197,11 @@ trait Post_Discovery_Read_Methods {
 	private function post_target_url( $value ) {
 		$value = explode( '#', $value, 2 )[0];
 		$url = esc_url_raw( $value, array( 'http', 'https' ) );
-		$parts = wp_parse_url( $value );
+		// Encode non-ASCII bytes before PHP parses the URL under the request locale.
+		$encoded_url = preg_replace_callback( '/[\x80-\xff]+/', static function ( array $match ): string {
+			return rawurlencode( $match[0] );
+		}, $value );
+		$parts = wp_parse_url( $encoded_url );
 		$home = wp_parse_url( home_url() );
 		if ( ! is_array( $parts ) || ! is_array( $home ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || '' === $url || $value !== $url ) {
 			return array();
