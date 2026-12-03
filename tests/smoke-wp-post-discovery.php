@@ -40,6 +40,9 @@
 	add_filter( 'pre_option_rewrite_rules', $fixture_rules );
 	$custom_id = 0;
 	$public_custom_id = 0;
+	$private_custom_id = 0;
+	$hierarchy_type = 'npctk_smoke_tree';
+	$hierarchy_ids = array();
 	try {
 		$own_id = $create( array( 'post_author' => $author_id, 'post_status' => 'publish', 'post_name' => sanitize_title( $title ), 'post_content' => 'Unchanged fixture.' ) );
 		$other_id = $create( array() );
@@ -53,6 +56,20 @@
 		$public_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => 'Public ' . $title ) );
 		$public_by_url = $resolve->execute( array( 'url' => get_permalink( $public_custom_id ) ) );
 		$assert( 'resolved' === $public_by_url['resolution'] && $public_custom_id === $public_by_url['candidates'][0]['post_id'], 'A generated custom published permalink resolves with plain or pretty permalinks.' );
+		$private_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'private', 'post_title' => 'Private ' . $title ) );
+		$private_by_url = $resolve->execute( array( 'url' => get_permalink( $private_custom_id ) ) );
+		$assert( 'resolved' === $private_by_url['resolution'] && $private_custom_id === $private_by_url['candidates'][0]['post_id'], 'An authorized editor can resolve a generated private custom permalink.' );
+		if ( ! get_option( 'permalink_structure' ) ) {
+			register_post_type( $hierarchy_type, array( 'public' => true, 'hierarchical' => true ) );
+			for ( $i = 0; $i < 52; ++$i ) {
+				$parent_id = $create( array( 'post_type' => $hierarchy_type, 'post_status' => 'publish', 'post_name' => sanitize_title( $run . '-' . $i ) ) );
+				$child_id = $create( array( 'post_type' => $hierarchy_type, 'post_status' => 'publish', 'post_name' => 'shared-leaf', 'post_parent' => $parent_id ) );
+				$hierarchy_ids[] = $parent_id;
+				$hierarchy_ids[] = $child_id;
+			}
+			$tree_url = $resolve->execute( array( 'url' => get_permalink( $child_id ) ) );
+			$assert( 'resolved' === $tree_url['resolution'] && $child_id === $tree_url['candidates'][0]['post_id'], 'A custom query permalink finds the correct parent even with more than 50 matching leaf slugs.' );
+		}
 		$url = get_permalink( $own_id );
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
@@ -68,6 +85,7 @@
 		$assert( 'not_found' === $resolve->execute( array( 'url' => home_url( '/?page_id=' . $own_id ) ) )['resolution'], 'A page selector must identify a page.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?p=invalid' ) ) ) ), 'A non-numeric plain permalink selector is rejected.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?s=editorial' ) ) ) ), 'A site search URL does not resolve to a post.' );
+		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/content/?preview=true' ) ) ) ), 'A non-index URL with query parameters is not treated as a canonical permalink.' );
 		$assert( 'not_found' === $resolve->execute( array( 'url' => $url, 'post_type' => 'page' ) )['resolution'], 'A URL cannot bypass the post type filter.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => 'https://example.invalid/' . sanitize_title( $title ) ) ) ), 'A foreign URL never falls back to the matching local slug.' );
 		$assert( is_wp_error( $resolve->execute( array( 'slug' => sanitize_title( $title ), 'title' => $title ) ) ), 'A request must supply exactly one selector.' );
@@ -150,7 +168,13 @@
 		$assert( 'Unchanged fixture.' === get_post_field( 'post_content', $own_id ) && 'publish' === get_post_status( $own_id ), 'Discovery did not change the post body or status.' );
 	} finally {
 		wp_set_current_user( $admin_id );
-		foreach ( array( $custom_id, $public_custom_id ) as $fixture_id ) {
+		foreach ( array_reverse( $hierarchy_ids ) as $hierarchy_id ) {
+			wp_delete_post( $hierarchy_id, true );
+		}
+		if ( post_type_exists( $hierarchy_type ) ) {
+			unregister_post_type( $hierarchy_type );
+		}
+		foreach ( array( $custom_id, $public_custom_id, $private_custom_id ) as $fixture_id ) {
 			if ( $fixture_id > 0 ) {
 				wp_delete_post( $fixture_id, true );
 			}

@@ -41,19 +41,8 @@ trait Post_Discovery_Read_Methods {
 			if ( empty( $url_target ) ) {
 				return new \WP_Error( 'npcink_abilities_toolkit_resolve_url_invalid', __( 'Use an absolute URL on this site.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 			}
-			if ( isset( $url_target['slug'], $url_target['type'] ) ) {
-				$query = new \WP_Query( array(
-					'post_type'           => $url_target['type'],
-					'post_status'         => 'publish',
-					'post_name__in'       => array( $url_target['slug'] ),
-					'posts_per_page'      => $scan_limit,
-					'fields'              => 'ids',
-					'orderby'             => 'ID',
-					'order'               => 'ASC',
-					'ignore_sticky_posts' => true,
-					'no_found_rows'       => true,
-				) );
-				$ids = array_values( array_unique( $query->posts ) );
+			if ( isset( $url_target['path'], $url_target['type'] ) ) {
+				$ids = $this->post_target_hierarchy_ids( $url_target['path'], $url_target['type'], $statuses, $scan_limit );
 			} else {
 				$ids = array( $url_target['id'] ?? url_to_postid( $url_target['url'] ?? '' ) );
 			}
@@ -92,11 +81,10 @@ trait Post_Discovery_Read_Methods {
 			$ids = array_values( array_unique( $query->posts ) );
 		}
 
+		$ids = array_filter( array_map( 'intval', array_slice( $ids, 0, $scan_limit ) ) );
+		_prime_post_caches( $ids, false, false );
 		$candidates = array();
-		foreach ( array_slice( $ids, 0, $scan_limit ) as $id ) {
-			if ( (int) $id <= 0 ) {
-				continue;
-			}
+		foreach ( $ids as $id ) {
 			$post = get_post( (int) $id );
 			if ( ! $post || ! in_array( $post->post_type, $types, true ) || ! in_array( $post->post_status, $statuses, true ) || ! current_user_can( 'edit_post', $post->ID ) ) {
 				continue;
@@ -128,7 +116,7 @@ trait Post_Discovery_Read_Methods {
 		}
 
 		// A bounded text lookup cannot imply uniqueness or absence from inaccessible rows.
-		$resolution = 'url' === $selector && ! isset( $url_target['slug'] ) ? 'not_found' : 'inconclusive';
+		$resolution = 'url' === $selector && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
 		if ( count( $candidates ) > 1 ) {
 			$resolution = 'ambiguous';
 		} elseif ( 1 === count( $candidates ) && 'url' === $selector ) {
@@ -146,7 +134,7 @@ trait Post_Discovery_Read_Methods {
 	 * Validates the local origin before WordPress attempts permalink resolution.
 	 *
 	 * @param string $value Candidate URL.
-	 * @return array{url?: string, id?: int, type?: string, slug?: string, query?: array<string,mixed>}
+	 * @return array{url?: string, id?: int, type?: string, path?: non-empty-list<string>, query?: array<string,mixed>}
 	 */
 	private function post_target_url( $value ) {
 		$value = explode( '#', $value, 2 )[0];
@@ -167,12 +155,12 @@ trait Post_Discovery_Read_Methods {
 		$path = $parts['path'] ?? '/';
 		$is_index = in_array( $path, array( $home_path, untrailingslashit( $home_path ), $home_path . 'index.php' ), true );
 		$query_string = $parts['query'] ?? '';
-		parse_str( $query_string, $params );
-		if ( $is_index && '' !== $query_string ) {
+		if ( '' !== $query_string ) {
+			if ( ! $is_index ) {
+				return array();
+			}
+			parse_str( $query_string, $params );
 			return $this->post_target_index_query( $query_string, $params );
-		}
-		if ( array_intersect_key( $params, array_flip( array( 'p', 'page_id', 'attachment_id', 'post_type' ) ) ) ) {
-			return array();
 		}
 
 		$origin = $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
@@ -184,7 +172,7 @@ trait Post_Discovery_Read_Methods {
 	 *
 	 * @param string              $query  Query string as supplied.
 	 * @param array<string,mixed> $params Parsed query parameters.
-	 * @return array{id?: int, type?: string, slug?: string, query?: array<string,mixed>}
+	 * @return array{id?: int, type?: string, path?: non-empty-list<string>, query?: array<string,mixed>}
 	 */
 	private function post_target_index_query( $query, array $params ) {
 		if ( preg_match( '/\A(p|page_id)=([1-9][0-9]*)\z/', $query, $match ) ) {
@@ -215,9 +203,48 @@ trait Post_Discovery_Read_Methods {
 				return $key === $type->query_var;
 			}
 		);
-		$parts = explode( '/', $path );
-		$slug = sanitize_title_for_query( (string) end( $parts ) );
-		return 1 === count( $matching_types ) && '' !== $slug ? array( 'type' => (string) key( $matching_types ), 'slug' => $slug, 'query' => $params ) : array();
+		if ( 1 !== count( $matching_types ) ) {
+			return array();
+		}
+		$type = reset( $matching_types );
+		$parts = array_map( 'sanitize_title_for_query', explode( '/', $path ) );
+		if ( count( $parts ) > 20 || in_array( '', $parts, true ) || ( ! $type->hierarchical && count( $parts ) > 1 ) ) {
+			return array();
+		}
+		return array( 'type' => $type->name, 'path' => $parts, 'query' => $params );
+	}
+
+	/**
+	 * Resolves parent segments before searching for a matching leaf.
+	 *
+	 * @param non-empty-list<string> $path       Slug path from the index query.
+	 * @param string                 $type       Registered content type.
+	 * @param list<string>           $statuses   Accepted post statuses.
+	 * @param int                    $scan_limit Maximum rows per segment.
+	 * @return list<int>
+	 */
+	private function post_target_hierarchy_ids( array $path, string $type, array $statuses, int $scan_limit ) {
+		$ids = array( 0 );
+		foreach ( $path as $segment ) {
+			$query = new \WP_Query( array(
+				'post_type'           => $type,
+				'post_status'         => $statuses,
+				'post_name__in'       => array( $segment ),
+				'post_parent__in'     => $ids,
+				'posts_per_page'      => $scan_limit,
+				'fields'              => 'ids',
+				'orderby'             => 'ID',
+				'order'               => 'ASC',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			) );
+			$ids = array_values( array_unique( array_map( 'intval', $query->posts ) ) );
+			if ( empty( $ids ) ) {
+				break;
+			}
+		}
+
+		return $ids;
 	}
 
 	/**
