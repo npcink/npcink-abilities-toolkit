@@ -54,6 +54,7 @@
 		$custom_by_id = $resolve->execute( array( 'url' => $custom_draft_url ) );
 		$assert( 'resolved' === $custom_by_id['resolution'] && $custom_id === $custom_by_id['candidates'][0]['post_id'], 'A generated custom draft permalink resolves to the correct type and ID.' );
 		$public_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => 'Public ' . $title ) );
+		wp_update_post( array( 'ID' => $public_custom_id, 'post_parent' => $own_id ) );
 		$public_by_url = $resolve->execute( array( 'url' => get_permalink( $public_custom_id ) ) );
 		$assert( 'resolved' === $public_by_url['resolution'] && $public_custom_id === $public_by_url['candidates'][0]['post_id'], 'A generated custom published permalink resolves with plain or pretty permalinks.' );
 		$private_custom_id = $create( array( 'post_type' => $type, 'post_status' => 'private', 'post_title' => 'Private ' . $title ) );
@@ -73,6 +74,24 @@
 		$url = get_permalink( $own_id );
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
+		if ( get_option( 'permalink_structure' ) ) {
+			$posts_page = $create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Posts ' . $title ) );
+			$show_page = static function () {
+				return 'page';
+			};
+			$show_posts_page = static function () use ( $posts_page ) {
+				return $posts_page;
+			};
+			add_filter( 'pre_option_show_on_front', $show_page );
+			add_filter( 'pre_option_page_for_posts', $show_posts_page );
+			try {
+				$posts_page_target = $resolve->execute( array( 'url' => get_permalink( $posts_page ) ) );
+				$assert( 'resolved' === $posts_page_target['resolution'] && $posts_page === $posts_page_target['candidates'][0]['post_id'], 'The posts index permalink identifies its backing editable page.' );
+			} finally {
+				remove_filter( 'pre_option_show_on_front', $show_page );
+				remove_filter( 'pre_option_page_for_posts', $show_posts_page );
+			}
+		}
 		$assert( $by_url === $resolve->execute( array( 'url' => $url . '#section-2', 'post_type' => 'post' ) ), 'A URL fragment does not change the selected post.' );
 		$home = wp_parse_url( home_url() );
 		$default_port = 'https' === $home['scheme'] ? 443 : 80;

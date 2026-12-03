@@ -36,15 +36,18 @@ trait Post_Discovery_Read_Methods {
 		$scan_limit = 50;
 		$ids = array();
 		$url_target = array();
+		$complete = true;
 		if ( 'url' === $selector ) {
 			$url_target = $this->post_target_url( trim( $value ) );
 			if ( empty( $url_target ) ) {
 				return new \WP_Error( 'npcink_abilities_toolkit_resolve_url_invalid', __( 'Use an absolute URL on this site.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 			}
 			if ( isset( $url_target['path'], $url_target['type'] ) ) {
-				$ids = $this->post_target_hierarchy_ids( $url_target['path'], $url_target['type'], $statuses, $scan_limit );
+				$lookup = $this->post_target_hierarchy_ids( $url_target['path'], $url_target['type'], $statuses, $scan_limit );
+				$ids = $lookup['ids'];
+				$complete = $lookup['complete'];
 			} else {
-				$ids = array( $url_target['id'] ?? url_to_postid( $url_target['url'] ?? '' ) );
+				$ids = array( $url_target['id'] ?? $this->post_target_pretty_id( $url_target['url'] ?? '' ) );
 			}
 		} elseif ( ! empty( $types ) ) {
 			$args = array(
@@ -119,7 +122,7 @@ trait Post_Discovery_Read_Methods {
 		$resolution = 'url' === $selector && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
 		if ( count( $candidates ) > 1 ) {
 			$resolution = 'ambiguous';
-		} elseif ( 1 === count( $candidates ) && 'url' === $selector ) {
+		} elseif ( 1 === count( $candidates ) && 'url' === $selector && $complete ) {
 			$resolution = 'resolved';
 		}
 
@@ -128,6 +131,16 @@ trait Post_Discovery_Read_Methods {
 			'matched_by' => $selector,
 			'candidates' => $candidates,
 		);
+	}
+
+	private function post_target_pretty_id( string $url ): int {
+		if ( 'page' === get_option( 'show_on_front' ) ) {
+			$posts_page = absint( get_option( 'page_for_posts' ) );
+			if ( $posts_page > 0 && untrailingslashit( $url ) === untrailingslashit( (string) get_permalink( $posts_page ) ) ) {
+				return $posts_page;
+			}
+		}
+		return url_to_postid( $url );
 	}
 
 	/**
@@ -224,30 +237,38 @@ trait Post_Discovery_Read_Methods {
 	 * @param string                 $type       Registered content type.
 	 * @param list<string>           $statuses   Accepted post statuses.
 	 * @param int                    $scan_limit Maximum rows per segment.
-	 * @return list<int>
+	 * @return array{ids:list<int>, complete:bool}
 	 */
 	private function post_target_hierarchy_ids( array $path, string $type, array $statuses, int $scan_limit ) {
 		$ids = array( 0 );
+		$complete = true;
 		foreach ( $path as $segment ) {
-			$query = new \WP_Query( array(
+			$args = array(
 				'post_type'           => $type,
 				'post_status'         => $statuses,
 				'post_name__in'       => array( $segment ),
-				'post_parent__in'     => $ids,
-				'posts_per_page'      => $scan_limit,
+				'posts_per_page'      => $scan_limit + 1,
 				'fields'              => 'ids',
 				'orderby'             => 'ID',
 				'order'               => 'ASC',
 				'ignore_sticky_posts' => true,
 				'no_found_rows'       => true,
-			) );
+			);
+			if ( is_post_type_hierarchical( $type ) ) {
+				$args['post_parent__in'] = $ids;
+			}
+			$query = new \WP_Query( $args );
 			$ids = array_values( array_unique( array_map( 'intval', $query->posts ) ) );
+			if ( count( $ids ) > $scan_limit ) {
+				$complete = false;
+				$ids = array_slice( $ids, 0, $scan_limit );
+			}
 			if ( empty( $ids ) ) {
 				break;
 			}
 		}
 
-		return $ids;
+		return array( 'ids' => $ids, 'complete' => $complete );
 	}
 
 	/**
