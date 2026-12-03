@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Breaking:** Replace `resolve-url-to-post` with `resolve-post-target`. Accept
+  same-origin URLs, slugs and exact titles, and return explicit resolution
+  states with permission-filtered candidates rather than guessing a post.
+- Add optional post type feature, taxonomy and read ability hints to
+  `list-post-types`; default results and MCP exposure policy are unchanged.
 - Distinguish bundled and external provider registrations from REST and MCP
   exposure in the admin overview. Show why a recipe entry is unavailable and
   provide opt-in entrypoint status to discovery clients without changing the

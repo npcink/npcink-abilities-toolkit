@@ -44,7 +44,7 @@ reviewable artifact before Core proposal intake.
 
 | Stage | Ability | Owner | Notes |
 | --- | --- | --- | --- |
-| Site and post context | `npcink-abilities-toolkit/site-info`, `npcink-abilities-toolkit/get-post`, `npcink-abilities-toolkit/search-posts`, `npcink-abilities-toolkit/resolve-url-to-post` | Abilities | Read-only context inputs. |
+| Site and post context | `npcink-abilities-toolkit/site-info`, `npcink-abilities-toolkit/get-post`, `npcink-abilities-toolkit/search-posts`, `npcink-abilities-toolkit/resolve-post-target` | Abilities | Read-only context inputs. |
 | Internal link context | `npcink-abilities-toolkit/resolve-internal-link-targets` | Abilities | Returns candidate targets plus optional exact source-block matches in `internal_link_candidates.v1`. Supplied bounded graph evidence may prioritize orphan targets and shared-topic pairs without replacing semantic relevance. A host may apply a reviewed match to visible editor state; Toolkit does not patch, save, or publish content. |
 | Style/context extraction | `npcink-abilities-toolkit/extract-reference-post-style`, `npcink-abilities-toolkit/get-site-style-baseline`, `npcink-abilities-toolkit/build-article-style-profile` | Abilities | Reusable style signals for a host workbench. |
 | Media support | `npcink-abilities-toolkit/build-inline-image-blocks`, `npcink-abilities-toolkit/build-media-seo-assets`, `npcink-abilities-toolkit/position-inline-image-blocks` | Abilities | Returns plans and block/metadata suggestions; no media import. |

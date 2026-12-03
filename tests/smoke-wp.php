@@ -552,6 +552,8 @@ npcink_abilities_toolkit_smoke_assert( 403 === (int) $subscriber_contract_respon
 
 wp_set_current_user( $admin_id );
 
+require __DIR__ . '/smoke-wp-post-discovery.php';
+
 $abilities_data = npcink_abilities_toolkit_smoke_rest_catalog( '', 'Authenticated abilities REST catalog returns 200.' );
 $provider_abilities_data = npcink_abilities_toolkit_smoke_rest_catalog( 'npcink-abilities-toolkit', 'Authenticated provider namespace REST catalog returns 200.' );
 $runtime_contract = npcink_abilities_toolkit_smoke_runtime_contract();
@@ -643,7 +645,7 @@ foreach (
 		'npcink-abilities-toolkit/get-site-topic-coverage-report',
 		'npcink-abilities-toolkit/get-taxonomy-inventory-health',
 		'npcink-abilities-toolkit/get-revision-change-risk-report',
-			'npcink-abilities-toolkit/resolve-url-to-post',
+			'npcink-abilities-toolkit/resolve-post-target',
 			'npcink-abilities-toolkit/get-post-blocks',
 			'npcink-abilities-toolkit/list-post-revisions',
 			'npcink-abilities-toolkit/get-block-theme-context',

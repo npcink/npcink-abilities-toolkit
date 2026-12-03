@@ -515,7 +515,7 @@ function npcink_abilities_toolkit_contract_audit_scope_semantics( array $abiliti
 		'npcink-abilities-toolkit/count-posts',
 		'npcink-abilities-toolkit/list-posts',
 		'npcink-abilities-toolkit/get-post',
-		'npcink-abilities-toolkit/resolve-url-to-post',
+		'npcink-abilities-toolkit/resolve-post-target',
 		'npcink-abilities-toolkit/get-post-blocks',
 		'npcink-abilities-toolkit/list-post-revisions',
 	);

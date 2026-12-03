@@ -57,7 +57,7 @@ $migrated_read_ability_ids = array(
 	'npcink-abilities-toolkit/list-pages-tree',
 	'npcink-abilities-toolkit/list-posts',
 	'npcink-abilities-toolkit/get-post',
-	'npcink-abilities-toolkit/resolve-url-to-post',
+	'npcink-abilities-toolkit/resolve-post-target',
 	'npcink-abilities-toolkit/get-post-blocks',
 	'npcink-abilities-toolkit/list-post-revisions',
 	'npcink-abilities-toolkit/list-media',
@@ -883,7 +883,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/get-workflow-recipe', $core_read_definition_ids[5] ?? '', 'core read definitions keep workflow get after workflow list' );
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-types', $core_read_definition_ids[6] ?? '', 'core read definitions keep post types after workflow definitions' );
 		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-media', $core_read_definition_ids[8] ?? '', 'core read definitions keep media governance order after provider split' );
-		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[9] ?? '', 'core read definitions keep media URL resolver near media inventory' );
+		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[9] ?? '', 'core read definitions keep media post target resolver near media inventory' );
 	$taxonomy_suggest_index = array_search( 'npcink-abilities-toolkit/suggest-post-taxonomy-terms', $core_read_definition_ids, true );
 	$taxonomy_review_index = array_search( 'npcink-abilities-toolkit/build-taxonomy-tag-review-set', $core_read_definition_ids, true );
 	$metadata_plan_index = array_search( 'npcink-abilities-toolkit/resolve-post-metadata-plan', $core_read_definition_ids, true );
@@ -914,11 +914,11 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	npcink_abilities_toolkit_assert_true( false !== $pattern_page_review_index && false !== $block_surface_review_index && $pattern_page_review_index < $block_surface_review_index, 'core read definitions keep block surface review near pattern page review' );
 	npcink_abilities_toolkit_assert_true( false !== $block_surface_review_index && false !== $article_block_plan_index && $block_surface_review_index < $article_block_plan_index, 'core read definitions keep article block planning near pattern page planning' );
 		npcink_abilities_toolkit_assert_true( false !== array_search( 'npcink-abilities-toolkit/list-media-backups', $core_read_definition_ids, true ), 'core read definitions include media backup history discovery' );
-		$url_resolver_index = array_search( 'npcink-abilities-toolkit/resolve-url-to-post', $core_read_definition_ids, true );
+		$url_resolver_index = array_search( 'npcink-abilities-toolkit/resolve-post-target', $core_read_definition_ids, true );
 		$revision_list_index = array_search( 'npcink-abilities-toolkit/list-post-revisions', $core_read_definition_ids, true );
-		npcink_abilities_toolkit_assert_true( false !== $url_resolver_index, 'core read definitions include URL resolver after provider split' );
+		npcink_abilities_toolkit_assert_true( false !== $url_resolver_index, 'core read definitions include post target resolver after provider split' );
 		npcink_abilities_toolkit_assert_true( false !== $revision_list_index, 'core read definitions include revision list after provider split' );
-		npcink_abilities_toolkit_assert_true( false !== $url_resolver_index && false !== $revision_list_index && $url_resolver_index < $revision_list_index, 'core read definitions keep URL resolver before revision list after provider split' );
+		npcink_abilities_toolkit_assert_true( false !== $url_resolver_index && false !== $revision_list_index && $url_resolver_index < $revision_list_index, 'core read definitions keep post target resolver before revision list after provider split' );
 $core_comment_definition_ids = array_keys( $core_comment_package->definitions() );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/build-comment-moderation-suggest', $core_comment_definition_ids[0] ?? '', 'core comment definitions keep moderation suggestion first after provider split' );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/get-comment-compliance-handoff', $core_comment_definition_ids[6] ?? '', 'core comment definitions keep compliance handoff order after provider split' );

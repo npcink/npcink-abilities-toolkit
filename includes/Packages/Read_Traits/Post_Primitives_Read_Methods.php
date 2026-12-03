@@ -743,72 +743,6 @@ trait Post_Primitives_Read_Methods {
 	}
 
 	/**
-	 * Resolves a URL or slug to a post.
-	 *
-	 * @param mixed $input Input args.
-	 * @return array<string,mixed>|\WP_Error
-	 */
-	public function resolve_url_to_post( $input ) {
-		$input = is_array( $input ) ? $input : array();
-		$url = esc_url_raw( (string) ( $input['url'] ?? '' ) );
-		$slug = sanitize_title( (string) ( $input['slug'] ?? '' ) );
-		$post_type_hint = sanitize_key( (string) ( $input['post_type'] ?? 'any' ) );
-
-		if ( '' === $url && '' === $slug ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_resolve_input_required', __( 'A URL or slug is required.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
-		}
-
-		$post_id = 0;
-		$matched_by = '';
-		if ( '' !== $url && function_exists( 'url_to_postid' ) ) {
-			$post_id = absint( url_to_postid( $url ) );
-			if ( $post_id > 0 ) {
-				$matched_by = 'url';
-			}
-		}
-
-		if ( $post_id <= 0 && '' === $slug ) {
-			$path = wp_parse_url( $url, PHP_URL_PATH );
-			$path = is_string( $path ) ? trim( $path ) : '';
-			$candidate_slug = sanitize_title( basename( trim( $path, '/' ) ) );
-			if ( '' !== $candidate_slug ) {
-				$post_id = $this->resolve_post_id_by_slug( $candidate_slug, $post_type_hint );
-				if ( $post_id > 0 ) {
-					$matched_by = 'url_slug';
-				}
-			}
-		}
-
-		if ( $post_id <= 0 && '' !== $slug ) {
-			$post_id = $this->resolve_post_id_by_slug( $slug, $post_type_hint );
-			if ( $post_id > 0 ) {
-				$matched_by = 'slug';
-			}
-		}
-
-		if ( $post_id <= 0 ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_post_not_found', __( 'No matching post was found.', 'npcink-abilities-toolkit' ), array( 'status' => 404 ) );
-		}
-
-		$post = get_post( $post_id );
-		if ( ! $post ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_post_not_found', __( 'No matching post was found.', 'npcink-abilities-toolkit' ), array( 'status' => 404 ) );
-		}
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			return new \WP_Error( 'npcink_abilities_toolkit_permission_denied', __( 'You do not have permission to read this post.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
-		}
-
-		return array(
-			'post_id'    => $post_id,
-			'post_type'  => sanitize_key( (string) ( $post->post_type ?? '' ) ),
-			'status'     => sanitize_key( (string) ( $post->post_status ?? '' ) ),
-			'edit_link'  => get_edit_post_link( $post_id, 'raw' ),
-			'permalink'  => esc_url_raw( (string) get_permalink( $post_id ) ),
-			'matched_by' => $matched_by,
-		);
-	}
-
-	/**
 	 * Gets a post block tree.
 	 *
 	 * @param mixed $input Input args.
@@ -931,6 +865,7 @@ trait Post_Primitives_Read_Methods {
 		$input = is_array( $input ) ? $input : array();
 		$include_builtin = ! empty( $input['include_builtin'] );
 		$include_private = ! empty( $input['include_private'] );
+		$include_details = ! empty( $input['include_details'] );
 		$show_ui_only = ! array_key_exists( 'show_ui_only', $input ) || ! empty( $input['show_ui_only'] );
 
 		$post_types = get_post_types( array(), 'objects' );
@@ -950,13 +885,17 @@ trait Post_Primitives_Read_Methods {
 			if ( ! $include_private && empty( $object->public ) ) {
 				continue;
 			}
-			$items[] = array(
+			$item = array(
 				'post_type'    => $post_type,
 				'label'        => sanitize_text_field( (string) ( $object->label ?? $post_type ) ),
 				'public'       => ! empty( $object->public ),
 				'hierarchical' => ! empty( $object->hierarchical ),
 				'show_in_rest' => ! empty( $object->show_in_rest ),
 			);
+			if ( $include_details && ! empty( $object->cap->edit_posts ) && current_user_can( $object->cap->edit_posts ) ) {
+				$item['details'] = $this->post_type_discovery_details( $post_type );
+			}
+			$items[] = $item;
 		}
 
 		usort( $items, array( $this, 'sort_by_post_type' ) );
@@ -1408,52 +1347,6 @@ trait Post_Primitives_Read_Methods {
 		}
 
 		return $this->contains_text_ci( $value, $search );
-	}
-
-	/**
-	 * Resolves a post id by slug and optional post type hint.
-	 *
-	 * @param string $slug Post slug.
-	 * @param string $post_type_hint Post type hint or any.
-	 * @return int
-	 */
-	private function resolve_post_id_by_slug( $slug, $post_type_hint = 'any' ) {
-		$slug = sanitize_title( (string) $slug );
-		$post_type_hint = sanitize_key( (string) $post_type_hint );
-		if ( '' === $slug ) {
-			return 0;
-		}
-
-		$post_types = array();
-		if ( '' !== $post_type_hint && 'any' !== $post_type_hint ) {
-			if ( post_type_exists( $post_type_hint ) ) {
-				$post_types[] = $post_type_hint;
-			}
-		} else {
-			$post_types = get_post_types( array( 'public' => true ), 'names' );
-			$post_types = is_array( $post_types ) ? array_values( $post_types ) : array();
-		}
-		if ( empty( $post_types ) ) {
-			$post_types = array( 'post', 'page' );
-		}
-
-		$page = get_page_by_path( $slug, OBJECT, $post_types );
-		if ( is_object( $page ) && ! empty( $page->ID ) ) {
-			return absint( $page->ID );
-		}
-
-		$query = new \WP_Query(
-			array(
-				'name'           => $slug,
-				'post_type'      => $post_types,
-				'post_status'    => 'any',
-				'posts_per_page' => 1,
-				'fields'         => 'ids',
-			)
-		);
-		$post_id = ! empty( $query->posts[0] ) ? absint( $query->posts[0] ) : 0;
-
-		return $post_id > 0 ? $post_id : 0;
 	}
 
 	/**

@@ -58,7 +58,7 @@ final class Core_WordPress_Read_Definitions {
 			),
 			'npcink-abilities-toolkit/list-post-types' => array(
 				'label'            => __( 'List Post Types', 'npcink-abilities-toolkit' ),
-				'description'      => __( 'Returns available post types, including REST exposure and hierarchy flags.', 'npcink-abilities-toolkit' ),
+				'description'      => __( 'Returns post types and optionally their standard features, taxonomies, and Toolkit read hints.', 'npcink-abilities-toolkit' ),
 				'category'         => 'npcink-abilities-toolkit-data',
 				'capability'       => 'edit_posts',
 				'contract_version' => 'v1',
@@ -75,6 +75,7 @@ final class Core_WordPress_Read_Definitions {
 					'properties' => array(
 						'include_builtin' => array( 'type' => 'boolean', 'default' => false ),
 						'include_private' => array( 'type' => 'boolean', 'default' => false ),
+						'include_details' => array( 'type' => 'boolean', 'default' => false ),
 						'show_ui_only'    => array( 'type' => 'boolean', 'default' => true ),
 					),
 				),
@@ -92,6 +93,15 @@ final class Core_WordPress_Read_Definitions {
 									'public'       => array( 'type' => 'boolean' ),
 									'hierarchical' => array( 'type' => 'boolean' ),
 									'show_in_rest' => array( 'type' => 'boolean' ),
+									'details'      => array(
+										'type'       => 'object',
+										'properties' => array(
+											'supports'         => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+											'taxonomies'       => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+											'read_ability_ids' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+										),
+										'required'   => array( 'supports', 'taxonomies', 'read_ability_ids' ),
+									),
 								),
 								'required'   => array( 'post_type', 'label' ),
 							),
@@ -702,34 +712,53 @@ final class Core_WordPress_Read_Definitions {
 				),
 				'execute_callback' => array( $callbacks, 'get_post_context' ),
 			),
-			'npcink-abilities-toolkit/resolve-url-to-post' => array(
-				'label'            => __( 'Resolve URL to Post', 'npcink-abilities-toolkit' ),
-				'description'      => __( 'Resolves a URL or slug to a post ID, post type, status, edit link, and permalink.', 'npcink-abilities-toolkit' ),
+			'npcink-abilities-toolkit/resolve-post-target' => array(
+				'label'            => __( 'Resolve Post Target', 'npcink-abilities-toolkit' ),
+				'description'      => __( 'Resolve one same-site URL, slug, or exact title. Stop and narrow the target if the result is ambiguous or inconclusive.', 'npcink-abilities-toolkit' ),
 				'category'         => 'npcink-abilities-toolkit-data',
 				'capability'       => 'edit_posts',
 				'contract_version' => 'v1',
 				'source'           => 'official',
 				'input_schema'     => array(
-					'type'       => 'object',
-					'properties' => array(
-						'url'       => array( 'type' => 'string' ),
-						'slug'      => array( 'type' => 'string' ),
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'properties'           => array(
+						'url'       => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 2048 ),
+						'slug'      => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ),
+						'title'     => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 512 ),
 						'post_type' => array( 'type' => 'string', 'default' => 'any' ),
+					),
+					'oneOf'                => array(
+						array( 'type' => 'object', 'required' => array( 'url' ) ),
+						array( 'type' => 'object', 'required' => array( 'slug' ) ),
+						array( 'type' => 'object', 'required' => array( 'title' ) ),
 					),
 				),
 				'output_schema'    => array(
 					'type'       => 'object',
 					'properties' => array(
-						'post_id'   => array( 'type' => 'integer' ),
-						'post_type' => array( 'type' => 'string' ),
-						'status'    => array( 'type' => 'string' ),
-						'edit_link' => array( 'type' => 'string' ),
-						'permalink' => array( 'type' => 'string' ),
-						'matched_by' => array( 'type' => 'string' ),
+						'resolution' => array( 'type' => 'string', 'enum' => array( 'resolved', 'ambiguous', 'not_found', 'inconclusive' ) ),
+						'matched_by' => array( 'type' => 'string', 'enum' => array( 'url', 'slug', 'title' ) ),
+						'candidates' => array(
+							'type'     => 'array',
+							'maxItems' => 10,
+							'items'    => array(
+								'type'       => 'object',
+								'properties' => array(
+									'post_id'   => array( 'type' => 'integer', 'minimum' => 1 ),
+									'title'     => array( 'type' => 'string' ),
+									'post_type' => array( 'type' => 'string' ),
+									'status'    => array( 'type' => 'string' ),
+									'edit_link' => array( 'type' => 'string' ),
+									'permalink' => array( 'type' => 'string' ),
+								),
+								'required'   => array( 'post_id', 'title', 'post_type', 'status', 'edit_link', 'permalink' ),
+							),
+						),
 					),
-					'required'   => array( 'post_id', 'post_type', 'status', 'edit_link' ),
+					'required'   => array( 'resolution', 'matched_by', 'candidates' ),
 				),
-				'execute_callback' => array( $callbacks, 'resolve_url_to_post' ),
+				'execute_callback' => array( $callbacks, 'resolve_post_target' ),
 			),
 			'npcink-abilities-toolkit/get-post-blocks' => array(
 				'label'            => __( 'Get Post Blocks', 'npcink-abilities-toolkit' ),

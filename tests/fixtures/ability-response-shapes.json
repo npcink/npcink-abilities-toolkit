@@ -1105,14 +1105,11 @@
             "family": "success_envelope",
             "runtime_verified": true
         },
-        "npcink-abilities-toolkit/resolve-url-to-post": {
+        "npcink-abilities-toolkit/resolve-post-target": {
             "keys": [
-                "post_id",
-                "post_type",
-                "status",
-                "edit_link",
-                "permalink",
-                "matched_by"
+                "resolution",
+                "matched_by",
+                "candidates"
             ],
             "family": "raw",
             "runtime_verified": false
