@@ -89,7 +89,8 @@
 		if ( get_option( 'permalink_structure' ) ) {
 			$colliding_draft = $create( array( 'post_name' => get_post_field( 'post_name', $own_id ), 'post_date' => '2020-01-02 00:00:00' ) );
 			$assert( get_post_field( 'post_name', $colliding_draft ) === get_post_field( 'post_name', $own_id ), 'The newer draft shares the published post slug.' );
-			$assert( $by_url === $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) ), 'A newer same-slug draft does not shadow a published pretty permalink.' );
+			$after_collision = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
+			$assert( $by_url['candidates'] === $after_collision['candidates'], 'A newer same-slug draft does not hide the canonical published candidate.' );
 			wp_update_post( array( 'ID' => $colliding_draft, 'post_name' => $run . '-collision', 'post_title' => $title . ' collision' ) );
 			$feed_target = $resolve->execute( array( 'url' => trailingslashit( $url ) . 'feed/' ) );
 			$assert( 'not_found' === $feed_target['resolution'], 'A post feed endpoint is not the canonical post permalink.' );
@@ -144,6 +145,7 @@
 			remove_filter( 'pre_option_home', $subdirectory_home );
 		}
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?p=invalid' ) ) ) ), 'A non-numeric plain permalink selector is rejected.' );
+		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?p=1&type=post&extra=1' ) ) ) ), 'Unsupported query shapes are rejected.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/?s=editorial' ) ) ) ), 'A site search URL does not resolve to a post.' );
 		$assert( is_wp_error( $resolve->execute( array( 'url' => home_url( '/content/?preview=true' ) ) ) ), 'A non-index URL with query parameters is not treated as a canonical permalink.' );
 		$assert( 'not_found' === $resolve->execute( array( 'url' => $url, 'post_type' => 'page' ) )['resolution'], 'A URL cannot bypass the post type filter.' );

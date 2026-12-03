@@ -48,8 +48,9 @@ trait Post_Discovery_Read_Methods {
 				// A bounded ancestor scan supplies candidates, not authoritative URL resolution.
 				$complete = ! is_post_type_hierarchical( $url_target['type'] ) && $lookup['complete'];
 			} elseif ( isset( $url_target['url'] ) ) {
-				$ids = $this->post_target_pretty_ids( $url_target['url'], $types, $scan_limit );
-				$complete = count( $ids ) <= $scan_limit;
+				$lookup = $this->post_target_pretty_ids( $url_target['url'], $types, $scan_limit );
+				$ids = $lookup['ids'];
+				$complete = $lookup['direct'];
 			} else {
 				$ids = array( $url_target['id'] ?? 0 );
 			}
@@ -126,7 +127,7 @@ trait Post_Discovery_Read_Methods {
 		}
 
 		// A bounded text lookup cannot imply uniqueness or absence from inaccessible rows.
-		$resolution = 'url' === $selector && $complete && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
+		$resolution = 'url' === $selector && empty( $candidates ) && ! isset( $url_target['path'] ) ? 'not_found' : 'inconclusive';
 		if ( count( $candidates ) > 1 ) {
 			$resolution = 'ambiguous';
 		} elseif ( 1 === count( $candidates ) && 'url' === $selector && $complete ) {
@@ -144,18 +145,18 @@ trait Post_Discovery_Read_Methods {
 	 * @param string   $url        Canonicalized site URL to check.
 	 * @param string[] $types      Eligible content types.
 	 * @param int      $scan_limit Maximum fallback candidates.
-	 * @return int[]
+	 * @return array{ids:int[], direct:bool}
 	 */
 	private function post_target_pretty_ids( string $url, array $types, int $scan_limit ): array {
 		if ( 'page' === get_option( 'show_on_front' ) ) {
 			$posts_page = absint( get_option( 'page_for_posts' ) );
 			if ( $posts_page > 0 && $this->post_target_url_key( $url ) === $this->post_target_url_key( (string) get_permalink( $posts_page ) ) ) {
-				return array( $posts_page );
+				return array( 'ids' => array( $posts_page ), 'direct' => true );
 			}
 		}
 		$id = url_to_postid( $url );
 		if ( $id > 0 && $this->post_target_url_key( $url ) === $this->post_target_url_key( (string) get_permalink( $id ) ) ) {
-			return array( $id );
+			return array( 'ids' => array( $id ), 'direct' => true );
 		}
 
 		// A newer draft may shadow a published slug in WordPress's singular query.
@@ -163,14 +164,14 @@ trait Post_Discovery_Read_Methods {
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$slug = sanitize_title_for_query( basename( untrailingslashit( $path ) ) );
 		if ( '' === $slug || empty( $types ) ) {
-			return array();
+			return array( 'ids' => array(), 'direct' => false );
 		}
 		$query = new \WP_Query(
 			array(
 				'post_type'           => $types,
 				'post_status'         => array( 'publish', 'private' ),
 				'post_name__in'       => array( $slug ),
-				'posts_per_page'      => $scan_limit + 1,
+				'posts_per_page'      => $scan_limit,
 				'fields'              => 'ids',
 				'orderby'             => 'ID',
 				'order'               => 'ASC',
@@ -178,7 +179,7 @@ trait Post_Discovery_Read_Methods {
 				'no_found_rows'       => true,
 			)
 		);
-		return array_values( array_map( 'intval', $query->posts ) );
+		return array( 'ids' => array_values( array_map( 'intval', $query->posts ) ), 'direct' => false );
 	}
 
 	private function post_target_url_key( string $url ): string {
@@ -221,7 +222,7 @@ trait Post_Discovery_Read_Methods {
 		$is_index = in_array( $path, array( $home_path, untrailingslashit( $home_path ), $home_path . 'index.php' ), true );
 		$query_string = $parts['query'] ?? '';
 		if ( '' !== $query_string ) {
-			if ( ! $is_index ) {
+			if ( ! $is_index || ! preg_match( '/\A[a-zA-Z0-9_-]+=[^&;]+(?:&[a-zA-Z0-9_-]+=[^&;]+)?\z/', $query_string ) ) {
 				return array();
 			}
 			parse_str( $query_string, $params );
