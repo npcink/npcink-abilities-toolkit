@@ -44,7 +44,7 @@
 	$hierarchy_type = 'npctk_smoke_tree';
 	$hierarchy_ids = array();
 	try {
-		$own_id = $create( array( 'post_author' => $author_id, 'post_status' => 'publish', 'post_name' => sanitize_title( $title ), 'post_content' => 'Unchanged fixture.' ) );
+		$own_id = $create( array( 'post_author' => $author_id, 'post_status' => 'publish', 'post_name' => sanitize_title( $title ), 'post_content' => 'Unchanged fixture.', 'post_date' => '2020-01-01 00:00:00' ) );
 		$other_id = $create( array() );
 		$custom_id = $create( array( 'post_type' => $type ) );
 		$assert( 'ambiguous' === $resolve->execute( array( 'title' => $title ) )['resolution'], 'An exact title can match multiple content types without guessing.' );
@@ -87,6 +87,10 @@
 		$by_url = $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) );
 		$assert( 'resolved' === $by_url['resolution'] && $own_id === $by_url['candidates'][0]['post_id'], 'A same-origin permalink resolves to its exact post.' );
 		if ( get_option( 'permalink_structure' ) ) {
+			$colliding_draft = $create( array( 'post_name' => get_post_field( 'post_name', $own_id ), 'post_date' => '2020-01-02 00:00:00' ) );
+			$assert( get_post_field( 'post_name', $colliding_draft ) === get_post_field( 'post_name', $own_id ), 'The newer draft shares the published post slug.' );
+			$assert( $by_url === $resolve->execute( array( 'url' => $url, 'post_type' => 'post' ) ), 'A newer same-slug draft does not shadow a published pretty permalink.' );
+			wp_update_post( array( 'ID' => $colliding_draft, 'post_name' => $run . '-collision', 'post_title' => $title . ' collision' ) );
 			$feed_target = $resolve->execute( array( 'url' => trailingslashit( $url ) . 'feed/' ) );
 			$assert( 'not_found' === $feed_target['resolution'], 'A post feed endpoint is not the canonical post permalink.' );
 			$encoded_id = $create( array( 'post_status' => 'publish', 'post_name' => '%e6%96%87-' . $run ) );

@@ -144,7 +144,18 @@ trait Post_Discovery_Read_Methods {
 				return $posts_page;
 			}
 		}
-		return url_to_postid( $url );
+		// Drafts can share a slug with a published post, but their permalinks use IDs.
+		$pretty_statuses = static function ( \WP_Query $query ): void {
+			if ( $query->is_singular() && ! $query->is_main_query() ) {
+				$query->set( 'post_status', array( 'publish', 'private' ) );
+			}
+		};
+		add_action( 'pre_get_posts', $pretty_statuses );
+		try {
+			return url_to_postid( $url );
+		} finally {
+			remove_action( 'pre_get_posts', $pretty_statuses );
+		}
 	}
 
 	private function post_target_url_key( string $url ): string {
