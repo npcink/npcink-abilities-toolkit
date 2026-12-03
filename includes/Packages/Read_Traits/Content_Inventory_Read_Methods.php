@@ -251,8 +251,10 @@ trait Content_Inventory_Read_Methods {
 			$preview['posts'][] = $post;
 		}
 
+		// Review-only articles still count toward the plan's total candidate limit.
+		$count_remaining = $max_actions - count( $preview['posts'] );
 		foreach ( (array) ( $data['terms']['items'] ?? array() ) as $term ) {
-			if ( count( $actions ) >= $max_actions || ! is_array( $term ) ) {
+			if ( count( $actions ) >= $count_remaining || ! is_array( $term ) ) {
 				break;
 			}
 			$term_id = $this->absint_value( $term['term_id'] ?? 0 );
@@ -275,7 +277,7 @@ trait Content_Inventory_Read_Methods {
 		}
 
 		foreach ( (array) ( $data['comments']['items'] ?? array() ) as $comment ) {
-			if ( count( $actions ) >= $max_actions || ! is_array( $comment ) ) {
+			if ( count( $actions ) >= $count_remaining || ! is_array( $comment ) ) {
 				break;
 			}
 			$comment_id = $this->absint_value( $comment['comment_id'] ?? 0 );
