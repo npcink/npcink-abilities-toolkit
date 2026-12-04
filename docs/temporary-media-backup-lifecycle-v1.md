@@ -23,6 +23,13 @@ marks that group restored, outside cleanup scope. The superseded current version
 gets a new seven-day group. Recognized article thumbnail references still
 consolidate to the main URL; restore is not byte-exact post-text undo.
 
+Cloud adoption plans article reference repairs against the available local
+filename, not the raw suggestion. Preview does not reserve that filename. At
+execution, the locked plan picks the available name again and writes only to
+that exact path. A later collision fails without overwriting or removing the
+competing file. This allows a second adoption with the same suggested filename
+while the previously adopted file is still retained after restore.
+
 Existing daily backup maintenance deletes only recorded files after expiry.
 A nonblocking uploads flock serializes cooperative Cloud adoption, restore and
 cleanup. Each delete checks canonical containment, parent/file symlinks,

@@ -194,6 +194,9 @@ trait Cloud_Media_Adoption_Write_Methods {
 			$reviewed_file_name = $this->sanitize_media_file_name( (string) ( $artifact['suggested_filename'] ?? '' ) );
 		}
 		$derivative = $this->cloud_artifact_derivative_state( $attachment_id, $current, $artifact, $reviewed_file_name );
+		if ( is_wp_error( $derivative ) ) {
+			return $derivative;
+		}
 		$after = $this->media_file_state_from_derivative( $attachment_id, $derivative );
 
 		return array(
