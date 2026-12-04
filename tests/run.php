@@ -376,6 +376,8 @@ $task_groups = Task_Groups::summarize(
 );
 npcink_abilities_toolkit_assert_same( 5, $task_groups['articles']['total'], 'catalog task total retains all risks.' );
 npcink_abilities_toolkit_assert_same( 2, $task_groups['articles']['write'], 'catalog host approval count includes only write and destructive abilities.' );
+npcink_abilities_toolkit_assert_same( 'articles', Task_Groups::classify( 'media-tools/list-posts' ), 'a provider namespace does not override the operation task.' );
+npcink_abilities_toolkit_assert_same( 'diagnostics', Task_Groups::classify( 'diagnostic-overview' ), 'an operation without a namespace keeps its first character.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'admin.php?page=' ) && false !== strpos( $admin_test_page, 'tools.php?page=' ) && false !== strpos( $admin_test_page, 'Task_Groups::catalog_url()' ), 'plugin and Overview View Abilities share the Ability Catalog target, including the standalone Tools fallback.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, '$hook_suffixes' ), 'admin test page stores real WordPress hook suffixes for asset loading.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'Next actions' ), 'admin overview provides a clear post-install next action area.' );
@@ -417,7 +419,7 @@ foreach (
 			'Technical ability IDs and schema signals stay in Connection',
 			'Requires host approval',
 			'$allowed_per_page = array( 5, 10, 25, 50, 100 )',
-			"'npcink_abilities_toolkit_per_page', '50'",
+			'$legacy_audit ? 10 : 50',
 		'Site Checks',
 		'What it proves',
 		'What it does not prove',

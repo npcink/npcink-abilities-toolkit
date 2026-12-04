@@ -167,10 +167,11 @@ customer-facing list.
 - group matching abilities by task with visible disclosure markers and
   keyboard focus; open matching groups for search or a selected task group;
 - offer an **Audit table** developer view for the flat, paginated list;
-- use a Quiet catalog toolbar: primary search (+ reset), with risk, category,
-  and page-size under **More filters** (auto-open when those params are set);
+- use a Quiet catalog toolbar: primary search (+ reset), with risk and
+  category under **More filters**, plus page size in the audit view only;
 - default the audit table to 50 rows per page (5, 10, 25, 50, and 100 remain
-  available);
+  available); open legacy links with page or page size but no view in the
+  audit table, retaining the legacy 10-row default where no size was supplied;
 - show label, description, risk, and availability;
 - keep ability ids searchable, but do not render schema or callback signals in
   the main list;

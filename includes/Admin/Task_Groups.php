@@ -86,7 +86,7 @@ final class Task_Groups {
 	public static function classify( $ability_id, array $definition = array() ) {
 		unset( $definition );
 		$id   = (string) $ability_id;
-		$leaf = (string) substr( $id, (int) strrpos( $id, '/' ) + 1 );
+		$leaf = substr( strrchr( $id, '/' ) ?: '/' . $id, 1 );
 
 		$site_leaves = array(
 			'site-info',
@@ -100,27 +100,27 @@ final class Task_Groups {
 			return 'site';
 		}
 
-		if ( false !== strpos( $id, 'comment' ) || isset( Core_Comment_Pack_Classifier::known_pack_map()[ $id ] ) ) {
+		if ( false !== strpos( $leaf, 'comment' ) || isset( Core_Comment_Pack_Classifier::known_pack_map()[ $id ] ) ) {
 			return 'comments';
 		}
 
-		if ( false !== strpos( $id, 'media' ) || false !== strpos( $id, 'image' ) || false !== strpos( $id, 'attachment' ) ) {
+		if ( false !== strpos( $leaf, 'media' ) || false !== strpos( $leaf, 'image' ) || false !== strpos( $leaf, 'attachment' ) ) {
 			return 'media';
 		}
 
-		if ( false !== strpos( $id, 'term' ) || false !== strpos( $id, 'taxonomy' ) || false !== strpos( $id, 'categor' ) || false !== strpos( $id, '-tag' ) || false !== strpos( $id, 'tags' ) ) {
+		if ( false !== strpos( $leaf, 'term' ) || false !== strpos( $leaf, 'taxonomy' ) || false !== strpos( $leaf, 'categor' ) || false !== strpos( $leaf, '-tag' ) || false !== strpos( $leaf, 'tags' ) ) {
 			return 'taxonomies';
 		}
 
-		if ( false !== strpos( $id, 'diagnostic' ) ) {
+		if ( false !== strpos( $leaf, 'diagnostic' ) ) {
 			return 'diagnostics';
 		}
 
-		if ( false !== strpos( $id, 'workflow-recipe' ) || 'list-workflow-recipes' === $leaf || 'get-workflow-recipe' === $leaf ) {
+		if ( false !== strpos( $leaf, 'workflow-recipe' ) ) {
 			return 'workflows';
 		}
 
-		if ( false !== strpos( $id, 'seo' ) || false !== strpos( $id, 'geo' ) || false !== strpos( $id, 'internal-link' ) ) {
+		if ( false !== strpos( $leaf, 'seo' ) || false !== strpos( $leaf, 'geo' ) || false !== strpos( $leaf, 'internal-link' ) ) {
 			return 'seo';
 		}
 
@@ -129,11 +129,11 @@ final class Task_Groups {
 			return 'pages';
 		}
 
-		if ( false !== strpos( $id, 'gutenberg' ) || false !== strpos( $id, 'block-theme' ) || false !== strpos( $id, 'template' ) || false !== strpos( $id, 'pattern-page' ) || 0 === strpos( $leaf, 'list-pages' ) || 0 === strpos( $leaf, 'get-page' ) || 0 === strpos( $leaf, 'inspect-page' ) ) {
+		if ( false !== strpos( $leaf, 'gutenberg' ) || false !== strpos( $leaf, 'block-theme' ) || false !== strpos( $leaf, 'template' ) || false !== strpos( $leaf, 'pattern-page' ) || 0 === strpos( $leaf, 'list-pages' ) || 0 === strpos( $leaf, 'get-page' ) || 0 === strpos( $leaf, 'inspect-page' ) ) {
 			return 'pages';
 		}
 
-		if ( false !== strpos( $id, 'article' ) || false !== strpos( $id, 'draft' ) || false !== strpos( $id, 'publish' ) || false !== strpos( $id, 'revision' ) || false !== strpos( $id, 'excerpt' ) || false !== strpos( $id, 'post' ) || false !== strpos( $id, 'content' ) ) {
+		if ( false !== strpos( $leaf, 'article' ) || false !== strpos( $leaf, 'draft' ) || false !== strpos( $leaf, 'publish' ) || false !== strpos( $leaf, 'revision' ) || false !== strpos( $leaf, 'excerpt' ) || false !== strpos( $leaf, 'post' ) || false !== strpos( $leaf, 'content' ) ) {
 			return 'articles';
 		}
 

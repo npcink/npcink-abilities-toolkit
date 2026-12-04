@@ -143,7 +143,6 @@ trait Catalog_Sections {
 								</div>
 								<span class="npcink-abilities-toolkit-risk-cell">
 									<span class="npcink-abilities-toolkit-badge is-risk-<?php echo esc_attr( $risk_level ); ?>"><?php echo esc_html( $this->get_risk_display_label( $risk_level ) ); ?></span>
-									<span class="npcink-abilities-toolkit-risk-cell__sep" aria-hidden="true">·</span>
 									<span class="<?php echo esc_attr( $has_callback ? 'npcink-abilities-toolkit-ready' : 'npcink-abilities-toolkit-missing' ); ?>">
 										<?php echo esc_html( $has_callback ? __( 'available', 'npcink-abilities-toolkit' ) : __( 'needs attention', 'npcink-abilities-toolkit' ) ); ?>
 									</span>
@@ -165,20 +164,24 @@ trait Catalog_Sections {
 	private function get_catalog_filters() {
 		$allowed_per_page = array( 5, 10, 25, 50, 100 );
 		$allowed_risks    = array( '', 'read', 'write', 'destructive', 'other' );
-		$per_page         = absint( $this->get_admin_query_arg( 'npcink_abilities_toolkit_per_page', '50' ) );
-		$per_page         = in_array( $per_page, $allowed_per_page, true ) ? $per_page : 50;
-		$risk             = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_risk' ) );
-		$view             = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_view', Task_Groups::VIEW_BROWSE ) );
-		$group            = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_group' ) );
+		$requested_size   = $this->get_admin_query_arg( 'npcink_abilities_toolkit_per_page' );
+		$requested_page   = $this->get_admin_query_arg( 'npcink_abilities_toolkit_paged' );
+		$view             = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_view' ) );
+		// Old table links specified page or page size without a view.
+		$legacy_audit = '' === $view && ( '' !== $requested_size || '' !== $requested_page );
+		$per_page     = absint( $requested_size );
+		$per_page     = in_array( $per_page, $allowed_per_page, true ) ? $per_page : ( $legacy_audit ? 10 : 50 );
+		$risk         = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_risk' ) );
+		$group        = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_group' ) );
 
 		return array(
 			'query'    => $this->get_admin_query_arg( 'npcink_abilities_toolkit_query' ),
 			'risk'     => in_array( $risk, $allowed_risks, true ) ? $risk : '',
 			'category' => sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_category' ) ),
 			'group'    => Task_Groups::is_valid( $group ) ? $group : '',
-			'view'     => Task_Groups::VIEW_AUDIT === $view ? Task_Groups::VIEW_AUDIT : Task_Groups::VIEW_BROWSE,
+			'view'     => $legacy_audit || Task_Groups::VIEW_AUDIT === $view ? Task_Groups::VIEW_AUDIT : Task_Groups::VIEW_BROWSE,
 			'per_page' => $per_page,
-			'paged'    => max( 1, absint( $this->get_admin_query_arg( 'npcink_abilities_toolkit_paged', '1' ) ) ),
+			'paged'    => max( 1, absint( $requested_page ) ),
 		);
 	}
 

@@ -677,10 +677,6 @@
 	justify-items: start;
 }
 
-.npcink-abilities-toolkit-risk-cell__sep {
-	color: #646970;
-}
-
 .npcink-abilities-toolkit-risk-cell .npcink-abilities-toolkit-ready {
 	color: var(--npcink-ui-muted);
 	font-size: 12px;
