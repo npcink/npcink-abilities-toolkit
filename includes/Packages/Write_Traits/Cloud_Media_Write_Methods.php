@@ -27,12 +27,13 @@ trait Cloud_Media_Write_Methods {
 	}
 
 	/**
-	 * Builds the future local derivative file state from a Cloud artifact.
+	 * Plans the available local filename before computing article reference repairs.
 	 *
 	 * @param int                 $attachment_id Attachment id.
 	 * @param array<string,mixed> $current Current media state.
 	 * @param array<string,mixed> $artifact Normalized artifact.
-	 * @return array<string,mixed>
+	 * @param string              $file_name Suggested or reviewed filename.
+	 * @return array<string,mixed>|\WP_Error
 	 */
 	private function cloud_artifact_derivative_state( $attachment_id, array $current, array $artifact, $file_name = '' ) {
 		$current_relative = $this->normalize_media_relative_file( (string) ( $current['relative_file'] ?? '' ) );
@@ -47,6 +48,17 @@ trait Cloud_Media_Write_Methods {
 		$file_basename = '' !== $custom_basename
 			? $this->sanitize_media_file_name( (string) $stem . '.' . $extension )
 			: $this->sanitize_media_file_name( (string) $stem . '-npcink-abilities-toolkit-cloud-' . $artifact_key . '.' . $extension );
+		$relative_file = '' !== $dir ? $dir . '/' . $file_basename : $file_basename;
+		$target = $this->media_uploads_path_for_relative_file( $relative_file );
+		if ( '' === $target ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_cloud_derivative_path_invalid', __( 'The local derivative path is invalid.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
+		$file_basename = function_exists( 'wp_unique_filename' )
+			? wp_unique_filename( dirname( $target ), $file_basename )
+			: $this->unique_media_basename( dirname( $target ), $file_basename );
+		if ( '' === $file_basename || false !== strpbrk( $file_basename, '/\\' ) || $file_basename !== $this->normalize_media_relative_file( $file_basename ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_cloud_derivative_path_invalid', __( 'The local derivative path is invalid.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
 		$relative_file = '' !== $dir ? $dir . '/' . $file_basename : $file_basename;
 
 		return array(
@@ -111,20 +123,7 @@ trait Cloud_Media_Write_Methods {
 		if ( ! $this->ensure_media_directory( $destination_dir ) ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_cloud_derivative_directory_unavailable', __( 'The local derivative directory could not be created.', 'npcink-abilities-toolkit' ), array( 'status' => 500 ) );
 		}
-		$basename = $this->sanitize_media_file_name( basename( $destination ) );
-		if ( function_exists( 'wp_unique_filename' ) ) {
-			$basename = wp_unique_filename( $destination_dir, $basename );
-			$destination = $this->trailingslashit_value( $destination_dir ) . $basename;
-			$relative_dir = dirname( $relative_file );
-			$relative_dir = '.' !== $relative_dir ? trim( $relative_dir, '/' ) : '';
-			$relative_file = '' !== $relative_dir ? $relative_dir . '/' . $basename : $basename;
-		} elseif ( file_exists( $destination ) ) {
-			$basename = $this->unique_media_basename( $destination_dir, $basename );
-			$destination = $this->trailingslashit_value( $destination_dir ) . $basename;
-			$relative_dir = dirname( $relative_file );
-			$relative_dir = '.' !== $relative_dir ? trim( $relative_dir, '/' ) : '';
-			$relative_file = '' !== $relative_dir ? $relative_dir . '/' . $basename : $basename;
-		}
+		// Write exactly the planned path; a later collision must fail rather than change the repair plan.
 		$created_file = $this->write_cloud_media_file_exclusive(
 			$destination,
 			$contents,
@@ -155,8 +154,6 @@ trait Cloud_Media_Write_Methods {
 			return $this->cloud_media_created_file_failure_with_discard( $cause, $created_file );
 		}
 
-		$derivative['file_basename'] = $basename;
-		$derivative['relative_file'] = $relative_file;
 		$derivative['url'] = $this->media_url_for_relative_file( $relative_file );
 		$derivative['filesize_bytes'] = absint( filesize( $destination ) );
 		$derivative['artifact_checksum'] = $sha256;

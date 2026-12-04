@@ -26,6 +26,7 @@ use Npcink_Abilities_Toolkit\Security\Permission_Callbacks;
 use Npcink_Abilities_Toolkit\Support\Gutenberg_Block_Document;
 
 $exclusive_race_contents = 'external-exclusive-create-winner';
+$exclusive_race_original_content = (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' );
 $exclusive_race_created = false;
 add_filter(
 	'npcink_abilities_toolkit_media_file_write_blocked',
@@ -75,6 +76,8 @@ npcink_abilities_toolkit_assert_true( is_wp_error( $cloud_adoption_exclusive_rac
 npcink_abilities_toolkit_assert_same( 409, $exclusive_race_error_data['status'] ?? 0, 'exclusive derivative target races return a conflict' );
 npcink_abilities_toolkit_assert_same( $exclusive_race_contents, is_readable( $exclusive_race_path ) ? file_get_contents( $exclusive_race_path ) : '', 'exclusive derivative target races never overwrite or delete the competing file' );
 npcink_abilities_toolkit_assert_same( $precommit_history_before, $GLOBALS['npcink_abilities_toolkit_unit_post_meta'][79]['_npcink_ai_media_file_replacement_history'] ?? null, 'exclusive derivative target races create no replacement history' );
+npcink_abilities_toolkit_assert_same( '2026/06/workflow-diagram-image.jpg', get_post_meta( 79, '_wp_attached_file', true ), 'exclusive derivative target races do not move the attachment pointer' );
+npcink_abilities_toolkit_assert_same( $exclusive_race_original_content, (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' ), 'exclusive derivative target races do not rewrite article references' );
 wp_delete_file( $exclusive_race_path );
 add_filter(
 	'npcink_abilities_toolkit_media_file_write_blocked',
@@ -508,32 +511,38 @@ foreach ( array_keys( $cloud_lifecycle_hooks ) as $cloud_lifecycle_hook ) {
 		}
 	);
 }
-$cloud_adoption_commit = $core_write_package->adopt_cloud_media_derivative(
-	array(
-		'attachment_id'                 => 79,
-		'derivative_artifact'           => npcink_abilities_toolkit_cloud_artifact_fixture( array(
-			'artifact_id'    => 'art_00000000000000000000000000000014',
-			'expires_at'     => gmdate( 'c', time() + 600 ),
-			'mime_type'      => 'image/webp',
-			'format'         => 'webp',
-			'width'          => 1,
-			'height'         => 1,
-			'filesize_bytes' => strlen( $cloud_artifact_contents ),
-			'sha256'         => $cloud_artifact_sha256,
-		) ),
-		'expected_current_relative_file' => '2026/06/workflow-diagram-image.jpg',
-		'expected_current_mime_type'    => 'image/jpeg',
-		'expected_derivative_mime_type' => 'image/webp',
-		'file_name'                    => 'customer-approved-diagram.webp',
-		'expected_content_reference_post_ids' => $cloud_adoption_expected_post_ids,
-		'expected_content_reference_post_count' => $cloud_adoption_expected_post_count,
-		'expected_content_reference_replacement_count' => $cloud_adoption_expected_replacement_count,
-		'batch_id'                     => 'media_optimization_retention_test',
-		'optimization_profile'         => 'auto_safe.v1',
-		'batch_confirmation_digest'    => 'sha256:' . str_repeat( 'a', 64 ),
-		'commit'                       => true,
-	)
+$cloud_adoption_retained_path = $GLOBALS['npcink_abilities_toolkit_unit_upload_basedir'] . '/2026/06/customer-approved-diagram.webp';
+$cloud_adoption_retained_bytes = 'retained prior derivative';
+file_put_contents( $cloud_adoption_retained_path, $cloud_adoption_retained_bytes );
+$cloud_adoption_collision_input = array(
+	'attachment_id'                 => 79,
+	'derivative_artifact'           => npcink_abilities_toolkit_cloud_artifact_fixture( array(
+		'artifact_id'    => 'art_00000000000000000000000000000014',
+		'expires_at'     => gmdate( 'c', time() + 600 ),
+		'mime_type'      => 'image/webp',
+		'format'         => 'webp',
+		'width'          => 1,
+		'height'         => 1,
+		'filesize_bytes' => strlen( $cloud_artifact_contents ),
+		'sha256'         => $cloud_artifact_sha256,
+	) ),
+	'expected_current_relative_file' => '2026/06/workflow-diagram-image.jpg',
+	'expected_current_mime_type'    => 'image/jpeg',
+	'expected_derivative_mime_type' => 'image/webp',
+	'file_name'                    => 'customer-approved-diagram.webp',
+	'expected_content_reference_post_ids' => $cloud_adoption_expected_post_ids,
+	'expected_content_reference_post_count' => $cloud_adoption_expected_post_count,
+	'expected_content_reference_replacement_count' => $cloud_adoption_expected_replacement_count,
+	'batch_id'                     => 'media_optimization_retention_test',
+	'optimization_profile'         => 'auto_safe.v1',
+	'batch_confirmation_digest'    => 'sha256:' . str_repeat( 'a', 64 ),
 );
+$cloud_adoption_collision_file = '2026/06/customer-approved-diagram-1.webp';
+$cloud_adoption_collision_preview = $core_write_package->adopt_cloud_media_derivative( $cloud_adoption_collision_input );
+npcink_abilities_toolkit_assert_same( $cloud_adoption_collision_file, $cloud_adoption_collision_preview['after']['relative_file'] ?? '', 'adopt-cloud-media-derivative previews the available filename before planning reference repairs' );
+npcink_abilities_toolkit_assert_true( ! file_exists( $GLOBALS['npcink_abilities_toolkit_unit_upload_basedir'] . '/' . $cloud_adoption_collision_file ), 'adopt-cloud-media-derivative dry-run does not reserve or write the candidate' );
+$cloud_adoption_commit = $core_write_package->adopt_cloud_media_derivative( array_merge( $cloud_adoption_collision_input, array( 'commit' => true ) ) );
+npcink_abilities_toolkit_assert_same( $cloud_adoption_retained_bytes, file_get_contents( $cloud_adoption_retained_path ), 'adopt-cloud-media-derivative preserves the earlier file at the requested name' );
 unset( $GLOBALS['npcink_ai_runtime_wp_ability_context'], $GLOBALS['npcink_abilities_toolkit_unit_cloud_artifact_receive_callback'] );
 npcink_abilities_toolkit_assert_true( ! is_wp_error( $cloud_adoption_commit ), 'adopt-cloud-media-derivative commit succeeds after approval' . ( is_wp_error( $cloud_adoption_commit ) ? ': ' . $cloud_adoption_commit->get_error_code() : '' ) );
 npcink_abilities_toolkit_assert_same( false, $cloud_adoption_commit['dry_run'] ?? null, 'adopt-cloud-media-derivative commit exits dry-run' );
@@ -543,14 +552,14 @@ npcink_abilities_toolkit_assert_same( true, $cloud_adoption_commit['transfer_evi
 npcink_abilities_toolkit_assert_same( 'media_artifact_delivery_ack.v1', $cloud_adoption_commit['delivery_ack']['contract_version'] ?? '', 'adopt-cloud-media-derivative returns the exact Cloud ACK projection' );
 npcink_abilities_toolkit_assert_same( 'verified_transfer_only', $cloud_adoption_commit['delivery_ack']['acknowledgement_scope'] ?? '', 'adopt-cloud-media-derivative keeps ACK limited to transfer proof rather than local apply proof' );
 npcink_abilities_toolkit_assert_same( 'image/webp', get_post_mime_type( 79 ), 'adopt-cloud-media-derivative commit updates attachment MIME type' );
-npcink_abilities_toolkit_assert_same( '2026/06/customer-approved-diagram.webp', get_post_meta( 79, '_wp_attached_file', true ), 'adopt-cloud-media-derivative commit accepts an approved custom derivative file name' );
+npcink_abilities_toolkit_assert_same( $cloud_adoption_collision_file, get_post_meta( 79, '_wp_attached_file', true ), 'adopt-cloud-media-derivative commit uses the available filename in the attachment pointer' );
 $cloud_adoption_latest_history = get_post_meta( 79, '_npcink_ai_media_latest_file_replacement', true );
 npcink_abilities_toolkit_assert_true( 1 === preg_match( '/^sha256:[a-f0-9]{64}$/', (string) ( $cloud_adoption_latest_history['new_media_fingerprint'] ?? '' ) ) && 1 === preg_match( '/^sha256:[a-f0-9]{64}$/', (string) ( $cloud_adoption_latest_history['derived_from_media_fingerprint'] ?? '' ) ), 'adopt-cloud-media-derivative records canonical source and target fingerprints in replacement lineage' );
 npcink_abilities_toolkit_assert_true( in_array( (string) ( $cloud_adoption_latest_history['visual_reuse_policy'] ?? '' ), array( 'reuse', 'reuse_with_human_check', 'requires_reidentification' ), true ) && is_array( $cloud_adoption_latest_history['transform_facts'] ?? null ), 'adopt-cloud-media-derivative records transform facts and a bounded visual reuse policy' );
 npcink_abilities_toolkit_assert_same( 'manual_confirmation_required', $cloud_adoption_latest_history['backup_cleanup_policy'] ?? '', 'exact-manifest media optimization keeps its backup until explicit cleanup confirmation' );
 npcink_abilities_toolkit_assert_true( $cloud_lifecycle_hooks['post_updated'] >= 2 && $cloud_lifecycle_hooks['save_post'] >= 2 && $cloud_lifecycle_hooks['wp_after_insert_post'] >= 2, 'Cloud MIME and post-content writes retain the WordPress update lifecycle while each row lock is held' );
 npcink_abilities_toolkit_assert_same( 1, $cloud_adoption_commit['content_reference_repairs']['updated_count'] ?? 0, 'adopt-cloud-media-derivative commit updates posts that embed the attachment URL' );
-npcink_abilities_toolkit_assert_same( '2026/06/customer-approved-diagram.webp', $cloud_adoption_commit['verification']['media_current_file'] ?? '', 'adopt-cloud-media-derivative verification reports current media file' );
+npcink_abilities_toolkit_assert_same( $cloud_adoption_collision_file, $cloud_adoption_commit['verification']['media_current_file'] ?? '', 'adopt-cloud-media-derivative verification reports current media file' );
 npcink_abilities_toolkit_assert_same( 'image/webp', $cloud_adoption_commit['verification']['media_mime_type'] ?? '', 'adopt-cloud-media-derivative verification reports current mime type' );
 npcink_abilities_toolkit_assert_same( true, $cloud_adoption_commit['verification']['backup_available'] ?? null, 'adopt-cloud-media-derivative verification confirms backup availability' );
 npcink_abilities_toolkit_assert_same( true, $cloud_adoption_commit['verification']['rollback_available'] ?? null, 'adopt-cloud-media-derivative verification confirms rollback availability' );
@@ -558,7 +567,7 @@ npcink_abilities_toolkit_assert_same( 89, $cloud_adoption_commit['verification']
 npcink_abilities_toolkit_assert_same( true, $cloud_adoption_commit['verification']['post_references_verified'][0]['old_url_absent'] ?? null, 'adopt-cloud-media-derivative verification confirms old post URLs are absent' );
 npcink_abilities_toolkit_assert_same( true, $cloud_adoption_commit['verification']['post_references_verified'][0]['new_url_present'] ?? null, 'adopt-cloud-media-derivative verification confirms new post URLs are present' );
 npcink_abilities_toolkit_assert_true( (int) ( $cloud_adoption_commit['verification']['content_reference_actual_replacement_count'] ?? 0 ) >= 3, 'adopt-cloud-media-derivative verification records actual post content replacement count' );
-npcink_abilities_toolkit_assert_true( false !== strpos( (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' ), 'customer-approved-diagram.webp' ), 'adopt-cloud-media-derivative commit rewrites inline image references to the adopted WebP' );
+npcink_abilities_toolkit_assert_true( false !== strpos( (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' ), 'customer-approved-diagram-1.webp' ), 'adopt-cloud-media-derivative commit rewrites inline image references to the adopted WebP' );
 npcink_abilities_toolkit_assert_true( false === strpos( (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' ), 'workflow-diagram-image-300x162.jpg' ), 'adopt-cloud-media-derivative commit removes old sized image references from post content' );
 npcink_abilities_toolkit_assert_true( false === strpos( (string) ( $GLOBALS['npcink_abilities_toolkit_unit_style_posts'][89]->post_content ?? '' ), 'workflow-diagram-image-original.jpg' ), 'adopt-cloud-media-derivative commit removes metadata original image references from post content' );
 npcink_abilities_toolkit_assert_same( 'customer-approved-diagram.webp', $cloud_adoption_commit['proposed_filename'] ?? '', 'adopt-cloud-media-derivative commit records the reviewed filename proposal' );

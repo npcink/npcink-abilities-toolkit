@@ -4430,11 +4430,7 @@ final class Core_Write_Package {
 		if ( '' === $relative_file ) {
 			return '';
 		}
-		if ( ! function_exists( 'wp_upload_dir' ) ) {
-			return '';
-		}
-		$upload_dir = wp_upload_dir();
-		$basedir = is_array( $upload_dir ) ? (string) ( $upload_dir['basedir'] ?? '' ) : '';
+		$basedir = $this->media_uploads_base_dir();
 		if ( '' === $basedir ) {
 			return '';
 		}
@@ -4443,7 +4439,7 @@ final class Core_Write_Package {
 	}
 
 	/**
-	 * Returns the uploads base directory for media file operations.
+	 * Returns the uploads base directory without creating upload folders.
 	 *
 	 * @return string
 	 */
@@ -4451,7 +4447,7 @@ final class Core_Write_Package {
 		if ( ! function_exists( 'wp_upload_dir' ) ) {
 			return '';
 		}
-		$upload_dir = wp_upload_dir();
+		$upload_dir = wp_upload_dir( null, false );
 		return is_array( $upload_dir ) ? (string) ( $upload_dir['basedir'] ?? '' ) : '';
 	}
 
@@ -4540,7 +4536,7 @@ final class Core_Write_Package {
 		if ( '' === $relative_file || ! function_exists( 'wp_upload_dir' ) ) {
 			return '';
 		}
-		$upload_dir = wp_upload_dir();
+		$upload_dir = wp_upload_dir( null, false );
 		$baseurl = is_array( $upload_dir ) ? esc_url_raw( (string) ( $upload_dir['baseurl'] ?? '' ) ) : '';
 		return '' !== $baseurl ? $this->trailingslashit_value( $baseurl ) . $relative_file : '';
 	}
