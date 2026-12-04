@@ -97,9 +97,10 @@ hiding it behind disclosures:
   and other runtime items belong in a developer disclosure.
 - **Next actions (four entries in a compact button group beside the task map
   on desktop, following it at narrow widths):** View Abilities, Open Checks,
-  View N Workflow Scenarios (when scenarios exist), and View Connection Info. View Abilities, including the
-  plugin-list shortcut of the same name, opens the Ability Catalog browse
-  view. Keep a single entry per target (see Navigation discipline above).
+  View N Workflow Scenarios (when scenarios exist), and View Connection Info.
+  View Abilities, including the plugin-list shortcut of the same name, opens
+  the Ability Catalog browse view. Keep a single entry per target (see
+  Navigation discipline above).
 
 ### May fold, use ⓘ, or link out
 
@@ -313,6 +314,25 @@ Abilities admin must not add:
 ## Verification
 
 Static contracts should assert that the page remains a user-facing ability
-status/check/developer-access surface,
-keeps the standalone Tools fallback, and does not become a Npcink AI runtime or
-governance console.
+status/check/developer-access surface, keeps the standalone Tools fallback, and
+never becomes a Npcink AI runtime or governance console.
+
+For a change to Overview or the catalog, use a real browser on an isolated
+WordPress site in addition to static gates:
+
+- Verify the loaded candidate revision and compare with a named baseline when
+  judging a regression. Record the actual CSS content viewport, not the outer
+  browser window. At the desktop sizes above, check the first viewport from
+  scroll origin; at narrow widths, check the reading order and horizontal
+  overflow. Capture evidence after navigation transitions settle.
+- Walk both View Abilities entry points, the map deep link, group selection,
+  search, reset, and the audit view. Verify the disclosure marker, keyboard
+  focus, Enter toggle, and filtered auto-expansion. Check risk and availability
+  together at narrow widths without relying on punctuation that can wrap alone.
+- Check rendered English and Simplified Chinese labels in the map and catalog;
+  when translations change, compile and verify the bundled MO as well as the
+  source strings. Keep simulated viewports, physical devices, and untested
+  host/write scenarios distinct in the evidence.
+
+See the [2026-12-04 browser QA record](archive/2026-12-04-admin-task-catalog-browser-qa.md)
+for the original acceptance cases and disposition of baseline issues.
