@@ -380,6 +380,9 @@ npcink_abilities_toolkit_assert_same( 'articles', Task_Groups::classify( 'media-
 npcink_abilities_toolkit_assert_same( 'diagnostics', Task_Groups::classify( 'diagnostic-overview' ), 'an operation without a namespace keeps its first character.' );
 npcink_abilities_toolkit_assert_same( 'other', Task_Groups::classify( 'vendor/determine-site-health' ), 'term substrings inside unrelated words do not imply taxonomy.' );
 npcink_abilities_toolkit_assert_same( 'taxonomies', Task_Groups::classify( 'vendor/get-term' ), 'whole term tokens still classify taxonomy operations.' );
+foreach ( array( 'vendor/get-page', 'vendor/update-page', 'vendor/delete-page' ) as $page_operation ) {
+	npcink_abilities_toolkit_assert_same( 'pages', Task_Groups::classify( $page_operation ), 'page reads and mutations stay together in the presentation catalog.' );
+}
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'admin.php?page=' ) && false !== strpos( $admin_test_page, 'tools.php?page=' ) && false !== strpos( $admin_test_page, 'Task_Groups::catalog_url()' ), 'plugin and Overview View Abilities share the Ability Catalog target, including the standalone Tools fallback.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, '$hook_suffixes' ), 'admin test page stores real WordPress hook suffixes for asset loading.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'Next actions' ), 'admin overview provides a clear post-install next action area.' );

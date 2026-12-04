@@ -5414,11 +5414,9 @@ msgid ""
 "cannot widen past this choice, and it takes effect on the next request."
 msgstr "停止在此站点注册写入与破坏性能力。读取能力、评论辅助和此状态页将继续工作。宿主产品无法放宽此选择，更改将在下一次请求时生效。"
 
-#: includes/Admin/Read_Only_Mode.php:86
-msgid ""
-"Read-only mode is on: the write and destructive packages above show as not "
-"registered because of this choice."
-msgstr "只读模式已开启：上方的写入与破坏性能力包因此显示为未注册。"
+#: includes/Admin/Read_Only_Mode_View.php:33
+msgid "Read-only mode is on: the write and destructive packages above show as Disabled."
+msgstr "只读模式已开启：上方的写入与破坏性能力包显示为已停用。"
 
 #: includes/Packages/Read_Definitions/Flagged_Media_Read_Definitions.php:11
 msgid "Build Flagged Media Removal Plan"
@@ -5618,8 +5616,8 @@ msgid "Write and destructive abilities default to dry-run. Changes require host 
 msgstr "写入和破坏性能力默认只做预演。实际变更需经宿主审批。"
 
 #: includes/Admin/Read_Only_Mode_View.php
-msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice."
-msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。"
+msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work."
+msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。读取能力、评论辅助及本页面不受影响。"
 
 msgid "Taxonomies"
 msgstr "分类与标签"

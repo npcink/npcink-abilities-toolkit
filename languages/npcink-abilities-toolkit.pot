@@ -193,16 +193,16 @@ msgstr ""
 msgid "Home URL and Site URL differ; verify local site routing before testing endpoint values."
 msgstr ""
 
-#: includes/Admin/Read_Only_Mode_View.php:30
-msgid "Stop registering write and destructive abilities on this site. Read abilities, comment helpers, and this status page keep working. Host products cannot widen past this choice, and it takes effect on the next request."
+#: includes/Admin/Read_Only_Mode_View.php:31
+msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work."
 msgstr ""
 
 #: includes/Admin/Read_Only_Mode_View.php:31
 msgid "Read-only mode"
 msgstr ""
 
-#: includes/Admin/Read_Only_Mode_View.php:34
-msgid "Read-only mode is on: the write and destructive packages above show as not registered because of this choice."
+#: includes/Admin/Read_Only_Mode_View.php:33
+msgid "Read-only mode is on: the write and destructive packages above show as Disabled."
 msgstr ""
 
 #: includes/Admin/Read_Only_Mode_View.php:39
@@ -4930,11 +4930,6 @@ msgstr ""
 #: includes/Admin/Test_Page.php
 msgid "Write and destructive abilities default to dry-run. Changes require host approval."
 msgstr ""
-
-#: includes/Admin/Read_Only_Mode_View.php
-msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice."
-msgstr ""
-
 
 msgid "Taxonomies"
 msgstr ""

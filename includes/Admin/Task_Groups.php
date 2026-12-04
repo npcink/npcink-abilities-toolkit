@@ -129,7 +129,7 @@ final class Task_Groups {
 			return 'pages';
 		}
 
-		if ( preg_match( '/(?:^|-)(?:gutenberg|block-themes?|templates?|pattern-pages?)(?:-|$)|^(?:list|get|inspect)-pages?(?:-|$)/', $leaf ) ) {
+		if ( preg_match( '/(?:^|-)(?:gutenberg|block-themes?|templates?|pattern-pages?)(?:-|$)|^(?:list|get|inspect|create|edit|update|publish|unpublish|delete|trash|restore)-pages?(?:-|$)/', $leaf ) ) {
 			return 'pages';
 		}
 
