@@ -248,7 +248,8 @@ Developer Tools sub-view keeps **at most one solid primary button**.
 - long orientation copy on Connection / Catalog / Checks may use a visible
   quiet description; do not leave important facts in title or screen-reader
   text only;
-- Risk, Category, and Per page under **More filters** (force-open when set);
+- Risk and Category under **More filters**, with Per page only in Audit table
+  (force-open only when a visible secondary setting is active);
 - Check details purpose table ("what it proves" / "what it does not prove");
 - Discovery response textarea and Copy response;
 - Catalog export (Ability ID export + technical catalog) and raw JSON support

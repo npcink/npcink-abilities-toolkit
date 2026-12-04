@@ -875,6 +875,18 @@ $diagnostics_run_request->set_query_params( array( 'input' => array() ) );
 		$GLOBALS['menu'] = array(
 			array( 'Dashboard', 'read', 'index.php', '', 'menu-top' ),
 		);
+		$catalog_search = 'SEO & GEO + #2';
+		$catalog_url    = Npcink_Abilities_Toolkit\Admin\Task_Groups::catalog_url(
+			array(
+				'npcink_abilities_toolkit_query' => $catalog_search,
+				'npcink_abilities_toolkit_group' => 'seo',
+				'npcink_abilities_toolkit_view'  => 'audit',
+			)
+		);
+		parse_str( (string) wp_parse_url( $catalog_url, PHP_URL_QUERY ), $catalog_args );
+		npcink_abilities_toolkit_smoke_assert( $catalog_search === ( $catalog_args['npcink_abilities_toolkit_query'] ?? null ) && 'seo' === ( $catalog_args['npcink_abilities_toolkit_group'] ?? null ) && 'audit' === ( $catalog_args['npcink_abilities_toolkit_view'] ?? null ), 'Catalog group and view links preserve reserved search characters as one query value.' );
+		npcink_abilities_toolkit_smoke_assert( 'npcink-abilities-toolkit-ability-catalog' === wp_parse_url( $catalog_url, PHP_URL_FRAGMENT ), 'Catalog search does not replace the anchor.' );
+
 		ob_start();
 		$admin_page_instance->render();
 		$standalone_html = (string) ob_get_clean();

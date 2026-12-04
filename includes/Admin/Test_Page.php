@@ -466,7 +466,7 @@ final class Test_Page {
 		?>
 		<li class="npcink-abilities-toolkit-packages__item is-<?php echo esc_attr( $enabled ? 'on' : 'off' ); ?>">
 			<span class="npcink-abilities-toolkit-packages__label"><?php echo esc_html( $label ); ?></span>
-			<span class="npcink-abilities-toolkit-packages__state"><?php echo esc_html( $enabled ? __( 'registered', 'npcink-abilities-toolkit' ) : __( 'not registered', 'npcink-abilities-toolkit' ) ); ?></span>
+			<span class="npcink-abilities-toolkit-packages__state"><?php echo esc_html( $enabled ? __( 'Enabled', 'npcink-abilities-toolkit' ) : __( 'Disabled', 'npcink-abilities-toolkit' ) ); ?></span>
 		</li>
 		<?php
 	}

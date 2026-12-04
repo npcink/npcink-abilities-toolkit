@@ -5636,12 +5636,6 @@ msgstr "审计表"
 msgid "All groups"
 msgstr "全部组别"
 
-msgid "registered"
-msgstr "已注册"
-
-msgid "not registered"
-msgstr "未注册"
-
 msgid "Runtime and developer packages"
 msgstr "运行时与开发者包"
 

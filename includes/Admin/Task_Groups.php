@@ -181,7 +181,7 @@ final class Task_Groups {
 			}
 			$groups[ $slug ]['abilities'][ $ability_id ] = $definition;
 			++$groups[ $slug ]['total'];
-			if ( 'read' !== (string) ( $definition['risk_level'] ?? 'read' ) ) {
+			if ( in_array( $definition['risk_level'] ?? '', array( 'write', 'destructive' ), true ) ) {
 				++$groups[ $slug ]['write'];
 			}
 		}
@@ -225,7 +225,8 @@ final class Task_Groups {
 			}
 		);
 
-		$url = function_exists( 'add_query_arg' ) ? add_query_arg( $args, $base ) : $base;
+		// WordPress does not encode newly supplied values in add_query_arg().
+		$url = function_exists( 'add_query_arg' ) ? add_query_arg( urlencode_deep( $args ), $base ) : $base;
 		if ( '' !== $fragment ) {
 			$url .= '#' . rawurlencode( (string) $fragment );
 		}

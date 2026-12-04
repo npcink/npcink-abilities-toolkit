@@ -800,11 +800,11 @@ msgstr ""
 msgid "Debug logging"
 msgstr ""
 
-#: includes/Admin/Test_Page.php:1043
+#: includes/Admin/Test_Page.php:469 includes/Admin/Test_Page.php:632
 msgid "Disabled"
 msgstr ""
 
-#: includes/Admin/Test_Page.php:1044
+#: includes/Admin/Test_Page.php:469 includes/Admin/Test_Page.php:633
 msgid "Enabled"
 msgstr ""
 
@@ -4955,14 +4955,6 @@ msgstr ""
 
 
 msgid "All groups"
-msgstr ""
-
-
-msgid "registered"
-msgstr ""
-
-
-msgid "not registered"
 msgstr ""
 
 

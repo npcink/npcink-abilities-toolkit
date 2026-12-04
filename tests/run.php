@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Npcink_Abilities_Toolkit\Admin\Task_Groups;
 use Npcink_Abilities_Toolkit\Integration\Npcink_Catalog_Bridge;
 use Npcink_Abilities_Toolkit\Packages\Core_Comment_Pack_Classifier;
 use Npcink_Abilities_Toolkit\Packages\Core_Comment_Package;
@@ -364,6 +365,17 @@ npcink_abilities_toolkit_assert_true( false !== strpos( $admin_css, '.npcink-ai-
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'plugin_action_links_' ) && false !== strpos( $plugin_source, 'filter_plugin_action_links' ), 'plugin screen exposes an abilities shortcut when the admin page is enabled.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, "esc_html__( 'View Abilities', 'npcink-abilities-toolkit' )" ), 'plugin screen abilities shortcut uses the plugin text domain.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'Task_Groups::catalog_url()' ), 'plugin screen abilities shortcut uses the shared Ability Catalog URL.' );
+$task_groups = Task_Groups::summarize(
+	array(
+		'test/article-read'        => array( 'risk_level' => 'read' ),
+		'test/article-write'       => array( 'risk_level' => 'write' ),
+		'test/article-destructive' => array( 'risk_level' => 'destructive' ),
+		'test/article-other'       => array( 'risk_level' => 'other' ),
+		'test/article-unclassified' => array(),
+	)
+);
+npcink_abilities_toolkit_assert_same( 5, $task_groups['articles']['total'], 'catalog task total retains all risks.' );
+npcink_abilities_toolkit_assert_same( 2, $task_groups['articles']['write'], 'catalog host approval count includes only write and destructive abilities.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'admin.php?page=' ) && false !== strpos( $admin_test_page, 'tools.php?page=' ) && false !== strpos( $admin_test_page, 'Task_Groups::catalog_url()' ), 'plugin and Overview View Abilities share the Ability Catalog target, including the standalone Tools fallback.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, '$hook_suffixes' ), 'admin test page stores real WordPress hook suffixes for asset loading.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'Next actions' ), 'admin overview provides a clear post-install next action area.' );

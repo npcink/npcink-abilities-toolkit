@@ -215,8 +215,9 @@ trait Catalog_Sections {
 				'npcink_abilities_toolkit_view' => (string) $filters['view'],
 			)
 		);
-		// Quiet toolbar: search + reset stay primary; risk/category/page size live under More filters.
-		$more_open  = '' !== (string) $filters['risk'] || '' !== (string) $filters['category'] || 50 !== (int) $filters['per_page'];
+		$is_audit   = Task_Groups::VIEW_AUDIT === $filters['view'];
+		// Quiet toolbar: search + reset stay primary; secondary controls live under More filters.
+		$more_open  = '' !== (string) $filters['risk'] || '' !== (string) $filters['category'] || ( $is_audit && 50 !== (int) $filters['per_page'] );
 		$groups     = Task_Groups::summarize( $registered );
 		?>
 		<form class="npcink-abilities-toolkit-filter" method="get" action="<?php echo esc_url( $base_url ); ?>">
@@ -226,6 +227,9 @@ trait Catalog_Sections {
 			<input type="hidden" name="npcink_abilities_toolkit_paged" value="1" />
 			<input type="hidden" name="npcink_abilities_toolkit_view" value="<?php echo esc_attr( (string) $filters['view'] ); ?>" />
 			<input type="hidden" name="npcink_abilities_toolkit_group" value="<?php echo esc_attr( (string) $filters['group'] ); ?>" />
+			<?php if ( ! $is_audit ) : ?>
+				<input type="hidden" name="npcink_abilities_toolkit_per_page" value="<?php echo esc_attr( (string) $filters['per_page'] ); ?>" />
+			<?php endif; ?>
 
 			<div class="npcink-abilities-toolkit-filter__primary">
 				<label>
@@ -283,16 +287,18 @@ trait Catalog_Sections {
 						</select>
 					</label>
 
-					<label>
-						<?php echo esc_html__( 'Per page', 'npcink-abilities-toolkit' ); ?>
-						<select name="npcink_abilities_toolkit_per_page">
-							<?php foreach ( array( 5, 10, 25, 50, 100 ) as $per_page ) : ?>
-								<option value="<?php echo esc_attr( (string) $per_page ); ?>" <?php selected( $filters['per_page'], $per_page ); ?>>
-									<?php echo esc_html( (string) $per_page ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-					</label>
+					<?php if ( $is_audit ) : ?>
+						<label>
+							<?php echo esc_html__( 'Per page', 'npcink-abilities-toolkit' ); ?>
+							<select name="npcink_abilities_toolkit_per_page">
+								<?php foreach ( array( 5, 10, 25, 50, 100 ) as $per_page ) : ?>
+									<option value="<?php echo esc_attr( (string) $per_page ); ?>" <?php selected( $filters['per_page'], $per_page ); ?>>
+										<?php echo esc_html( (string) $per_page ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+					<?php endif; ?>
 				</div>
 			</details>
 		</form>
@@ -390,21 +396,13 @@ trait Catalog_Sections {
 			return;
 		}
 
-		$base_url = add_query_arg(
-			array(
-				'npcink_abilities_toolkit_tab'      => 'technical',
-				'npcink_abilities_toolkit_sub'      => 'catalog',
-				'npcink_abilities_toolkit_query'    => (string) $filters['query'],
-				'npcink_abilities_toolkit_risk'     => (string) $filters['risk'],
-				'npcink_abilities_toolkit_category' => (string) $filters['category'],
-				'npcink_abilities_toolkit_group'    => (string) $filters['group'],
-				'npcink_abilities_toolkit_view'     => (string) $filters['view'],
-				'npcink_abilities_toolkit_per_page' => (int) $filters['per_page'],
-				'npcink_abilities_toolkit_paged'    => '%#%',
-			),
-			menu_page_url( self::MENU_SLUG, false )
+		$args = $this->get_catalog_view_query( $filters, Task_Groups::VIEW_AUDIT );
+		$args['npcink_abilities_toolkit_paged'] = '%#%';
+		$base_url = str_replace(
+			'npcink_abilities_toolkit_paged=%25%23%25',
+			'npcink_abilities_toolkit_paged=%#%',
+			Task_Groups::catalog_url( $args, '' )
 		);
-		$base_url = str_replace( '%25%23%25', '%#%', $base_url );
 
 		$links = paginate_links(
 			array(
