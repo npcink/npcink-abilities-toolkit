@@ -353,11 +353,17 @@ msgid ""
 "endpoint values."
 msgstr "Home URL 和 Site URL 不一致；测试端点值前请核对本地站点路由。"
 
-#: includes/Admin/Test_Page.php:747
+#: includes/Admin/Catalog_Sections.php:40
 msgid ""
-"Review what AI clients can use on this WordPress site. Technical ability "
-"IDs and schema signals stay in Connection."
-msgstr "查看 AI 客户端可在此 WordPress 站点使用的能力。技术能力 ID 和 schema 信号保留在“连接信息”中。"
+"This list shows Toolkit registrations, not what an AI client is allowed to "
+"run. Technical ability IDs and schema signals stay in Connection."
+msgstr "此列表显示工具包的注册情况，不代表 AI 客户端有执行权限。技术能力 ID 和 schema 信号保留在“连接信息”中。"
+
+msgid "Callback ready"
+msgstr "回调已就绪"
+
+msgid "Callback missing"
+msgstr "缺少回调"
 
 #. translators: 1: first visible row, 2: last visible row, 3: total filtered
 #. rows.

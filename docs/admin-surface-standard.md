@@ -172,7 +172,8 @@ customer-facing list.
 - default the audit table to 50 rows per page (5, 10, 25, 50, and 100 remain
   available); open legacy links with page or page size but no view in the
   audit table, retaining the legacy 10-row default where no size was supplied;
-- show label, description, risk, and availability;
+- show label, description, risk, and local callback status; the catalog does
+  not attest to REST/MCP exposure or permissions for any particular client;
 - keep ability ids searchable, but do not render schema or callback signals in
   the main list;
 - support filtering by ability name, description, task group, category, risk,

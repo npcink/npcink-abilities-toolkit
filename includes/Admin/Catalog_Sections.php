@@ -37,7 +37,7 @@ trait Catalog_Sections {
 		$current_page  = min( (int) $filters['paged'], $total_pages );
 		$offset        = ( $current_page - 1 ) * $per_page;
 		$paged_results = array_slice( $filtered, $offset, $per_page, true );
-		$catalog_blurb = __( 'Review what AI clients can use on this WordPress site. Technical ability IDs and schema signals stay in Connection.', 'npcink-abilities-toolkit' );
+		$catalog_blurb = __( 'This list shows Toolkit registrations, not what an AI client is allowed to run. Technical ability IDs and schema signals stay in Connection.', 'npcink-abilities-toolkit' );
 		?>
 		<section id="npcink-abilities-toolkit-ability-catalog" aria-labelledby="npcink-abilities-toolkit-ability-catalog-title">
 		<h2 id="npcink-abilities-toolkit-ability-catalog-title"><?php echo esc_html__( 'Ability Catalog', 'npcink-abilities-toolkit' ); ?></h2>
@@ -144,7 +144,7 @@ trait Catalog_Sections {
 								<span class="npcink-abilities-toolkit-risk-cell">
 									<span class="npcink-abilities-toolkit-badge is-risk-<?php echo esc_attr( $risk_level ); ?>"><?php echo esc_html( $this->get_risk_display_label( $risk_level ) ); ?></span>
 									<span class="<?php echo esc_attr( $has_callback ? 'npcink-abilities-toolkit-ready' : 'npcink-abilities-toolkit-missing' ); ?>">
-										<?php echo esc_html( $has_callback ? __( 'available', 'npcink-abilities-toolkit' ) : __( 'needs attention', 'npcink-abilities-toolkit' ) ); ?>
+										<?php echo esc_html( $has_callback ? __( 'Callback ready', 'npcink-abilities-toolkit' ) : __( 'Callback missing', 'npcink-abilities-toolkit' ) ); ?>
 									</span>
 								</span>
 							</li>
@@ -502,7 +502,7 @@ trait Catalog_Sections {
 							<span class="npcink-abilities-toolkit-risk-cell">
 								<span class="npcink-abilities-toolkit-badge is-risk-<?php echo esc_attr( $risk_level ); ?>"><?php echo esc_html( $this->get_risk_display_label( $risk_level ) ); ?></span>
 								<span class="<?php echo esc_attr( $has_callback ? 'npcink-abilities-toolkit-ready' : 'npcink-abilities-toolkit-missing' ); ?>">
-									<?php echo esc_html( $has_callback ? __( 'available', 'npcink-abilities-toolkit' ) : __( 'needs attention', 'npcink-abilities-toolkit' ) ); ?>
+									<?php echo esc_html( $has_callback ? __( 'Callback ready', 'npcink-abilities-toolkit' ) : __( 'Callback missing', 'npcink-abilities-toolkit' ) ); ?>
 								</span>
 							</span>
 						</td>

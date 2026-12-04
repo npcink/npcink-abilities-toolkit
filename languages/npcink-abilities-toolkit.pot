@@ -546,8 +546,14 @@ msgstr ""
 msgid "Read the host approval contract"
 msgstr ""
 
-#: includes/Admin/Test_Page.php:593
-msgid "Review what AI clients can use on this WordPress site. Technical ability IDs and schema signals stay in Connection."
+#: includes/Admin/Catalog_Sections.php:40
+msgid "This list shows Toolkit registrations, not what an AI client is allowed to run. Technical ability IDs and schema signals stay in Connection."
+msgstr ""
+
+msgid "Callback ready"
+msgstr ""
+
+msgid "Callback missing"
 msgstr ""
 
 #: includes/Admin/Test_Page.php:594

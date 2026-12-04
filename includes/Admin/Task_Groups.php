@@ -100,40 +100,40 @@ final class Task_Groups {
 			return 'site';
 		}
 
-		if ( false !== strpos( $leaf, 'comment' ) || isset( Core_Comment_Pack_Classifier::known_pack_map()[ $id ] ) ) {
+		if ( preg_match( '/(?:^|-)comments?(?:-|$)/', $leaf ) || isset( Core_Comment_Pack_Classifier::known_pack_map()[ $id ] ) ) {
 			return 'comments';
 		}
 
-		if ( false !== strpos( $leaf, 'media' ) || false !== strpos( $leaf, 'image' ) || false !== strpos( $leaf, 'attachment' ) ) {
+		if ( preg_match( '/(?:^|-)(?:media|images?|attachments?)(?:-|$)/', $leaf ) ) {
 			return 'media';
 		}
 
-		if ( false !== strpos( $leaf, 'term' ) || false !== strpos( $leaf, 'taxonomy' ) || false !== strpos( $leaf, 'categor' ) || false !== strpos( $leaf, '-tag' ) || false !== strpos( $leaf, 'tags' ) ) {
+		if ( preg_match( '/(?:^|-)(?:terms?|taxonomy|taxonomies|category|categories|tags?)(?:-|$)/', $leaf ) ) {
 			return 'taxonomies';
 		}
 
-		if ( false !== strpos( $leaf, 'diagnostic' ) ) {
+		if ( preg_match( '/(?:^|-)diagnostics?(?:-|$)/', $leaf ) ) {
 			return 'diagnostics';
 		}
 
-		if ( false !== strpos( $leaf, 'workflow-recipe' ) ) {
+		if ( preg_match( '/(?:^|-)workflow-recipes?(?:-|$)/', $leaf ) ) {
 			return 'workflows';
 		}
 
-		if ( false !== strpos( $leaf, 'seo' ) || false !== strpos( $leaf, 'geo' ) || false !== strpos( $leaf, 'internal-link' ) ) {
+		if ( preg_match( '/(?:^|-)(?:seo|geo|internal-links?)(?:-|$)/', $leaf ) ) {
 			return 'seo';
 		}
 
-		$read_pack = Core_Read_Pack_Classifier::classify( $id );
+		$read_pack = Core_Read_Pack_Classifier::known_pack_map()[ $id ] ?? '';
 		if ( 'page_governance' === $read_pack ) {
 			return 'pages';
 		}
 
-		if ( false !== strpos( $leaf, 'gutenberg' ) || false !== strpos( $leaf, 'block-theme' ) || false !== strpos( $leaf, 'template' ) || false !== strpos( $leaf, 'pattern-page' ) || 0 === strpos( $leaf, 'list-pages' ) || 0 === strpos( $leaf, 'get-page' ) || 0 === strpos( $leaf, 'inspect-page' ) ) {
+		if ( preg_match( '/(?:^|-)(?:gutenberg|block-themes?|templates?|pattern-pages?)(?:-|$)|^(?:list|get|inspect)-pages?(?:-|$)/', $leaf ) ) {
 			return 'pages';
 		}
 
-		if ( false !== strpos( $leaf, 'article' ) || false !== strpos( $leaf, 'draft' ) || false !== strpos( $leaf, 'publish' ) || false !== strpos( $leaf, 'revision' ) || false !== strpos( $leaf, 'excerpt' ) || false !== strpos( $leaf, 'post' ) || false !== strpos( $leaf, 'content' ) ) {
+		if ( preg_match( '/(?:^|-)(?:articles?|drafts?|publish|revisions?|excerpts?|posts?|content)(?:-|$)/', $leaf ) ) {
 			return 'articles';
 		}
 
