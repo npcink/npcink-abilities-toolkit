@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/bootstrap.php';
 
+use Npcink_Abilities_Toolkit\Admin\Task_Groups;
 use Npcink_Abilities_Toolkit\Integration\Npcink_Catalog_Bridge;
 use Npcink_Abilities_Toolkit\Packages\Core_Comment_Pack_Classifier;
 use Npcink_Abilities_Toolkit\Packages\Core_Comment_Package;
@@ -165,7 +166,9 @@ function npcink_abilities_toolkit_assert_observability_event_is_metadata_only( a
 
 // Source assertions below cover the composed page; the structure ratchet checks each file separately.
 $admin_test_page = file_get_contents( __DIR__ . '/../includes/Admin/Test_Page.php' )
-	. file_get_contents( __DIR__ . '/../includes/Admin/Overview_Sections.php' );
+	. file_get_contents( __DIR__ . '/../includes/Admin/Overview_Sections.php' )
+	. file_get_contents( __DIR__ . '/../includes/Admin/Catalog_Sections.php' )
+	. file_get_contents( __DIR__ . '/../includes/Admin/Task_Groups.php' );
 $admin_scenario_cards = file_get_contents( __DIR__ . '/../includes/Admin/Scenario_Cards.php' );
 $admin_welcome_notice = file_get_contents( __DIR__ . '/../includes/Admin/Welcome_Notice.php' );
 $autoloader_source = file_get_contents( __DIR__ . '/../includes/Autoloader.php' );
@@ -361,7 +364,26 @@ npcink_abilities_toolkit_assert_true( false === strpos( $admin_test_page, 'nav-t
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_css, '.npcink-ai-tabs' ) && false !== strpos( $admin_css, '.npcink-ai-tab-active' ), 'admin CSS includes the shared Npcink AI tab visual standard.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'plugin_action_links_' ) && false !== strpos( $plugin_source, 'filter_plugin_action_links' ), 'plugin screen exposes an abilities shortcut when the admin page is enabled.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, "esc_html__( 'View Abilities', 'npcink-abilities-toolkit' )" ), 'plugin screen abilities shortcut uses the plugin text domain.' );
-npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'menu_page_url' ) && false !== strpos( $plugin_source, 'admin.php?page=npcink-abilities-toolkit' ) && false !== strpos( $plugin_source, 'tools.php?page=npcink-abilities-toolkit' ), 'plugin screen abilities shortcut targets the registered menu page or standalone Tools fallback.' );
+npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'Task_Groups::catalog_url()' ), 'plugin screen abilities shortcut uses the shared Ability Catalog URL.' );
+$task_groups = Task_Groups::summarize(
+	array(
+		'test/article-read'        => array( 'risk_level' => 'read' ),
+		'test/article-write'       => array( 'risk_level' => 'write' ),
+		'test/article-destructive' => array( 'risk_level' => 'destructive' ),
+		'test/article-other'       => array( 'risk_level' => 'other' ),
+		'test/article-unclassified' => array(),
+	)
+);
+npcink_abilities_toolkit_assert_same( 5, $task_groups['articles']['total'], 'catalog task total retains all risks.' );
+npcink_abilities_toolkit_assert_same( 2, $task_groups['articles']['write'], 'catalog host approval count includes only write and destructive abilities.' );
+npcink_abilities_toolkit_assert_same( 'articles', Task_Groups::classify( 'media-tools/list-posts' ), 'a provider namespace does not override the operation task.' );
+npcink_abilities_toolkit_assert_same( 'diagnostics', Task_Groups::classify( 'diagnostic-overview' ), 'an operation without a namespace keeps its first character.' );
+npcink_abilities_toolkit_assert_same( 'other', Task_Groups::classify( 'vendor/determine-site-health' ), 'term substrings inside unrelated words do not imply taxonomy.' );
+npcink_abilities_toolkit_assert_same( 'taxonomies', Task_Groups::classify( 'vendor/get-term' ), 'whole term tokens still classify taxonomy operations.' );
+foreach ( array( 'vendor/get-page', 'vendor/update-page', 'vendor/delete-page' ) as $page_operation ) {
+	npcink_abilities_toolkit_assert_same( 'pages', Task_Groups::classify( $page_operation ), 'page reads and mutations stay together in the presentation catalog.' );
+}
+npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'admin.php?page=' ) && false !== strpos( $admin_test_page, 'tools.php?page=' ) && false !== strpos( $admin_test_page, 'Task_Groups::catalog_url()' ), 'plugin and Overview View Abilities share the Ability Catalog target, including the standalone Tools fallback.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, '$hook_suffixes' ), 'admin test page stores real WordPress hook suffixes for asset loading.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'Next actions' ), 'admin overview provides a clear post-install next action area.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'View Abilities' ) && false !== strpos( $admin_test_page, 'Open Checks' ) && false !== strpos( $admin_test_page, 'View Connection Info' ), 'admin overview links post-install users to distinct ability tasks; the card containers and duplicate card headings were removed in favor of a single button row whose labels carry the same task semantics.' );
@@ -372,10 +394,11 @@ npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'add_s
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'add_management_page' ), 'admin test page keeps the standalone Tools fallback' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, "__( 'AI Ability Set', 'npcink-abilities-toolkit' ),\n\t\t\t\t__( 'AI Ability Set', 'npcink-abilities-toolkit' )," ), 'admin test page registers translated abilities page and menu titles when attached' );
 npcink_abilities_toolkit_assert_true(
-	false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-status__detail screen-reader-text' )
+	false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-status__detail' )
 	&& false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-metric__value' )
-	&& false !== strpos( $admin_test_page, "'' !== \$detail ? ' title=\"" ),
-	'admin status metrics keep detail text for assistive tech and expose it on hover via title, not as competing body copy.'
+	&& false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-overview-conclusion' )
+	&& false === strpos( $admin_test_page, 'npcink-abilities-toolkit-status__detail screen-reader-text' ),
+	'admin status metrics keep supporting detail visible as quiet body copy, not only in title or screen-reader text.'
 );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_scenario_cards, 'No workflow scenarios are published on this site yet' ), 'admin workflow scenario view renders an explicit empty state.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'data-request-failed-label' ) && false !== strpos( $admin_test_page, 'data-copy-failed-label' ), 'admin page passes translated failure labels to its script.' );
@@ -387,7 +410,7 @@ $old_admin_slug = 'npcink-abilities-toolkit-' . 'test';
 npcink_abilities_toolkit_assert_true( false === strpos( $admin_test_page, $old_admin_slug ), 'admin test page no longer uses the old test admin slug' );
 foreach (
 	array(
-		'Review the WordPress abilities this site exposes to AI clients',
+		'Host products run models, approve proposals, and execute workflows',
 		'Site ability status',
 		'Write safeguards',
 		'host approval',
@@ -395,13 +418,13 @@ foreach (
 		'Next actions',
 		'Open Checks',
 			'This plugin exposes WordPress abilities',
-			'Available AI Abilities',
+			'Ability Catalog',
 			'Ability name, description, category, or technical ID',
 			'What it allows',
-			'Developer-only ability IDs and schema signals are kept in Developer Access',
+			'Technical ability IDs and schema signals stay in Connection',
 			'Requires host approval',
 			'$allowed_per_page = array( 5, 10, 25, 50, 100 )',
-			"'npcink_abilities_toolkit_per_page', '10'",
+			'$legacy_audit ? 10 : 50',
 		'Site Checks',
 		'What it proves',
 		'What it does not prove',
@@ -409,7 +432,7 @@ foreach (
 		'It does not call an AI model',
 		'The site can return a support-friendly environment summary',
 		'It does not expose secrets',
-		'Use Available Abilities to review what the site exposes',
+		'Use Ability Catalog to review what the site exposes',
 		'Run Redacted Diagnostics',
 		'Check results',
 		'plain summary table',
@@ -420,13 +443,13 @@ foreach (
 		'Full JSON is kept here for support and developer troubleshooting',
 		'get_check_summary_labels',
 		'data-check-summary-labels',
-		'Developer Access',
+		'Browse by task',
 		'Connection values',
 		'Raw discovery fetches',
 		'Copy Abilities Endpoint',
 		'Copy Contract Endpoint',
 		'npcink-abilities-toolkit-contract-endpoint',
-		'Most site users do not need this tab',
+		'Most site operators do not need Connection values.',
 		'npcink_abilities_toolkit_readonly_check',
 		'data-npcink-abilities-toolkit-readonly-check',
 			'Run Site Info',
@@ -649,8 +672,8 @@ foreach (
 		'AI Ability Set',
 		'available ability count',
 		'write-safeguard posture',
-		'Available Abilities',
-		'Developer Access',
+		'Ability Catalog',
+		'Audit table',
 		'contract endpoint should be visible as a copyable host/runtime',
 		'stable, shareable admin URLs',
 		'Core proposal approval',
@@ -775,8 +798,8 @@ foreach (
 		'Standalone WordPress Abilities API package toolkit for safely exposing agent-callable abilities.',
 		'View Abilities',
 		'AI Ability Set',
-		'Available AI Abilities',
-		'Developer Access',
+		'Ability Catalog',
+		'Browse by task',
 		'Run Redacted Diagnostics',
 		'Connection values',
 		'Raw discovery fetches',

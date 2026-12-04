@@ -131,7 +131,7 @@ No. The diagnostics summary intentionally omits Npcink AI settings, MCP settings
 
 = What should I do if abilities are not visible to a host product or AI client? =
 
-Open Tools -> AI Ability Set, or Npcink AI -> AI Ability Set when a Npcink AI host menu is present. Use the Checks tab to confirm safe read-only responses, then use Available Abilities to review what the site exposes. Developers and host products can use Developer Access for REST endpoint values and raw discovery responses.
+Open Tools -> AI Ability Set, or Npcink AI -> AI Ability Set when a Npcink AI host menu is present. Use Checks to confirm safe read-only responses, then use Ability Catalog to review what the site exposes. Developers and host products can use Connection for REST endpoint values and raw discovery responses.
 
 = What if the wp-abilities/v1 REST routes are missing? =
 
@@ -143,8 +143,8 @@ Uninstalling removes the plugin's stored options, per-admin notice state (welcom
 
 == Screenshots ==
 
-1. Overview tab: site ability status tiles and metrics, the ability package list with write safeguards, plain-language capability groups, and next actions.
-2. Ability Catalog view under Developer Tools: searchable catalog with filters, risk grouping, availability, and technical details for support.
+1. Overview tab: site ability status tiles and metrics, the ability package list with write safeguards, task-grouped capability map, and next actions.
+2. Ability Catalog view under Developer Tools: task-grouped browse with search, plus a developer audit table, availability, and filters.
 3. Checks view under Developer Tools: read-only checks explained before running, summary results, and raw responses kept behind a support disclosure.
 4. Connection view under Developer Tools: copyable REST endpoint values, integration guidance, and discovery responses kept in a disclosure.
 

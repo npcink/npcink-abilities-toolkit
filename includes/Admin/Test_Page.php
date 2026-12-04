@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Test_Page {
 	use Overview_Sections;
+	use Catalog_Sections;
 
 	const PARENT_MENU_SLUG    = 'npcink-ai';
 	const MENU_SLUG           = 'npcink-abilities-toolkit';
@@ -178,10 +179,10 @@ final class Test_Page {
 		?>
 		<div class="wrap npcink-abilities-toolkit-admin" data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-admin-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-admin-nonce="<?php echo esc_attr( wp_create_nonce( self::ADMIN_REQUEST_ACTION ) ); ?>" data-copied-label="<?php echo esc_attr__( 'Copied', 'npcink-abilities-toolkit' ); ?>" data-requesting-label="<?php echo esc_attr__( 'Requesting', 'npcink-abilities-toolkit' ); ?>" data-running-label="<?php echo esc_attr__( 'Running', 'npcink-abilities-toolkit' ); ?>" data-request-failed-label="<?php echo esc_attr__( 'Request failed', 'npcink-abilities-toolkit' ); ?>" data-copy-failed-label="<?php echo esc_attr__( 'Copy failed', 'npcink-abilities-toolkit' ); ?>" data-check-summary-labels="<?php echo esc_attr( wp_json_encode( $this->get_check_summary_labels() ) ); ?>">
 			<?php
-			$page_blurb = __( 'Review the WordPress abilities this site exposes to AI clients, including which actions are read-only and which require host approval. This plugin exposes WordPress abilities; it does not run models, approve proposals, or execute AI workflows by itself.', 'npcink-abilities-toolkit' );
+			$page_blurb = __( 'This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows.', 'npcink-abilities-toolkit' );
 			?>
-			<h1 title="<?php echo esc_attr( $page_blurb ); ?>"><?php echo esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>
-			<span class="screen-reader-text"><?php echo esc_html( $page_blurb ); ?></span>
+			<h1><?php echo esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>
+			<p class="description npcink-abilities-toolkit-page-lede"><?php echo esc_html( $page_blurb ); ?></p>
 
 			<?php $this->render_tab_nav( $active_tab ); ?>
 
@@ -237,74 +238,6 @@ final class Test_Page {
 			$this->render_developer_access( $abilities_url, $categories_url, $contract_url, $registered );
 		}
 	}
-
-	/**
-	 * Renders the plain-language capability summary for site operators,
-	 * answering "what can AI do on this site" by grouping abilities by
-	 * category with counts and risk posture.
-	 *
-	 * @param array<string,mixed> $registered Registered abilities.
-	 * @return void
-	 */
-	private function render_capability_summary( array $registered ) {
-		if ( empty( $registered ) ) {
-			return;
-		}
-
-		$category_labels = array();
-		foreach ( $this->categories->all() as $category_id => $category ) {
-			$category_labels[ (string) $category_id ] = (string) ( $category['label'] ?? '' );
-		}
-
-		$groups = array();
-		foreach ( $registered as $ability ) {
-			$ability  = is_array( $ability ) ? $ability : array();
-			$category = (string) ( $ability['category'] ?? '' );
-			$risk     = (string) ( $ability['risk_level'] ?? 'read' );
-			if ( '' === $category ) {
-				$category = 'uncategorized';
-			}
-			if ( ! isset( $groups[ $category ] ) ) {
-				$label = isset( $category_labels[ $category ] ) && '' !== $category_labels[ $category ]
-					? $category_labels[ $category ]
-					: ucwords( str_replace( array( '-', '_' ), ' ', $category ) );
-				$groups[ $category ] = array(
-					'label' => $label,
-					'total' => 0,
-					'write' => 0,
-				);
-			}
-			++$groups[ $category ]['total'];
-			if ( 'read' !== $risk ) {
-				++$groups[ $category ]['write'];
-			}
-		}
-
-		// Largest groups first so the primary category posture stays scannable.
-		usort(
-			$groups,
-			static function ( $left, $right ) {
-				return (int) $right['total'] <=> (int) $left['total'];
-			}
-		);
-		?>
-		<section id="npcink-abilities-toolkit-capability-summary" class="npcink-abilities-toolkit-capability-summary" aria-labelledby="npcink-abilities-toolkit-capability-summary-title">
-			<h2 id="npcink-abilities-toolkit-capability-summary-title"><?php echo esc_html__( 'What AI can do on this site', 'npcink-abilities-toolkit' ); ?></h2>
-			<ul class="npcink-abilities-toolkit-capability-summary__groups">
-				<?php foreach ( $groups as $group ) : ?>
-					<li>
-						<strong><?php echo esc_html( $group['label'] ); ?></strong>
-						<span class="npcink-abilities-toolkit-capability-summary__count"><?php echo esc_html( (string) (int) $group['total'] ); ?></span>
-						<?php if ( $group['write'] > 0 ) : ?>
-							<span class="npcink-abilities-toolkit-capability-summary__write" aria-label="<?php echo esc_attr__( 'Requires host approval', 'npcink-abilities-toolkit' ); ?>"><?php echo esc_html( (string) (int) $group['write'] ); ?>&nbsp;<?php echo esc_html__( 'host approval', 'npcink-abilities-toolkit' ); ?></span>
-						<?php endif; ?>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		</section>
-		<?php
-	}
-
 
 	/**
 	 * Returns the active admin tab.
@@ -462,7 +395,7 @@ final class Test_Page {
 			// Plugin map unavailable; render nothing rather than a misleading all-off list.
 			return;
 		}
-		$labels   = array(
+		$labels = array(
 			'core_read'             => __( 'Read abilities', 'npcink-abilities-toolkit' ),
 			'core_write'            => __( 'Write abilities', 'npcink-abilities-toolkit' ),
 			'core_destructive'      => __( 'Destructive abilities', 'npcink-abilities-toolkit' ),
@@ -471,46 +404,70 @@ final class Test_Page {
 			'admin_test_page'       => __( 'Admin status page', 'npcink-abilities-toolkit' ),
 			'read_cache_hooks'      => __( 'Read cache refresh', 'npcink-abilities-toolkit' ),
 		);
-		/*
-		 * Keys come from the resolved enable map so filter-added packages still
-		 * appear; unknown slugs render under their own slug.
-		 */
-		$slugs = array_keys( $packages );
-		foreach ( array_keys( $labels ) as $known_slug ) {
-			if ( ! in_array( $known_slug, $slugs, true ) ) {
-				$slugs[] = $known_slug;
+		$operator_slugs = Task_Groups::OPERATOR_PACKAGE_SLUGS;
+		$runtime_slugs  = array();
+		foreach ( array_keys( $packages ) as $slug ) {
+			if ( ! in_array( $slug, $operator_slugs, true ) ) {
+				$runtime_slugs[] = $slug;
+			}
+		}
+		foreach ( Task_Groups::RUNTIME_PACKAGE_SLUGS as $known_slug ) {
+			if ( ! in_array( $known_slug, $runtime_slugs, true ) ) {
+				$runtime_slugs[] = $known_slug;
 			}
 		}
 
 		$write_like_enabled = ! empty( $packages['core_write'] ) || ! empty( $packages['core_destructive'] );
-		$packages_blurb     = __( 'Built-in ability bundles currently registered by this plugin. A host product can turn individual bundles on or off.', 'npcink-abilities-toolkit' );
 		?>
 		<section class="npcink-abilities-toolkit-packages" aria-labelledby="npcink-abilities-toolkit-packages-title">
-			<h2 id="npcink-abilities-toolkit-packages-title" title="<?php echo esc_attr( $packages_blurb ); ?>">
+			<h2 id="npcink-abilities-toolkit-packages-title">
 				<?php echo esc_html__( 'Ability packages', 'npcink-abilities-toolkit' ); ?>
-				<a class="npcink-abilities-toolkit-inline-help" href="<?php echo esc_url( Docs_Links::url( '/docs/troubleshooting.md#turn-ability-packages-on-or-off' ) ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr( $packages_blurb ); ?>">
+				<a class="npcink-abilities-toolkit-inline-help" href="<?php echo esc_url( Docs_Links::url( '/docs/troubleshooting.md#turn-ability-packages-on-or-off' ) ); ?>" target="_blank" rel="noopener noreferrer">
 					<span class="npcink-abilities-toolkit-info-hint" aria-hidden="true">i</span>
 					<span class="screen-reader-text"><?php echo esc_html__( 'See how to turn ability packages on or off', 'npcink-abilities-toolkit' ); ?></span>
 				</a>
 			</h2>
-			<span class="screen-reader-text"><?php echo esc_html( $packages_blurb ); ?></span>
-			<ul class="npcink-abilities-toolkit-packages__list">
-				<?php foreach ( $slugs as $slug ) : ?>
-					<?php $enabled = ! empty( $packages[ $slug ] ); ?>
-					<li class="npcink-abilities-toolkit-packages__item is-<?php echo esc_attr( $enabled ? 'on' : 'off' ); ?>">
-						<span class="npcink-abilities-toolkit-packages__label"><?php echo esc_html( isset( $labels[ $slug ] ) ? $labels[ $slug ] : (string) $slug ); ?></span>
-						<span class="npcink-abilities-toolkit-packages__state"><?php echo esc_html( $enabled ? __( 'On', 'npcink-abilities-toolkit' ) : __( 'Off', 'npcink-abilities-toolkit' ) ); ?></span>
-					</li>
+			<ul class="npcink-abilities-toolkit-packages__list npcink-abilities-toolkit-packages__list--operator">
+				<?php foreach ( $operator_slugs as $slug ) : ?>
+					<?php $this->render_package_item( $slug, ! empty( $packages[ $slug ] ), $labels ); ?>
 				<?php endforeach; ?>
 			</ul>
 			<?php if ( $write_like_enabled ) : ?>
 				<p class="description npcink-abilities-toolkit-packages__write-note">
-					<?php echo esc_html__( 'Write and destructive abilities are registered. They stay dry-run by default and only change content after a host product approves the commit.', 'npcink-abilities-toolkit' ); ?>
+					<?php echo esc_html__( 'Write and destructive abilities default to dry-run. Changes require host approval.', 'npcink-abilities-toolkit' ); ?>
 					<a href="<?php echo esc_url( Docs_Links::host_contract() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Read the host approval contract', 'npcink-abilities-toolkit' ); ?></a>
 				</p>
 			<?php endif; ?>
 			<?php Read_Only_Mode::render(); ?>
+			<details class="npcink-abilities-toolkit-disclosure npcink-abilities-toolkit-disclosure--quiet">
+				<summary><?php echo esc_html__( 'Runtime and developer packages', 'npcink-abilities-toolkit' ); ?></summary>
+				<div class="npcink-abilities-toolkit-disclosure__body">
+					<ul class="npcink-abilities-toolkit-packages__list">
+						<?php foreach ( $runtime_slugs as $slug ) : ?>
+							<?php $this->render_package_item( $slug, ! empty( $packages[ $slug ] ), $labels ); ?>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			</details>
 		</section>
+		<?php
+	}
+
+	/**
+	 * Renders one package status row. These are not controls.
+	 *
+	 * @param string                $slug Package slug.
+	 * @param bool                  $enabled Whether the package is enabled.
+	 * @param array<string,string>  $labels Package labels.
+	 * @return void
+	 */
+	private function render_package_item( $slug, $enabled, array $labels ) {
+		$label = isset( $labels[ $slug ] ) ? $labels[ $slug ] : (string) $slug;
+		?>
+		<li class="npcink-abilities-toolkit-packages__item is-<?php echo esc_attr( $enabled ? 'on' : 'off' ); ?>">
+			<span class="npcink-abilities-toolkit-packages__label"><?php echo esc_html( $label ); ?></span>
+			<span class="npcink-abilities-toolkit-packages__state"><?php echo esc_html( $enabled ? __( 'Enabled', 'npcink-abilities-toolkit' ) : __( 'Disabled', 'npcink-abilities-toolkit' ) ); ?></span>
+		</li>
 		<?php
 	}
 
@@ -568,367 +525,6 @@ final class Test_Page {
 	}
 
 	/**
-	 * Renders a scannable registered ability catalog.
-	 *
-	 * @param array<string,array<string,mixed>> $registered Registered abilities.
-	 * @return void
-	 */
-	private function render_ability_catalog( array $registered ) {
-		ksort( $registered );
-		$filters       = $this->get_catalog_filters();
-		$filtered      = $this->filter_ability_catalog( $registered, $filters );
-		$total         = count( $filtered );
-		$per_page      = (int) $filters['per_page'];
-		$total_pages   = max( 1, (int) ceil( $total / $per_page ) );
-		$current_page  = min( (int) $filters['paged'], $total_pages );
-		$offset        = ( $current_page - 1 ) * $per_page;
-		$paged_results = array_slice( $filtered, $offset, $per_page, true );
-		?>
-		<section id="npcink-abilities-toolkit-ability-catalog" aria-labelledby="npcink-abilities-toolkit-ability-catalog-title">
-		<?php $catalog_blurb = __( 'Review what AI clients can use on this WordPress site. Developer-only ability IDs and schema signals are kept in Developer Access.', 'npcink-abilities-toolkit' ); ?>
-		<h2 id="npcink-abilities-toolkit-ability-catalog-title" title="<?php echo esc_attr( $catalog_blurb ); ?>"><?php echo esc_html__( 'Available AI Abilities', 'npcink-abilities-toolkit' ); ?></h2>
-		<span class="screen-reader-text"><?php echo esc_html( $catalog_blurb ); ?></span>
-
-		<?php if ( empty( $registered ) ) : ?>
-			<table class="widefat striped npcink-abilities-toolkit-ability-table">
-				<tbody>
-					<tr>
-						<td><?php echo esc_html__( 'No abilities are registered by this package yet.', 'npcink-abilities-toolkit' ); ?></td>
-					</tr>
-				</tbody>
-			</table>
-			<?php return; ?>
-		<?php endif; ?>
-
-		<?php $this->render_catalog_filters( $registered, $filters ); ?>
-
-		<p class="npcink-abilities-toolkit-catalog-meta">
-			<?php
-			if ( $total > 0 ) {
-				echo esc_html(
-					sprintf(
-						/* translators: 1: first visible row, 2: last visible row, 3: total filtered rows. */
-						__( 'Showing %1$d-%2$d of %3$d abilities.', 'npcink-abilities-toolkit' ),
-						$offset + 1,
-						min( $offset + $per_page, $total ),
-						$total
-					)
-				);
-			} else {
-				echo esc_html__( 'No abilities match the current filters.', 'npcink-abilities-toolkit' );
-			}
-			?>
-		</p>
-
-		<?php
-		if ( ! empty( $paged_results ) ) {
-			$this->render_ability_table( $paged_results );
-		}
-		?>
-
-		<?php $this->render_catalog_pagination( $current_page, $total_pages, $filters ); ?>
-		</section>
-		<?php
-	}
-
-	/**
-	 * Returns catalog request filters.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function get_catalog_filters() {
-		$allowed_per_page = array( 5, 10, 25, 50, 100 );
-		$allowed_risks    = array( '', 'read', 'write', 'destructive', 'other' );
-		$per_page         = absint( $this->get_admin_query_arg( 'npcink_abilities_toolkit_per_page', '10' ) );
-		$per_page         = in_array( $per_page, $allowed_per_page, true ) ? $per_page : 10;
-		$risk             = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_risk' ) );
-
-		return array(
-			'query'    => $this->get_admin_query_arg( 'npcink_abilities_toolkit_query' ),
-			'risk'     => in_array( $risk, $allowed_risks, true ) ? $risk : '',
-			'category' => sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_category' ) ),
-			'per_page' => $per_page,
-			'paged'    => max( 1, absint( $this->get_admin_query_arg( 'npcink_abilities_toolkit_paged', '1' ) ) ),
-		);
-	}
-
-	/**
-	 * Renders catalog filter controls.
-	 *
-	 * @param array<string,array<string,mixed>> $registered Registered abilities.
-	 * @param array<string,mixed>               $filters Active filters.
-	 * @return void
-	 */
-	private function render_catalog_filters( array $registered, array $filters ) {
-		$categories       = $this->get_catalog_categories( $registered );
-		$base_url         = menu_page_url( self::MENU_SLUG, false );
-		$reset_url        = $this->get_technical_url( 'catalog' );
-		// Quiet toolbar: search + reset stay primary; risk/category/page size live under More filters.
-		$more_open        = '' !== (string) $filters['risk'] || '' !== (string) $filters['category'] || 10 !== (int) $filters['per_page'];
-		?>
-		<form class="npcink-abilities-toolkit-filter" method="get" action="<?php echo esc_url( $base_url ); ?>">
-			<input type="hidden" name="page" value="<?php echo esc_attr( self::MENU_SLUG ); ?>" />
-			<input type="hidden" name="npcink_abilities_toolkit_tab" value="technical" />
-			<input type="hidden" name="npcink_abilities_toolkit_sub" value="catalog" />
-			<input type="hidden" name="npcink_abilities_toolkit_paged" value="1" />
-
-			<div class="npcink-abilities-toolkit-filter__primary">
-				<label>
-					<span class="screen-reader-text"><?php echo esc_html__( 'Search', 'npcink-abilities-toolkit' ); ?></span>
-					<input type="search" name="npcink_abilities_toolkit_query" value="<?php echo esc_attr( (string) $filters['query'] ); ?>" placeholder="<?php echo esc_attr__( 'Ability name, description, category, or technical ID', 'npcink-abilities-toolkit' ); ?>" />
-				</label>
-
-				<p class="npcink-abilities-toolkit-actions">
-					<button type="submit" class="button screen-reader-text"><?php echo esc_html__( 'Apply', 'npcink-abilities-toolkit' ); ?></button>
-					<a class="button" href="<?php echo esc_url( $reset_url ); ?>"><?php echo esc_html__( 'Reset', 'npcink-abilities-toolkit' ); ?></a>
-				</p>
-			</div>
-
-			<details class="npcink-abilities-toolkit-filter__more"<?php echo $more_open ? ' open' : ''; ?>>
-				<summary><?php echo esc_html__( 'More filters', 'npcink-abilities-toolkit' ); ?></summary>
-				<div class="npcink-abilities-toolkit-filter__more-body">
-					<label>
-						<?php echo esc_html__( 'Risk', 'npcink-abilities-toolkit' ); ?>
-						<select name="npcink_abilities_toolkit_risk">
-							<option value=""><?php echo esc_html__( 'All risks', 'npcink-abilities-toolkit' ); ?></option>
-							<option value="read" <?php selected( $filters['risk'], 'read' ); ?>><?php echo esc_html__( 'Read', 'npcink-abilities-toolkit' ); ?></option>
-							<option value="write" <?php selected( $filters['risk'], 'write' ); ?>><?php echo esc_html__( 'Write', 'npcink-abilities-toolkit' ); ?></option>
-							<option value="destructive" <?php selected( $filters['risk'], 'destructive' ); ?>><?php echo esc_html__( 'Destructive', 'npcink-abilities-toolkit' ); ?></option>
-							<option value="other" <?php selected( $filters['risk'], 'other' ); ?>><?php echo esc_html__( 'Other', 'npcink-abilities-toolkit' ); ?></option>
-						</select>
-					</label>
-
-					<label>
-						<?php echo esc_html__( 'Category', 'npcink-abilities-toolkit' ); ?>
-						<select name="npcink_abilities_toolkit_category">
-							<option value=""><?php echo esc_html__( 'All categories', 'npcink-abilities-toolkit' ); ?></option>
-							<?php foreach ( $categories as $category_id => $category_label ) : ?>
-								<option value="<?php echo esc_attr( $category_id ); ?>" <?php selected( $filters['category'], $category_id ); ?>>
-									<?php echo esc_html( $category_label ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-					</label>
-
-					<label>
-						<?php echo esc_html__( 'Per page', 'npcink-abilities-toolkit' ); ?>
-						<select name="npcink_abilities_toolkit_per_page">
-							<?php foreach ( array( 5, 10, 25, 50, 100 ) as $per_page ) : ?>
-								<option value="<?php echo esc_attr( (string) $per_page ); ?>" <?php selected( $filters['per_page'], $per_page ); ?>>
-									<?php echo esc_html( (string) $per_page ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-					</label>
-				</div>
-			</details>
-		</form>
-		<?php
-	}
-
-	/**
-	 * Returns sorted categories for catalog filters.
-	 *
-	 * @param array<string,array<string,mixed>> $registered Registered abilities.
-	 * @return array<string,string>
-	 */
-	private function get_catalog_categories( array $registered ) {
-		$categories = array();
-
-		foreach ( $registered as $definition ) {
-			$category = (string) ( $definition['category'] ?? '' );
-			if ( '' !== $category ) {
-				$categories[ $category ] = $this->get_category_display_label( $category );
-			}
-		}
-
-		asort( $categories );
-
-		return $categories;
-	}
-
-	/**
-	 * Filters registered abilities for catalog display.
-	 *
-	 * @param array<string,array<string,mixed>> $registered Registered abilities.
-	 * @param array<string,mixed>               $filters Active filters.
-	 * @return array<string,array<string,mixed>>
-	 */
-	private function filter_ability_catalog( array $registered, array $filters ) {
-		$query    = strtolower( (string) $filters['query'] );
-		$risk     = (string) $filters['risk'];
-		$category = (string) $filters['category'];
-		$filtered = array();
-
-		foreach ( $registered as $ability_id => $definition ) {
-			$definition_risk     = (string) ( $definition['risk_level'] ?? 'other' );
-			$definition_category = (string) ( $definition['category'] ?? '' );
-
-			if ( '' !== $risk && $definition_risk !== $risk ) {
-				continue;
-			}
-
-			if ( '' !== $category && $definition_category !== $category ) {
-				continue;
-			}
-
-			if ( '' !== $query ) {
-				$haystack = strtolower(
-					implode(
-						' ',
-						array(
-							(string) $ability_id,
-							$definition_category,
-							$this->get_category_display_label( $definition_category ),
-							(string) ( $definition['label'] ?? '' ),
-							(string) ( $definition['description'] ?? '' ),
-						)
-					)
-				);
-
-				if ( false === strpos( $haystack, $query ) ) {
-					continue;
-				}
-			}
-
-			$filtered[ $ability_id ] = $definition;
-		}
-
-		return $filtered;
-	}
-
-	/**
-	 * Renders catalog pagination.
-	 *
-	 * @param int                 $current_page Current page number.
-	 * @param int                 $total_pages Total page count.
-	 * @param array<string,mixed> $filters Active filters.
-	 * @return void
-	 */
-	private function render_catalog_pagination( $current_page, $total_pages, array $filters ) {
-		if ( $total_pages <= 1 ) {
-			return;
-		}
-
-		$base_url = add_query_arg(
-			array(
-				'npcink_abilities_toolkit_tab'      => 'technical',
-				'npcink_abilities_toolkit_sub'      => 'catalog',
-				'npcink_abilities_toolkit_query'    => (string) $filters['query'],
-				'npcink_abilities_toolkit_risk'     => (string) $filters['risk'],
-				'npcink_abilities_toolkit_category' => (string) $filters['category'],
-				'npcink_abilities_toolkit_per_page' => (int) $filters['per_page'],
-				'npcink_abilities_toolkit_paged'    => '%#%',
-			),
-			menu_page_url( self::MENU_SLUG, false )
-		);
-		$base_url = str_replace( '%25%23%25', '%#%', $base_url );
-
-		$links = paginate_links(
-			array(
-				'base'      => $base_url,
-				'current'   => $current_page,
-				'total'     => $total_pages,
-				'prev_text' => __( 'Previous', 'npcink-abilities-toolkit' ),
-				'next_text' => __( 'Next', 'npcink-abilities-toolkit' ),
-				'show_all'  => $total_pages <= 9,
-			)
-		);
-
-		if ( empty( $links ) ) {
-			return;
-		}
-		?>
-		<div class="npcink-abilities-toolkit-pagination">
-			<?php echo wp_kses_post( $links ); ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Returns a user-facing ability category label.
-	 *
-	 * @param string $category_id Category id.
-	 * @return string
-	 */
-	private function get_category_display_label( $category_id ) {
-		$categories = $this->categories->all();
-		$label      = (string) ( $categories[ $category_id ]['label'] ?? '' );
-
-		return '' !== $label ? $label : $category_id;
-	}
-
-	/**
-	 * Returns a user-facing risk label.
-	 *
-	 * @param string $risk Risk level.
-	 * @return string
-	 */
-	private function get_risk_display_label( $risk ) {
-		$labels = array(
-			'read'        => __( 'Read-only', 'npcink-abilities-toolkit' ),
-			'write'       => __( 'Requires host approval', 'npcink-abilities-toolkit' ),
-			'destructive' => __( 'High risk, approval required', 'npcink-abilities-toolkit' ),
-			'other'       => __( 'Review required', 'npcink-abilities-toolkit' ),
-		);
-
-		return $labels[ $risk ] ?? $labels['other'];
-	}
-
-	/**
-	 * Renders one ability table.
-	 *
-	 * @param array<string,array<string,mixed>> $abilities Ability definitions.
-	 * @return void
-	 */
-	private function render_ability_table( array $abilities ) {
-		?>
-		<table class="widefat striped npcink-abilities-toolkit-ability-table">
-			<colgroup>
-				<col class="npcink-abilities-toolkit-ability-table__ability" />
-				<col class="npcink-abilities-toolkit-ability-table__description" />
-				<col class="npcink-abilities-toolkit-ability-table__risk" />
-			</colgroup>
-			<thead>
-				<tr>
-					<th scope="col"><?php echo esc_html__( 'Ability', 'npcink-abilities-toolkit' ); ?></th>
-					<th scope="col"><?php echo esc_html__( 'What it allows', 'npcink-abilities-toolkit' ); ?></th>
-					<th scope="col"><?php echo esc_html__( 'Risk', 'npcink-abilities-toolkit' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $abilities as $ability_id => $definition ) : ?>
-					<?php
-					$has_callback = is_callable( $definition['execute_callback'] ?? null );
-					$label        = (string) ( $definition['label'] ?? '' );
-					$description  = (string) ( $definition['description'] ?? '' );
-					?>
-					<tr>
-						<td class="npcink-abilities-toolkit-ability-cell">
-							<?php if ( '' !== $label ) : ?>
-								<strong><?php echo esc_html( $label ); ?></strong>
-							<?php else : ?>
-								<strong><?php echo esc_html( (string) $ability_id ); ?></strong>
-							<?php endif; ?>
-						</td>
-						<td>
-							<?php echo esc_html( '' !== $description ? $description : __( 'No description provided.', 'npcink-abilities-toolkit' ) ); ?>
-						</td>
-						<td>
-							<?php $risk_level = (string) ( $definition['risk_level'] ?? 'other' ); ?>
-							<span class="npcink-abilities-toolkit-badge is-risk-<?php echo esc_attr( $risk_level ); ?>"><?php echo esc_html( $this->get_risk_display_label( $risk_level ) ); ?></span>
-							<span class="<?php echo esc_attr( $has_callback ? 'npcink-abilities-toolkit-ready' : 'npcink-abilities-toolkit-missing' ); ?>">
-								<?php echo esc_html( $has_callback ? __( 'available', 'npcink-abilities-toolkit' ) : __( 'needs attention', 'npcink-abilities-toolkit' ) ); ?>
-							</span>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
-		<?php
-	}
-
-	/**
 	 * @param array<string,mixed> $registered Registered abilities.
 	 * @return void
 	 */
@@ -966,7 +562,7 @@ final class Test_Page {
 				</tbody>
 			</table>
 				<p class="description">
-					<?php echo esc_html__( 'Together, these checks confirm that this ability package is reachable and safe to inspect. Use Available Abilities to review what the site exposes, and Developer Access when a host or client needs connection values.', 'npcink-abilities-toolkit' ); ?>
+					<?php echo esc_html__( 'Together, these checks confirm that this ability package is reachable and safe to inspect. Use Ability Catalog to review what the site exposes, and Connection when a host or client needs connection values.', 'npcink-abilities-toolkit' ); ?>
 				</p>
 			</details>
 			<p class="npcink-abilities-toolkit-actions">
@@ -1076,14 +672,13 @@ final class Test_Page {
 	 */
 	private function render_developer_access( $abilities_url, $categories_url, $contract_url, array $registered ) {
 		?>
-		<?php $developer_blurb = __( 'Copy REST endpoints, inspect raw discovery responses, and export technical ability IDs. Most site users do not need this tab.', 'npcink-abilities-toolkit' ); ?>
+		<?php $developer_blurb = __( 'Copy REST endpoints, inspect raw discovery responses, and export technical ability IDs. Most site operators do not need Connection values.', 'npcink-abilities-toolkit' ); ?>
 		<?php /* Subnav already names Connection — avoid a second visible "Connection" h2. */ ?>
 		<span class="screen-reader-text"><?php echo esc_html__( 'Connection', 'npcink-abilities-toolkit' ); ?></span>
-		<span class="screen-reader-text"><?php echo esc_html__( 'Developer Access', 'npcink-abilities-toolkit' ); ?></span>
-		<span class="screen-reader-text"><?php echo esc_html( $developer_blurb ); ?></span>
 
-		<section id="npcink-abilities-toolkit-connection-values" class="npcink-abilities-toolkit-section npcink-abilities-toolkit-connection-card" title="<?php echo esc_attr( $developer_blurb ); ?>">
+		<section id="npcink-abilities-toolkit-connection-values" class="npcink-abilities-toolkit-section npcink-abilities-toolkit-connection-card">
 			<h2 class="npcink-abilities-toolkit-connection-card__title"><?php echo esc_html__( 'Connection values', 'npcink-abilities-toolkit' ); ?></h2>
+			<p class="description npcink-abilities-toolkit-lede"><?php echo esc_html( $developer_blurb ); ?></p>
 			<table class="widefat striped npcink-abilities-toolkit-connection-table">
 				<tbody>
 					<tr>
@@ -1125,10 +720,10 @@ final class Test_Page {
 			<span class="screen-reader-text"><?php echo esc_html__( 'Integration guides:', 'npcink-abilities-toolkit' ); ?></span>
 
 			<div id="npcink-abilities-toolkit-discovery-checks" class="npcink-abilities-toolkit-connection-card__ops">
-				<h3 class="npcink-abilities-toolkit-connection-card__ops-title" title="<?php echo esc_attr__( 'These buttons use the current wp-admin session with an X-WP-Nonce header. External clients should use WordPress REST authentication.', 'npcink-abilities-toolkit' ); ?>">
+				<h3 class="npcink-abilities-toolkit-connection-card__ops-title">
 					<?php echo esc_html__( 'Raw discovery fetches', 'npcink-abilities-toolkit' ); ?>
 				</h3>
-				<p class="screen-reader-text"><?php echo esc_html__( 'These buttons use the current wp-admin session with an X-WP-Nonce header. External clients should use WordPress REST authentication.', 'npcink-abilities-toolkit' ); ?></p>
+				<p class="description"><?php echo esc_html__( 'These buttons use the current wp-admin session with an X-WP-Nonce header. External clients should use WordPress REST authentication.', 'npcink-abilities-toolkit' ); ?></p>
 				<p class="npcink-abilities-toolkit-actions npcink-abilities-toolkit-actions--ghost npcink-abilities-toolkit-connection-card__ops-actions">
 					<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-fetch="<?php echo esc_url( $abilities_url ); ?>">
 						<?php echo esc_html__( 'Fetch Abilities', 'npcink-abilities-toolkit' ); ?>

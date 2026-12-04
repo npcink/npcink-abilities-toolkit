@@ -353,15 +353,17 @@ msgid ""
 "endpoint values."
 msgstr "Home URL 和 Site URL 不一致；测试端点值前请核对本地站点路由。"
 
-#: includes/Admin/Test_Page.php:745
-msgid "Available AI Abilities"
-msgstr "可用 AI 能力"
-
-#: includes/Admin/Test_Page.php:747
+#: includes/Admin/Catalog_Sections.php:40
 msgid ""
-"Review what AI clients can use on this WordPress site. Developer-only "
-"ability IDs and schema signals are kept in Developer Access."
-msgstr "查看 AI 客户端可在此 WordPress 站点使用的能力。仅开发者需要的能力 ID 和 schema 信号保留在“开发者接入”中。"
+"This list shows Toolkit registrations, not what an AI client is allowed to "
+"run. Technical ability IDs and schema signals stay in Connection."
+msgstr "此列表显示工具包的注册情况，不代表 AI 客户端有执行权限。技术能力 ID 和 schema 信号保留在“连接信息”中。"
+
+msgid "Callback ready"
+msgstr "回调已就绪"
+
+msgid "Callback missing"
+msgstr "缺少回调"
 
 #. translators: 1: first visible row, 2: last visible row, 3: total filtered
 #. rows.
@@ -529,11 +531,11 @@ msgstr "它不会暴露密钥、检查私有文件，也不会自行修复配置
 #: includes/Admin/Test_Page.php:1118
 msgid ""
 "Together, these checks confirm that this ability package is reachable and "
-"safe to inspect. Use Available Abilities to review what the site exposes, "
-"and Developer Access when a host or client needs connection values."
+"safe to inspect. Use Ability Catalog to review what the site exposes, "
+"and Connection when a host or client needs connection values."
 msgstr ""
-"这两个检查一起说明：这个能力包可以被访问，并且可以安全检查。要查看站点暴露了什么，请使用“可用能力”；host "
-"或客户端需要连接信息时，请使用“开发者接入”。"
+"这两个检查一起说明：这个能力包可以被访问，并且可以安全检查。要查看站点暴露了什么，请使用“能力目录”；host "
+"或客户端需要连接信息时，请使用“连接信息”。"
 
 #: includes/Admin/Test_Page.php:1122
 msgid "Run Site Info"
@@ -702,14 +704,14 @@ msgid "Yes"
 msgstr "是"
 
 #: includes/Admin/Test_Page.php:1225
-msgid "Developer Access"
-msgstr "开发者接入"
+msgid "Browse by task"
+msgstr "按任务浏览"
 
 #: includes/Admin/Test_Page.php:1226
 msgid ""
 "Copy REST endpoints, inspect raw discovery responses, and export technical "
-"ability IDs. Most site users do not need this tab."
-msgstr "复制 REST 端点、检查原始发现响应，并导出技术能力 ID。大多数站点用户不需要此标签页。"
+"ability IDs. Most site operators do not need Connection values."
+msgstr "复制 REST 端点、检查原始发现响应，并导出技术能力 ID。大多数站点管理员不需要连接信息。"
 
 #: includes/Admin/Test_Page.php:1229
 msgid "Connection values"
@@ -5412,11 +5414,9 @@ msgid ""
 "cannot widen past this choice, and it takes effect on the next request."
 msgstr "停止在此站点注册写入与破坏性能力。读取能力、评论辅助和此状态页将继续工作。宿主产品无法放宽此选择，更改将在下一次请求时生效。"
 
-#: includes/Admin/Read_Only_Mode.php:86
-msgid ""
-"Read-only mode is on: the write and destructive packages above show Off "
-"because of this choice."
-msgstr "只读模式已开启：上方的写入与破坏性能力包因此显示为关闭。"
+#: includes/Admin/Read_Only_Mode_View.php:33
+msgid "Read-only mode is on: the write and destructive packages above show as Disabled."
+msgstr "只读模式已开启：上方的写入与破坏性能力包显示为已停用。"
 
 #: includes/Packages/Read_Definitions/Flagged_Media_Read_Definitions.php:11
 msgid "Build Flagged Media Removal Plan"
@@ -5592,3 +5592,67 @@ msgstr "主页：%s"
 #, php-format
 msgid "Posts page: %s"
 msgstr "文章页：%s"
+
+msgid "Articles"
+msgstr "文章"
+
+msgid "Pages"
+msgstr "页面"
+
+#: includes/Admin/Task_Groups.php
+msgid "Media"
+msgstr "媒体"
+
+#: includes/Admin/Task_Groups.php
+msgid "Comments"
+msgstr "评论"
+
+#: includes/Admin/Test_Page.php
+msgid "This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows."
+msgstr "本插件提供 WordPress 能力。模型调用、审批提案和执行工作流由宿主产品负责。"
+
+#: includes/Admin/Test_Page.php
+msgid "Write and destructive abilities default to dry-run. Changes require host approval."
+msgstr "写入和破坏性能力默认只做预演。实际变更需经宿主审批。"
+
+#: includes/Admin/Read_Only_Mode_View.php
+msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work."
+msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。读取能力、评论辅助及本页面不受影响。"
+
+msgid "Taxonomies"
+msgstr "分类与标签"
+
+msgid "SEO & GEO"
+msgstr "SEO 与 GEO"
+
+msgid "Diagnostics"
+msgstr "诊断"
+
+msgid "Site & WordPress"
+msgstr "站点与 WordPress"
+
+msgid "Workflow recipes"
+msgstr "工作流方案"
+
+msgid "Audit table"
+msgstr "审计表"
+
+msgid "All groups"
+msgstr "全部组别"
+
+msgid "Runtime and developer packages"
+msgstr "运行时与开发者包"
+
+msgid "Grouped by the work they support. Open a group to review those abilities in the catalog."
+msgstr "按它们支持的工作分组。打开一组即可在目录中查看这些能力。"
+
+msgid "This site's ability surface needs attention before AI clients can rely on it."
+msgstr "在 AI 客户端依赖此站点之前，能力表面需要先处理注意项。"
+
+msgid "Review registered abilities and how AI clients can discover them."
+msgstr "查看已注册的能力，以及 AI 客户端如何发现这些能力。"
+
+#, php-format
+msgid "%d ability."
+msgid_plural "%d abilities."
+msgstr[0] "%d 项能力。"

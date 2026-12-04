@@ -27,11 +27,10 @@ final class Read_Only_Mode_View {
 			<?php echo wp_nonce_field( Read_Only_Mode::TOGGLE_ACTION, '_wpnonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<div class="npcink-abilities-toolkit-setting-row">
 				<div class="npcink-abilities-toolkit-setting-row__copy">
-					<?php $readonly_blurb = __( 'Stop registering write and destructive abilities on this site. Read abilities, comment helpers, and this status page keep working. Host products cannot widen past this choice, and it takes effect on the next request.', 'npcink-abilities-toolkit' ); ?>
-					<label class="npcink-abilities-toolkit-setting-row__title" for="npcink-abilities-toolkit-readonly-mode" title="<?php echo esc_attr( $readonly_blurb ); ?>"><?php echo esc_html__( 'Read-only mode', 'npcink-abilities-toolkit' ); ?></label>
-					<span class="screen-reader-text"><?php echo esc_html( $readonly_blurb ); ?></span>
+					<label class="npcink-abilities-toolkit-setting-row__title" for="npcink-abilities-toolkit-readonly-mode"><?php echo esc_html__( 'Read-only mode', 'npcink-abilities-toolkit' ); ?></label>
+					<p class="description"><?php echo esc_html__( 'Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work.', 'npcink-abilities-toolkit' ); ?></p>
 					<?php if ( $enabled ) : ?>
-						<p class="description npcink-abilities-toolkit-readonly-mode__note"><?php echo esc_html__( 'Read-only mode is on: the write and destructive packages above show Off because of this choice.', 'npcink-abilities-toolkit' ); ?></p>
+						<p class="description npcink-abilities-toolkit-readonly-mode__note"><?php echo esc_html__( 'Read-only mode is on: the write and destructive packages above show as Disabled.', 'npcink-abilities-toolkit' ); ?></p>
 					<?php endif; ?>
 				</div>
 				<div class="npcink-abilities-toolkit-setting-row__control">
