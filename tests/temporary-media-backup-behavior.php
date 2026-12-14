@@ -44,6 +44,17 @@ try {
 	temporary_check( is_array( $group ) && count( $group['files'] ) === 2 && abs( strtotime( $group['expires_at_gmt'] ) - time() - 7 * DAY_IN_SECONDS ) < 3, 'Snapshot freezes original and sizes with a seven-day window' );
 	temporary_check( array() === $invoke( 'plan_temporary_media_backup', $current, array() ), 'Legacy replacements receive no new lifecycle' );
 	$restore_plan = array( '_restore_source_group' => $group );
+	$collision = $restore_plan + array(
+		'before' => array( 'relative_file' => $relative_dir . '/derivative-1.webp', 'url' => $uploads['baseurl'] . '/' . $relative_dir . '/derivative-1.webp' ),
+		'after'  => array( 'relative_file' => $relative_dir . '/source.png', 'url' => $uploads['baseurl'] . '/' . $relative_dir . '/source.png' ),
+		'_current' => array( 'metadata' => array( 'file' => $relative_dir . '/derivative-1.webp', 'sizes' => array( 'thumbnail' => array( 'file' => 'known-150x150.webp' ) ) ) ),
+	);
+	$pairs = array_column( $invoke( 'media_content_reference_pairs_for_plan', $collision ), 'old' );
+	temporary_check( in_array( $relative_dir . '/derivative-1.webp', $pairs, true ) && in_array( $relative_dir . '/known-150x150.webp', $pairs, true ) && ! in_array( $relative_dir . '/derivative.webp', $pairs, true ), 'Recorded restore uses its exact derivative and metadata, not another attachment with an unnumbered filename' );
+	$dynamic = $invoke( 'media_content_reference_dynamic_sized_pairs', '<img src="derivative-150x150.webp"><img src="derivative-1-150x150.webp">', $collision );
+	$dynamic = array_column( $dynamic, 'old' );
+	temporary_check( in_array( $relative_dir . '/derivative-1-150x150.webp', $dynamic, true ) && ! in_array( $relative_dir . '/derivative-150x150.webp', $dynamic, true ), 'Recorded restore does not infer thumbnails of the unnumbered sibling' );
+
 	$thumbnail_bytes = file_get_contents( $dir . '/source-150x150.png' );
 	file_put_contents( $dir . '/source-150x150.png', 'changed-after-restore-planning' );
 	$late_error = $invoke( 'validate_media_backup_restore_precommit_state', $id, $restore_plan, array(), array() );

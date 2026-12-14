@@ -221,7 +221,10 @@ trait Cloud_Media_Adoption_Write_Methods {
 				'preserve_attachment_metadata'   => true,
 				'source'                         => '' !== (string) ( $input['file_name'] ?? '' ) ? 'reviewed_input' : 'cloud_artifact_suggestion',
 			),
-				'content_reference_repair_expectations' => $this->normalize_media_content_reference_repair_expectations( $input ),
+				'content_reference_repair_expectations' => $this->normalize_media_content_reference_repair_expectations( $input ) + (
+					$temporary && isset( $input['expected_content_reference_post_ids'], $input['expected_content_reference_post_count'], $input['expected_content_reference_replacement_count'] )
+					? array( 'exact_review' => true ) : array()
+				),
 				'batch_context' => array(
 					'batch_id'                  => sanitize_text_field( (string) ( $input['batch_id'] ?? '' ) ),
 					'optimization_profile'      => sanitize_text_field( (string) ( $input['optimization_profile'] ?? '' ) ),

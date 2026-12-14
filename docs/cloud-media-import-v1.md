@@ -40,3 +40,23 @@ zero transfer, host denial, real new files and metadata, replay, source mismatch
 and drift, expiry, corrupt transfer, metadata/provenance failures, failed cleanup
 and unchanged source bytes/sizes/metadata/article content. Installed/live evidence
 is recorded by the consuming Toolbox contract, separately from fixture evidence.
+
+## Reviewed replacement is a separate operation
+
+`npcink-abilities-toolkit/build-media-replacement-plan` reads one to five
+`{attachment_id, derivative_artifact}` pairs from already reviewed WebP Cloud
+results. It does not fetch artifact bytes, write WordPress data, create a
+proposal, or authorize execution. It uses the existing adoption dry run to
+check the local source checksum and size, temporary backup eligibility and the
+bounded post-content URL repair plan. The operator must be able to edit the
+attachment and each affected post. Duplicate IDs and incomplete or expired
+artifacts are rejected.
+
+The output carries only `adopt-cloud-media-derivative` review actions with
+source and artifact evidence and the affected post IDs and actual replacement
+count. The bounded scan concerns supported inline URL references, not an
+exhaustive inventory of all URLs, options, custom fields or off-site use.
+Matching Core and Adapter contracts are required for one manual replacement
+approval and per-item write results. Recovery uses the existing Toolkit
+`list-media-backups` and governed `restore-media-backup` abilities and the actual
+replacement record, not the planner's result or conversation history.

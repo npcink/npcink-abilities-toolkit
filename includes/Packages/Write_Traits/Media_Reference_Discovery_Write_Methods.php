@@ -38,7 +38,7 @@ trait Media_Reference_Discovery_Write_Methods {
 
 		$current = is_array( $plan['_current'] ?? null ) ? $plan['_current'] : array();
 		$metadata = is_array( $current['metadata'] ?? null ) ? $current['metadata'] : array();
-		foreach ( $this->media_content_reference_source_relative_files( $metadata, $old_relative ) as $source_relative ) {
+		foreach ( $this->media_content_reference_source_relative_files( $metadata, $old_relative, empty( $plan['_restore_source_group'] ) ) as $source_relative ) {
 			$source_url = $this->media_url_for_relative_file( $source_relative );
 			$source_path = $this->media_content_reference_url_path( $source_url );
 			$pairs[] = array( 'old' => $source_url, 'new' => $new_url );
@@ -85,7 +85,7 @@ trait Media_Reference_Discovery_Write_Methods {
 			return array();
 		}
 		$pairs = array();
-		foreach ( $this->media_content_reference_source_relative_files( $metadata, $old_relative ) as $source_relative ) {
+		foreach ( $this->media_content_reference_source_relative_files( $metadata, $old_relative, empty( $plan['_restore_source_group'] ) ) as $source_relative ) {
 			$old_basename = basename( $source_relative );
 			$stem = preg_replace( '/\.[^.]+$/', '', $old_basename );
 			$extension = pathinfo( $old_basename, PATHINFO_EXTENSION );
@@ -119,9 +119,10 @@ trait Media_Reference_Discovery_Write_Methods {
 	 *
 	 * @param array<string,mixed> $metadata Attachment metadata.
 	 * @param string              $current_relative Current uploads-relative file.
+	 * @param bool                $infer_suffix_alias Legacy inference; numbered WebP files in a recorded restore are distinct.
 	 * @return array<int,string>
 	 */
-	private function media_content_reference_source_relative_files( array $metadata, $current_relative ) {
+	private function media_content_reference_source_relative_files( array $metadata, $current_relative, bool $infer_suffix_alias ) {
 		$current_relative = $this->normalize_media_relative_file( $current_relative );
 		$base_dir = '' !== $current_relative ? dirname( $current_relative ) : '';
 		$base_dir = '.' !== $base_dir ? trim( $base_dir, '/' ) : '';
@@ -133,13 +134,12 @@ trait Media_Reference_Discovery_Write_Methods {
 		if ( '' !== $original_image ) {
 			$candidates[] = false === strpos( $original_image, '/' ) && '' !== $base_dir ? $base_dir . '/' . $original_image : $original_image;
 		}
-		foreach ( $candidates as $candidate ) {
+		foreach ( $infer_suffix_alias ? $candidates : array() as $candidate ) {
 			$variant = $this->media_content_reference_without_unique_suffix( $candidate );
 			if ( '' !== $variant ) {
 				$candidates[] = $variant;
 			}
 		}
-
 		$files = array();
 		foreach ( $candidates as $candidate ) {
 			$file = $this->normalize_media_relative_file( (string) $candidate );
