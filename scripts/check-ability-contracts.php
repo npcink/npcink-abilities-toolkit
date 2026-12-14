@@ -250,7 +250,15 @@ function npcink_abilities_toolkit_contract_audit_ability( $ability_id, array $ab
 		npcink_abilities_toolkit_contract_audit_fail( "{$ability_id} requires_approval does not match risk level" );
 	}
 
-	if ( true !== (bool) npcink_abilities_toolkit_contract_audit_get( $ability, array( 'meta', 'show_in_rest' ) ) ) {
+	// Selected-post media evidence is a local PHP capability, not a transport endpoint.
+	$show_in_rest = npcink_abilities_toolkit_contract_audit_get( $ability, array( 'meta', 'show_in_rest' ) );
+	if ( 'npcink-abilities-toolkit/list-post-image-references' === $ability_id ) {
+		if ( false !== $show_in_rest || 'read' !== $risk_level || 'manage_options' !== ( $ability['capability'] ?? '' )
+			|| array( 'local_php' ) !== npcink_abilities_toolkit_contract_audit_get( $ability, array( 'meta', 'npcink', 'channels' ) )
+			|| ! empty( $ability['project_to_npcink_catalog'] ) || ! empty( $ability['meta']['mcp']['public'] ) ) {
+			npcink_abilities_toolkit_contract_audit_fail( "{$ability_id} must remain a capability-gated local read without REST, MCP, or catalog exposure" );
+		}
+	} elseif ( true !== $show_in_rest ) {
 		npcink_abilities_toolkit_contract_audit_fail( "{$ability_id} must be visible through REST metadata" );
 	}
 

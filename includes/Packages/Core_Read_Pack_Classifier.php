@@ -54,6 +54,7 @@ final class Core_Read_Pack_Classifier {
 			'npcink-abilities-toolkit/list-taxonomies'                         => 'core_wordpress_read',
 			'npcink-abilities-toolkit/list-media'                              => 'media_governance',
 			'npcink-abilities-toolkit/resolve-media-attachment-by-url'         => 'media_governance',
+			'npcink-abilities-toolkit/list-post-image-references'           => 'media_governance',
 			'npcink-abilities-toolkit/list-taxonomy-terms'                     => 'taxonomy_governance',
 			'npcink-abilities-toolkit/get-term'                                => 'taxonomy_governance',
 			'npcink-abilities-toolkit/suggest-post-taxonomy-terms'             => 'taxonomy_governance',

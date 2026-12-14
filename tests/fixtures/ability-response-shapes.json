@@ -940,6 +940,19 @@
             "family": "paginated_collection",
             "runtime_verified": false
         },
+        "npcink-abilities-toolkit/list-post-image-references": {
+            "keys": [
+                "post_ids",
+                "items",
+                "matched_count",
+                "unknown_size_count",
+                "unresolved_count",
+                "scan_truncated",
+                "items_truncated"
+            ],
+            "family": "raw",
+            "runtime_verified": false
+        },
         "npcink-abilities-toolkit/list-post-revisions": {
             "keys": [
                 "post_id",

@@ -866,7 +866,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	);
 	$media_governance_definitions = Media_Governance_Read_Definitions::definitions( $core_read_package );
 	npcink_abilities_toolkit_assert_same( $media_governance_definition_ids, array_keys( $media_governance_definitions ), 'media governance definition provider owns the expected 24 definitions in stable source order' );
-	npcink_abilities_toolkit_assert_same( 113, count( $core_read_definition_ids ), 'core read package adds one environment snapshot to the consolidated read definitions' );
+	npcink_abilities_toolkit_assert_same( 114, count( $core_read_definition_ids ), 'core read package counts all consolidated read definitions including local abilities' );
 	npcink_abilities_toolkit_assert_same( array_keys( Core_Read_Pack_Classifier::known_pack_map() ), $core_read_definition_ids, 'core read package preserves the classifier map as the complete public order' );
 	npcink_abilities_toolkit_assert_true( false !== strpos( $core_read_package_source, 'Media_Governance_Read_Definitions::definitions( $this )' ), 'core read package composes media governance definitions through the dedicated provider' );
 	foreach ( $media_governance_definition_ids as $media_ability_id ) {
@@ -882,6 +882,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-types', $core_read_definition_ids[6] ?? '', 'core read definitions keep post types after workflow definitions' );
 		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-media', $core_read_definition_ids[8] ?? '', 'core read definitions keep media governance order after provider split' );
 		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[9] ?? '', 'core read definitions keep media post target resolver near media inventory' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-image-references', $core_read_definition_ids[10] ?? '', 'core read definitions keep selected post image inventory in the media pack' );
 	$taxonomy_suggest_index = array_search( 'npcink-abilities-toolkit/suggest-post-taxonomy-terms', $core_read_definition_ids, true );
 	$taxonomy_review_index = array_search( 'npcink-abilities-toolkit/build-taxonomy-tag-review-set', $core_read_definition_ids, true );
 	$metadata_plan_index = array_search( 'npcink-abilities-toolkit/resolve-post-metadata-plan', $core_read_definition_ids, true );
