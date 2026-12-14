@@ -133,6 +133,7 @@ $migrated_read_ability_ids = array(
 		'npcink-abilities-toolkit/build-media-adoption-enhancement-plan',
 		'npcink-abilities-toolkit/build-image-candidate-review-artifact',
 		'npcink-abilities-toolkit/build-media-settings-reference-repair-plan',
+		'npcink-abilities-toolkit/build-media-replacement-plan',
 		'npcink-abilities-toolkit/build-media-optimization-plan',
 		'npcink-abilities-toolkit/build-media-rename-plan',
 		'npcink-abilities-toolkit/get-taxonomy-consolidation-suggestions',
@@ -379,6 +380,13 @@ npcink_abilities_toolkit_assert_true( ! empty( $package_abilities['npcink-abilit
 npcink_abilities_toolkit_assert_true( isset( $package_abilities['npcink-abilities-toolkit/build-media-optimization-plan'] ), 'build-media-optimization-plan is registered as a read-only planning ability' );
 npcink_abilities_toolkit_assert_same( array( 'media.read' ), $package_abilities['npcink-abilities-toolkit/build-media-optimization-plan']['required_scopes'] ?? array(), 'media optimization plan remains a read-scope planning ability' );
 npcink_abilities_toolkit_assert_same( array( 'attachment_id', 'media_details_input', 'derivative_artifact' ), $package_abilities['npcink-abilities-toolkit/build-media-optimization-plan']['input_schema']['required'] ?? array(), 'media optimization plan requires metadata and artifact evidence' );
+$media_replacement_definition = $package_abilities['npcink-abilities-toolkit/build-media-replacement-plan'] ?? array();
+npcink_abilities_toolkit_assert_same( array( 'media.read', 'post.read' ), $media_replacement_definition['required_scopes'] ?? null, 'replacement planner has no write scope' );
+npcink_abilities_toolkit_assert_same( 5, $media_replacement_definition['input_schema']['properties']['items']['maxItems'] ?? null, 'replacement planner bounds reviewed result list' );
+$replacement_plan_forbidden = $core_read_package->build_media_replacement_plan( array( 'items' => array(), 'commit' => true ) );
+npcink_abilities_toolkit_assert_same( 'npcink_abilities_toolkit_replacement_evidence_invalid', $replacement_plan_forbidden->get_error_code(), 'replacement planner refuses caller supplied commit or action fields' );
+$replacement_plan_missing = $core_read_package->build_media_replacement_plan( array( 'items' => array( array( 'attachment_id' => 1, 'derivative_artifact' => array() ) ) ) );
+npcink_abilities_toolkit_assert_true( is_wp_error( $replacement_plan_missing ), 'replacement planner rejects incomplete descriptors' );
 $media_derivative_artifact_schema = $package_abilities['npcink-abilities-toolkit/build-media-optimization-plan']['input_schema']['properties']['derivative_artifact'] ?? array();
 npcink_abilities_toolkit_assert_same( array( 'artifact_id', 'expires_at', 'mime_type', 'format', 'width', 'height', 'filesize_bytes', 'sha256', 'suggested_filename', 'filename_basis', 'processing_warnings', 'transform_facts' ), $media_derivative_artifact_schema['required'] ?? array(), 'media optimization artifacts require the exact v3 local proposal descriptor' );
 npcink_abilities_toolkit_assert_same( false, $media_derivative_artifact_schema['additionalProperties'] ?? null, 'media optimization artifacts reject undeclared descriptor fields at the public ability boundary' );
@@ -866,7 +874,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	);
 	$media_governance_definitions = Media_Governance_Read_Definitions::definitions( $core_read_package );
 	npcink_abilities_toolkit_assert_same( $media_governance_definition_ids, array_keys( $media_governance_definitions ), 'media governance definition provider owns the expected 24 definitions in stable source order' );
-	npcink_abilities_toolkit_assert_same( 113, count( $core_read_definition_ids ), 'core read package adds one environment snapshot to the consolidated read definitions' );
+	npcink_abilities_toolkit_assert_same( 115, count( $core_read_definition_ids ), 'core read includes both image inventory and the replacement planner' );
 	npcink_abilities_toolkit_assert_same( array_keys( Core_Read_Pack_Classifier::known_pack_map() ), $core_read_definition_ids, 'core read package preserves the classifier map as the complete public order' );
 	npcink_abilities_toolkit_assert_true( false !== strpos( $core_read_package_source, 'Media_Governance_Read_Definitions::definitions( $this )' ), 'core read package composes media governance definitions through the dedicated provider' );
 	foreach ( $media_governance_definition_ids as $media_ability_id ) {
@@ -882,6 +890,7 @@ npcink_abilities_toolkit_assert_same( 'comment_queue_context', $package_abilitie
 	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-types', $core_read_definition_ids[6] ?? '', 'core read definitions keep post types after workflow definitions' );
 		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-media', $core_read_definition_ids[8] ?? '', 'core read definitions keep media governance order after provider split' );
 		npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/resolve-media-attachment-by-url', $core_read_definition_ids[9] ?? '', 'core read definitions keep media post target resolver near media inventory' );
+	npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/list-post-image-references', $core_read_definition_ids[10] ?? '', 'core read definitions keep selected post image inventory in the media pack' );
 	$taxonomy_suggest_index = array_search( 'npcink-abilities-toolkit/suggest-post-taxonomy-terms', $core_read_definition_ids, true );
 	$taxonomy_review_index = array_search( 'npcink-abilities-toolkit/build-taxonomy-tag-review-set', $core_read_definition_ids, true );
 	$metadata_plan_index = array_search( 'npcink-abilities-toolkit/resolve-post-metadata-plan', $core_read_definition_ids, true );

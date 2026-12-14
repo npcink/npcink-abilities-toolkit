@@ -553,6 +553,7 @@ npcink_abilities_toolkit_smoke_assert( 403 === (int) $subscriber_contract_respon
 wp_set_current_user( $admin_id );
 
 require __DIR__ . '/smoke-wp-post-discovery.php';
+require __DIR__ . '/smoke-wp-post-image-references.php';
 
 $abilities_data = npcink_abilities_toolkit_smoke_rest_catalog( '', 'Authenticated abilities REST catalog returns 200.' );
 $provider_abilities_data = npcink_abilities_toolkit_smoke_rest_catalog( 'npcink-abilities-toolkit', 'Authenticated provider namespace REST catalog returns 200.' );

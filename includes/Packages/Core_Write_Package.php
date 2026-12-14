@@ -1173,6 +1173,7 @@ final class Core_Write_Package {
 							'file_name'                      => array( 'type' => 'string', 'maxLength' => 120 ),
 							'expected_content_reference_post_ids' => array( 'type' => 'array', 'items' => array( 'type' => 'integer', 'minimum' => 1 ), 'maxItems' => 50 ),
 							'expected_content_reference_post_count' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 50 ),
+							'expected_content_reference_counting' => array( 'type' => 'string', 'enum' => array( 'exact.v1' ) ),
 							'expected_content_reference_replacement_count' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 1000 ),
 							'backup_suffix'                  => array( 'type' => 'string', 'maxLength' => 48, 'default' => 'npcink-abilities-toolkit-cloud-backup' ),
 							'batch_id'                       => array( 'type' => 'string', 'maxLength' => 80 ),
@@ -5385,8 +5386,10 @@ final class Core_Write_Package {
 		$replacement_rule_count = 0;
 		$actual_replacement_count = 0;
 		$unmatched_rules = array();
+		$scan_complete = true;
 
-		foreach ( $this->media_content_reference_candidate_posts( $attachment_id, $needles, $max_posts * 3 ) as $post ) {
+		$candidates = $this->media_content_reference_candidate_posts( $attachment_id, $needles, $max_posts * 3 );
+		foreach ( $candidates as $post ) {
 			if ( count( $repairs ) >= $max_posts ) {
 				break;
 			}
@@ -5414,6 +5417,7 @@ final class Core_Write_Package {
 				if ( $count <= 0 ) {
 					continue;
 				}
+				$scan_complete = $scan_complete && $count <= 20;
 				$operations[] = array(
 					'op'      => 'replace',
 					'find'    => $old,
@@ -5426,6 +5430,7 @@ final class Core_Write_Package {
 				continue;
 			}
 			$preview = $this->apply_patch_operations( $content, $operations );
+			$scan_complete = $scan_complete && ! is_wp_error( $preview );
 			$patch_preview = is_wp_error( $preview ) ? array() : (array) ( $preview['patch_preview'] ?? array() );
 			$repair_counts = $this->media_reference_repair_count_summary( $post_id, $operations, $patch_preview );
 			$replacement_rule_count += absint( $repair_counts['replacement_rule_count'] ?? 0 );
@@ -5456,6 +5461,7 @@ final class Core_Write_Package {
 			'attachment_id'      => $attachment_id,
 			'applied'            => (bool) $applied,
 			'scanned_count'      => $scanned_count,
+			'bounded_scan_complete' => $scan_complete && count( $needles ) <= 25 && count( $candidates ) < $max_posts * 3 && count( $repairs ) < $max_posts,
 			'post_count'         => count( $repairs ),
 			'replacement_count'  => $replacement_count,
 			'replacement_rule_count' => $replacement_rule_count,
@@ -5504,7 +5510,11 @@ final class Core_Write_Package {
 		$actual_post_ids = array_values( array_unique( $actual_post_ids ) );
 		sort( $actual_post_ids );
 		$actual_post_count = absint( $repairs['post_count'] ?? count( $actual_post_ids ) );
-		$actual_replacement_count = absint( $repairs['replacement_count'] ?? 0 );
+		$exact_review = true === ( $expectations['exact_review'] ?? false );
+		if ( $exact_review && true !== ( $repairs['bounded_scan_complete'] ?? false ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_media_reference_repair_expectation_mismatch', '', array( 'status' => 409 ) );
+		}
+		$actual_replacement_count = absint( $repairs[ $exact_review ? 'actual_replacement_count' : 'replacement_count' ] ?? 0 );
 
 		if ( array_key_exists( 'post_ids', $expectations ) ) {
 			$expected_post_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $expectations['post_ids'] ) ) ) );

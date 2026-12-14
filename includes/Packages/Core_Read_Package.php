@@ -10,6 +10,7 @@ namespace Npcink_Abilities_Toolkit\Packages;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Agent_Usage_Metadata;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Core_WordPress_Read_Definitions;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Media_Governance_Read_Definitions;
+use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Media_Replacement_Plan_Read_Definitions;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Internal_Link_Read_Definitions;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\WordPress_Diagnostics_Definitions;
 use Npcink_Abilities_Toolkit\Registry\Ability_Registrar;
@@ -40,7 +41,8 @@ final class Core_Read_Package {
 	use Internal_Link_Read_Methods;
 	use Media_Alt_Caption_Read_Methods;
 	use Media_Candidate_Adoption_Read_Methods;
-	use Media_Read_Methods, Flagged_Media_Read_Methods;
+	use Media_Read_Methods, Flagged_Media_Read_Methods, Media_Replacement_Plan_Read_Methods;
+	use Read_Traits\Post_Image_Reference_Read_Methods;
 	use Media_Usage_Read_Methods;
 	use Media_Reference_Repair_Read_Methods;
 	use Page_Pattern_Read_Methods;
@@ -50,6 +52,12 @@ final class Core_Read_Package {
 	use Publishing_Workflow_Read_Methods;
 	use Style_Read_Methods;
 	use Taxonomy_Read_Methods;
+
+	private const POST_IMAGE_MAX_POSTS = 5;
+	private const POST_IMAGE_MAX_BODY_BYTES = 262144;
+	private const POST_IMAGE_MAX_TAGS = 150;
+	private const POST_IMAGE_MAX_URL_LOOKUPS = 20;
+	private const POST_IMAGE_MAX_ITEMS = 50;
 
 	/**
 	 * Category registrar.
@@ -138,6 +146,7 @@ final class Core_Read_Package {
 			'npcink-abilities-toolkit/wp-diagnostics-summary',
 			'npcink-abilities-toolkit/wp-ops-diagnostics-detail',
 			'npcink-abilities-toolkit/get-environment-snapshot',
+			'npcink-abilities-toolkit/list-post-image-references',
 			'npcink-abilities-toolkit/list-workflow-recipes',
 			'npcink-abilities-toolkit/get-workflow-recipe',
 		);
@@ -2891,6 +2900,8 @@ final class Core_Read_Package {
 			Core_WordPress_Read_Definitions::definitions( $this ),
 			WordPress_Diagnostics_Definitions::definitions( $this ),
 			Media_Governance_Read_Definitions::definitions( $this ),
+			array( 'npcink-abilities-toolkit/list-post-image-references' => $this->post_image_reference_definition() ),
+			Media_Replacement_Plan_Read_Definitions::definitions( $this ),
 			Internal_Link_Read_Definitions::definitions( $this ),
 			$definitions
 		);

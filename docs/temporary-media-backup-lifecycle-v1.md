@@ -21,7 +21,10 @@ commit. The selected original group and superseded-current group stay separate;
 late source drift/expiry stops recovery and uses existing compensation if needed. Restore reuses the exact saved original metadata/sizes and
 marks that group restored, outside cleanup scope. The superseded current version
 gets a new seven-day group. Recognized article thumbnail references still
-consolidate to the main URL; restore is not byte-exact post-text undo.
+consolidate to the main URL; restore is not byte-exact post-text undo. A recorded
+restore uses the current file and its metadata to identify source paths. It
+never strips a numeric filename suffix to guess an unnumbered sibling, which
+may belong to a different attachment.
 
 Cloud adoption plans article reference repairs against the available local
 filename, not the raw suggestion. Preview does not reserve that filename. At

@@ -279,6 +279,16 @@
             "family": "success_envelope",
             "runtime_verified": false
         },
+        "npcink-abilities-toolkit/build-media-replacement-plan": {
+            "keys": [
+                "success",
+                "data",
+                "meta",
+                "message"
+            ],
+            "family": "success_envelope",
+            "runtime_verified": false
+        },
         "npcink-abilities-toolkit/build-media-seo-assets": {
             "keys": [
                 "success",
@@ -938,6 +948,19 @@
                 "items"
             ],
             "family": "paginated_collection",
+            "runtime_verified": false
+        },
+        "npcink-abilities-toolkit/list-post-image-references": {
+            "keys": [
+                "post_ids",
+                "items",
+                "matched_count",
+                "unknown_size_count",
+                "unresolved_count",
+                "scan_truncated",
+                "items_truncated"
+            ],
+            "family": "raw",
             "runtime_verified": false
         },
         "npcink-abilities-toolkit/list-post-revisions": {

@@ -66,7 +66,9 @@ foreach ( $abilities as $ability_id => $ability ) {
 	npcink_abilities_toolkit_official_stack_assert( '' !== trim( (string) ( $ability['label'] ?? '' ) ), "{$ability_id} has a label for official explorer surfaces" );
 	npcink_abilities_toolkit_official_stack_assert( '' !== trim( (string) ( $ability['description'] ?? '' ) ), "{$ability_id} has a description for official explorer surfaces" );
 	npcink_abilities_toolkit_official_stack_assert( '' !== trim( (string) ( $ability['category'] ?? '' ) ), "{$ability_id} has a category" );
-	npcink_abilities_toolkit_official_stack_assert( true === (bool) ( $meta['show_in_rest'] ?? false ), "{$ability_id} is visible through Abilities API REST metadata" );
+	// The selected-post evidence tool is explicitly local PHP, not an explorer endpoint.
+	$expected_rest = 'npcink-abilities-toolkit/list-post-image-references' !== $ability_id;
+	npcink_abilities_toolkit_official_stack_assert( $expected_rest === ( $meta['show_in_rest'] ?? null ), "{$ability_id} preserves its declared REST exposure" );
 	npcink_abilities_toolkit_official_stack_assert( ! empty( $annotations ), "{$ability_id} exposes WordPress Abilities API annotations metadata" );
 	npcink_abilities_toolkit_official_stack_assert( ( 'read' === $risk_level ) === (bool) ( $annotations['readonly'] ?? false ), "{$ability_id} WordPress readonly annotation mirrors risk" );
 	npcink_abilities_toolkit_official_stack_assert( ( 'destructive' === $risk_level ) === (bool) ( $annotations['destructive'] ?? false ), "{$ability_id} WordPress destructive annotation mirrors risk" );

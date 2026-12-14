@@ -29,3 +29,44 @@ non-blocking warnings and preserve known M4/Docker/runtime blockers.
 During freeze/observe, add no new ability unless a failed consumer proof
 identifies a small Toolkit-owned contract gap. Prefer a corrected contract,
 permission denial, replay fixture, or bounded performance fix.
+
+## Selected-post image inventory (v1, local PHP only)
+
+`npcink-abilities-toolkit/list-post-image-references` answers which local image
+attachments are referenced in selected **saved** `post` objects, not which
+attachments happen to be filed under those posts. The consumer first resolves
+article targets. No query phrasing or follow-up action is built into this tool.
+
+- Input: `post_ids` (one to five positive integer IDs); optional exact image
+  `mime_type`, inclusive `min_bytes`, `exclude_featured`, and `limit` (default
+  20, at most 50). The caller must have `manage_options` and `upload_files`, and
+  be able to edit every selected post. A denied/missing post fails the entire
+  scope; denied attachments are not returned. No REST, public MCP, or Core
+  catalog projection is provided.
+- The inventory covers literal saved `<img src>` in block and classic HTML,
+  plus `_thumbnail_id`. A `wp-image-*` hint must agree with the canonical file
+  or its stored subsize path. Without an ID hint, only a unique exact canonical
+  same-origin uploads URL is resolved. No remote checks, dynamic blocks,
+  shortcode expansion, `srcset`-only references, general URL guessing, synced
+  patterns, theme rendering, or site-wide usage scans. `exclude_featured`
+  removes an image featured in **any selected post**, not all posts on the site.
+- Results are sorted/deduplicated by attachment ID. Each item has `attachment_id`,
+  `mime_type`, `body_post_ids`, `featured_post_ids`, and `bytes` when the
+  canonical file is a readable regular file inside the local uploads root.
+  `bytes` measures the primary file, not delivery transfer size or all variants.
+  Missing/unreadable files have no `bytes`; they cannot meet `min_bytes`.
+  Raw content, titles, URLs and filesystem paths are not in the payload.
+- `matched_count` is the number of observed distinct attachments meeting the
+  filters before `limit`. `unknown_size_count` counts observed qualifying
+  MIME/featured rows with unknown bytes, before applying `min_bytes` or `limit`.
+  `unresolved_count` counts inspected references that could not be identified or
+  disclosed, including external URLs; it is not a count of distinct assets.
+  `items_truncated` means the response limit omitted matches. `scan_truncated`
+  means a body exceeded 256 KiB, more than 150 image tags were encountered, more
+  than 20 distinct URL-only lookups were needed, or a token was incomplete.
+  Both flags describe this scope, not a guarantee about unsupported content.
+
+Inventory is evidence for a proposal, never an authorization or a complete
+impact assessment. Any later replacement must still bind the exact reviewed
+items and source state and verify affected references through the governed
+write/recovery path.
