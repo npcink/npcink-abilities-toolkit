@@ -185,6 +185,14 @@ trait Cloud_Media_Adoption_Write_Methods {
 
 		$temporary = $this->plan_temporary_media_backup( $current, $input );
 		if ( is_wp_error( $temporary ) ) { return $temporary; }
+		$reference_expectations = $this->normalize_media_content_reference_repair_expectations( $input );
+		if ( array_key_exists( 'expected_content_reference_counting', $input ) ) {
+			if ( 'exact.v1' !== $input['expected_content_reference_counting'] || ! $temporary
+				|| ! isset( $reference_expectations['post_ids'], $reference_expectations['post_count'], $reference_expectations['replacement_count'] ) ) {
+				return new \WP_Error( 'npcink_abilities_toolkit_media_reference_repair_expectation_mismatch', '', array( 'status' => 409 ) );
+			}
+			$reference_expectations['exact_review'] = true;
+		}
 		$replacement_id = 'cloud_media_replace_' . gmdate( 'Ymd_His' ) . '_' . substr( md5( $attachment_id . '|' . (string) $artifact['artifact_id'] . '|' . microtime( true ) ), 0, 8 );
 		$backup_suffix = sanitize_key( (string) ( $input['backup_suffix'] ?? 'npcink-abilities-toolkit-cloud-backup' ) );
 		$backup_suffix = '' !== $backup_suffix ? substr( $backup_suffix, 0, 48 ) : 'npcink-abilities-toolkit-cloud-backup';
@@ -221,10 +229,7 @@ trait Cloud_Media_Adoption_Write_Methods {
 				'preserve_attachment_metadata'   => true,
 				'source'                         => '' !== (string) ( $input['file_name'] ?? '' ) ? 'reviewed_input' : 'cloud_artifact_suggestion',
 			),
-				'content_reference_repair_expectations' => $this->normalize_media_content_reference_repair_expectations( $input ) + (
-					$temporary && isset( $input['expected_content_reference_post_ids'], $input['expected_content_reference_post_count'], $input['expected_content_reference_replacement_count'] )
-					? array( 'exact_review' => true ) : array()
-				),
+				'content_reference_repair_expectations' => $reference_expectations,
 				'batch_context' => array(
 					'batch_id'                  => sanitize_text_field( (string) ( $input['batch_id'] ?? '' ) ),
 					'optimization_profile'      => sanitize_text_field( (string) ( $input['optimization_profile'] ?? '' ) ),

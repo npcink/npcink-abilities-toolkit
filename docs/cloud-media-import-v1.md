@@ -54,7 +54,9 @@ artifacts are rejected.
 
 The output carries only `adopt-cloud-media-derivative` review actions with
 source and artifact evidence and the affected post IDs and actual replacement
-count. The bounded scan concerns supported inline URL references, not an
+count. The planner explicitly sets `expected_content_reference_counting=exact.v1`;
+without it, existing adoption requests keep their legacy counting semantics.
+The bounded scan concerns supported inline URL references, not an
 exhaustive inventory of all URLs, options, custom fields or off-site use.
 Matching Core and Adapter contracts are required for one manual replacement
 approval and per-item write results. Recovery uses the existing Toolkit

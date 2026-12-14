@@ -1173,6 +1173,7 @@ final class Core_Write_Package {
 							'file_name'                      => array( 'type' => 'string', 'maxLength' => 120 ),
 							'expected_content_reference_post_ids' => array( 'type' => 'array', 'items' => array( 'type' => 'integer', 'minimum' => 1 ), 'maxItems' => 50 ),
 							'expected_content_reference_post_count' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 50 ),
+							'expected_content_reference_counting' => array( 'type' => 'string', 'enum' => array( 'exact.v1' ) ),
 							'expected_content_reference_replacement_count' => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 1000 ),
 							'backup_suffix'                  => array( 'type' => 'string', 'maxLength' => 48, 'default' => 'npcink-abilities-toolkit-cloud-backup' ),
 							'batch_id'                       => array( 'type' => 'string', 'maxLength' => 80 ),

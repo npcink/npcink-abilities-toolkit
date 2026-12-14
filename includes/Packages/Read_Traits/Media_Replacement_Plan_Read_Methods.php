@@ -91,6 +91,7 @@ trait Media_Replacement_Plan_Read_Methods {
 				'action_id'         => 'replace_media_' . $id,
 				'target_ability_id' => $adopt,
 				'input'             => $reviewed + array(
+					'expected_content_reference_counting'          => 'exact.v1',
 					'expected_content_reference_post_ids'          => $posts,
 					'expected_content_reference_post_count'        => count( $posts ),
 					'expected_content_reference_replacement_count' => $count,
