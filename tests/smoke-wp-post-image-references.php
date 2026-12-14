@@ -117,6 +117,11 @@
 		$assert( ! is_wp_error( $lookup_limited ) && $lookup_limited['scan_truncated'] && 21 === $lookup_limited['unresolved_count'] && array( $shared ) === array_column( $lookup_limited['items'], 'attachment_id' ), 'Distinct classless exact lookups are capped without blocking ID-backed references.' );
 		$assert( is_wp_error( $ability->execute( array( 'post_ids' => array_fill( 0, 6, $first ) ) ) ) && is_wp_error( $ability->execute( array( 'post_ids' => array( $first ), 'commit' => true ) ) ), 'Input schema rejects overscope and write-like directives.' );
 
+		$denied_covers = array( $create_post( '' ), $create_post( '' ) );
+		foreach ( $denied_covers as $cover_post ) {
+			update_post_meta( $cover_post, '_thumbnail_id', $missing );
+		}
+
 		$restricted = static function ( $caps, $cap, $user_id, $params ) use ( $second, $missing ) {
 			return 'edit_post' === $cap && in_array( (int) ( $params[0] ?? 0 ), array( $second, $missing ), true ) ? array( 'do_not_allow' ) : $caps;
 		};
@@ -125,6 +130,8 @@
 			$assert( is_wp_error( $ability->execute( $args ) ), 'One denied post fails the entire selected scope without partial results.' );
 			$redacted = $ability->execute( array( 'post_ids' => array( $first ) ) );
 			$assert( ! is_wp_error( $redacted ) && array( $shared, $small ) === array_column( $redacted['items'], 'attachment_id' ) && 4 === $redacted['unresolved_count'], 'An inaccessible attachment does not expose an ID, MIME or bytes.' );
+			$cover_result = $ability->execute( array( 'post_ids' => $denied_covers ) );
+			$assert( ! is_wp_error( $cover_result ) && array() === $cover_result['items'] && 2 === $cover_result['unresolved_count'], 'Two posts with the same inaccessible cover count as two unresolved references without disclosing the attachment.' );
 		} finally {
 			remove_filter( 'map_meta_cap', $restricted, 10 );
 		}

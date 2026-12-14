@@ -146,8 +146,8 @@ trait Post_Image_Reference_Read_Methods {
 		foreach ( $refs as $id => $usage ) {
 			$attachment = $this->post_image_read_attachment( $id, $attachments );
 			if ( ! $attachment ) {
-				// This can only be a featured reference: inaccessible body references were not collected.
-				++$unresolved;
+				// Inaccessible body references were counted when scanning. Count each inspected cover.
+				$unresolved += count( $usage['featured_post_ids'] ?? array() );
 				continue;
 			}
 			$featured_ids = array_values( $usage['featured_post_ids'] ?? array() );
