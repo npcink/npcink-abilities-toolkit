@@ -186,6 +186,17 @@ final class Plugin {
 	}
 
 	/**
+	 * Reads the bounded local Smart Ask post sample without registering another ability.
+	 *
+	 * @internal
+	 * @param array<string,mixed> $input Prepared public post-list filters.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function read_smart_ask_post_window( array $input ) {
+		return $this->core_read_package()->read_smart_ask_post_window( $input );
+	}
+
+	/**
 	 * Returns the lazily-loaded core write package.
 	 *
 	 * @return Core_Write_Package

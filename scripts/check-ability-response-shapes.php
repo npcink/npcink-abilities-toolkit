@@ -104,6 +104,11 @@ foreach ( $read_abilities as $ability_id => $ability ) {
 			if ( ! is_array( $response ) || is_wp_error( $response ) ) {
 				npcink_abilities_toolkit_shape_fail( "{$label} is marked runtime_verified but no longer returns an array with an empty input" );
 			} else {
+				// The non-default window adds a declared key; the empty-input contract must stay exact.
+				if ( 'npcink-abilities-toolkit/list-comments' === $ability_id ) {
+					npcink_abilities_toolkit_shape_assert( false === ( $ability['input_schema']['properties']['evidence_window']['default'] ?? null ) && ! array_intersect( array( 'evidence_rows', 'evidence_population' ), $ability['output_schema']['required'] ), 'Controlled comment rows must be opt-in only' );
+					$declared = array_diff( $declared, array( 'evidence_rows', 'evidence_population' ) );
+				}
 				$runtime_keys = array_keys( $response );
 				npcink_abilities_toolkit_shape_assert( array_values( array_diff( $runtime_keys, $declared ) ) === array() && array_values( array_diff( $declared, $runtime_keys ) ) === array(), "{$label} runtime response keys still match the registered shape" );
 			}

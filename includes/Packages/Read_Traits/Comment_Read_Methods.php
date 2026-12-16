@@ -27,6 +27,9 @@ trait Comment_Read_Methods {
 			return $denied;
 		}
 		$input = is_array( $input ) ? $input : array();
+		if ( true === ( $input['evidence_window'] ?? false ) ) {
+			return Read_Definitions\Smart_Ask_Window::snapshot( false, $input );
+		}
 		$post_id = absint( $input['post_id'] ?? 0 );
 		$status = sanitize_key( (string) ( $input['status'] ?? 'approve' ) );
 		$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
@@ -99,9 +102,6 @@ trait Comment_Read_Methods {
 		if ( is_numeric( $count ) ) {
 			return max( 0, (int) $count );
 		}
-		if ( is_array( $count ) ) {
-			return count( $count );
-		}
-		return 0;
+		return is_array( $count ) ? count( $count ) : 0;
 	}
 }

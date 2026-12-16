@@ -1534,6 +1534,11 @@ trait Taxonomy_Read_Methods {
 		return $this->normalize_taxonomy_proposal_catalog( is_array( $terms ) ? $terms : array() );
 	}
 
+	/** Check the actual WordPress/filter result rather than trusting the get_terms() stub. */
+	private static function ranked_term_count_is_known( mixed $value ): bool {
+		return ( is_int( $value ) && $value >= 0 ) || ( is_string( $value ) && 1 === preg_match( '/\A[0-9]+\z/', $value ) );
+	}
+
 	/**
 	 * Lists taxonomy terms across all levels unless a parent is specified.
 	 *
@@ -1561,6 +1566,7 @@ trait Taxonomy_Read_Methods {
 			'number'     => $per_page,
 			'offset'     => $offset,
 		);
+		$by_count_desc = true === ( $input['by_count_desc'] ?? false );
 		if ( isset( $input['parent'] ) ) {
 			$args['parent'] = absint( $input['parent'] );
 		}
@@ -1568,7 +1574,29 @@ trait Taxonomy_Read_Methods {
 			$args['search'] = $search;
 		}
 
-		$terms = get_terms( $args );
+		if ( $by_count_desc ) {
+			// WP_Term_Query accepts one orderby key. Scope the secondary sort to this list query only.
+			$marker                           = new \stdClass();
+			$args['npcink_count_order_token'] = $marker;
+			$args['orderby']                  = 'count';
+			$args['order']                    = 'DESC';
+			$stable_order                     = static function ( array $clauses, array $taxonomies, array $query_args ) use ( $marker ): array {
+				if ( $marker === ( $query_args['npcink_count_order_token'] ?? null ) ) {
+					$clauses['orderby'] = 'ORDER BY tt.count DESC, t.term_id';
+					$clauses['order']   = 'ASC';
+				}
+				return $clauses;
+			};
+			add_filter( 'terms_clauses', $stable_order, 10, 3 );
+			try {
+				$terms = get_terms( $args );
+			} finally {
+				remove_filter( 'terms_clauses', $stable_order, 10 );
+			}
+			unset( $args['npcink_count_order_token'] );
+		} else {
+			$terms = get_terms( $args );
+		}
 		if ( is_wp_error( $terms ) ) {
 			return $terms;
 		}
@@ -1579,6 +1607,15 @@ trait Taxonomy_Read_Methods {
 		$count_args['number'] = 0;
 		$count_args['offset'] = 0;
 		$total = get_terms( $count_args );
+		if ( $by_count_desc ) {
+			if ( is_wp_error( $total ) ) {
+				return $total;
+			}
+			// SQL failure can come back as null rather than WP_Error. A zero with terms is also inconsistent.
+			if ( ! self::ranked_term_count_is_known( $total ) || ( 0 === (int) $total && $terms ) ) {
+				return new \WP_Error( 'npcink_abilities_toolkit_taxonomy_count_unavailable', __( 'The taxonomy term count could not be verified.', 'npcink-abilities-toolkit' ), array( 'status' => 503 ) );
+			}
+		}
 		$total = is_wp_error( $total ) ? 0 : (int) $total;
 
 		$items = array();

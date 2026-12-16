@@ -30,6 +30,27 @@ During freeze/observe, add no new ability unless a failed consumer proof
 identifies a small Toolkit-owned contract gap. Prefer a corrected contract,
 permission denial, replay fixture, or bounded performance fix.
 
+## Media list empty caption (v1)
+
+`npcink-abilities-toolkit/list-media` interprets `has_empty_caption: true` as
+an empty attachment `post_excerpt` after trimming ordinary ASCII spaces.
+An empty string or a string of ordinary spaces matches; a tab or newline is
+not stripped. This is the attachment caption, not ALT, a caption in an article,
+or `_wp_attachment_metadata`. Omission or `false` does not filter. Combining
+`has_empty_alt: true` and `has_empty_caption: true` selects their intersection.
+
+Compatibility: the previous `true` checked for missing or empty attachment
+metadata. Callers that explicitly passed `true` may see different rows even
+though the schema, unchanged default, and ALT-only behavior remain compatible.
+
+The shared list filters captions before counting and pagination, then checks
+`edit_post` per returned attachment. On a populated page, raw `total` is the
+WordPress query count before these per-object checks, not the authorized item
+count. On an out-of-range/empty page WordPress may report zero even when the
+filter matched some objects on earlier pages; that value does not prove no
+matches. The Smart Ask explicit media window has a separate authorized-count
+contract; do not infer its guarantees from the shared list.
+
 ## Selected-post image inventory (v1, local PHP only)
 
 `npcink-abilities-toolkit/list-post-image-references` answers which local image

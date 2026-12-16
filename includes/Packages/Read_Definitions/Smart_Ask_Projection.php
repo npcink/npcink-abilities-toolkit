@@ -1,0 +1,1221 @@
+<?php
+/**
+ * Outbound policy for existing WordPress reads and the local Smart Ask sample.
+ *
+ * @package NpcinkAbilitiesToolkit
+ */
+
+namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
+
+use Npcink_Abilities_Toolkit\Plugin;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Smart_Ask_Projection {
+	private const ENVIRONMENT = array(
+		'runtime'         => 'wordpress_version php_version memory_limit max_execution_time is_multisite home_is_https site_is_https uploads_dir_writable wp_upload_max_bytes',
+		'plugins'         => 'active_plugin_count',
+		'volume'          => 'published_posts published_pages attachment_count cron_event_hook_count',
+		'cache_and_debug' => 'using_ext_object_cache object_cache_dropin wp_debug wp_debug_display wp_debug_log script_debug savequeries',
+		'load'            => 'available 1m 5m 15m',
+	);
+
+	private const POST_FIELDS  = array( 'title', 'published', 'modified', 'categories', 'comment_count' );
+	private const MAX_STATIC_BYTES = 120000;
+	private const DETAIL_FIELDS = array( 'body', 'text_chars', 'manual_excerpt', 'comments_open', 'tags', 'link' );
+	private const TERM_FIELDS  = array( 'name', 'count' );
+	private const METRICS      = array( 'count', 'sum_comments', 'avg_comments', 'min_comments', 'max_comments' );
+	private const SEO_FIELDS   = array( 'seo_title', 'seo_description', 'content_depth', 'answerability', 'featured_media', 'focus_keyword' );
+	private const CHECK_FIELDS = array( 'title', 'content', 'slug', 'author', 'categories', 'excerpt', 'featured_media', 'seo_title', 'seo_description' );
+
+	/** @var array<string,int> Request-local object handles, never accepted from a prior request. */
+	private array $references = array();
+	private array $article_references = array();
+
+	private ?Smart_Ask_Window $window = null;
+
+	public static function with_queries( \Closure $guard ): self {
+		$instance = self::with_public_text( $guard );
+		$instance->window = new Smart_Ask_Window();
+		return $instance;
+	}
+
+	/**
+	 * @internal Used only after the host validates and authorizes a prepared Smart Ask query.
+	 * @param array<string,mixed> $input Prepared public post filters.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function read_post_window( array $input ) {
+		return Plugin::instance()->read_smart_ask_post_window( $input );
+	}
+
+	public function location( string $reference ): ?array {
+		return $this->window?->location( $reference );
+	}
+
+	private ?\Closure $text_guard = null;
+
+	public static function with_public_text( \Closure $guard ): self {
+		$instance = new self();
+		$instance->text_guard = $guard;
+		return $instance;
+	}
+
+	/** @return array<string,mixed>|null Only audited slices, not arbitrary readonly registrations. */
+	public static function policy( string $name, bool $public_text = false, bool $queries = false ): ?array {
+		$type      = array( 'post', 'page' );
+		$page      = array(
+			'per_page' => 10,
+			'page'     => 100,
+		);
+		$window = array( 'page' => 500, 'per_page' => 20, 'order' => array( 'desc', 'asc' ) );
+		$reference = array( 'reference' => 'Current list_posts handle' );
+		switch ( $name ) {
+			case 'core/get-environment-info':
+				return self::spec( 'WordPress runtime detail', array( 'field' => array( 'environment', 'php_version', 'wp_version' ) ), 'field' );
+			case 'core/get-site-info':
+				return self::spec( 'Site language', array( 'field' => array( 'language' ) ), 'field' );
+			case 'npcink-abilities-toolkit/site-info':
+				return self::spec( 'Site locale or timezone', array( 'field' => array( 'language', 'timezone' ) ), 'field' );
+			case 'npcink-abilities-toolkit/count-posts':
+				return self::spec( 'Published total including password-protected.', array( 'post_type' => $type ), 'post_type' );
+			case 'npcink-abilities-toolkit/get-post':
+				return $public_text ? self::spec(
+					'Read one selected public post/page. Body is complete when it fits; otherwise follow next_offset only as needed. WordPress shows the requested link locally. Never print a reference.',
+					$reference + array(
+						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts visible prose, not formatting or omitted URLs. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
+						'offset' => self::MAX_STATIC_BYTES,
+					),
+					'reference'
+				) : null;
+			case 'npcink-abilities-toolkit/list-posts':
+				return self::spec(
+					'List public candidates without body text. post_type=post for articles or page for pages; use only types asked for. Inclusive dates. Default: newest 5 titles. Includes filtered total. group_by=all for totals; no fields/order/paging with grouping. Direct categories may overlap. Stored WP comment counts.',
+					array(
+						'post_type'       => $type,
+						'search'          => 'Title keywords only',
+						'fields'          => 'CSV: ' . implode( ',', self::POST_FIELDS ) . '. Default title. Categories for posts only.',
+						'group_by'        => array( 'all', 'year', 'month', 'day', 'category', 'post_type' ),
+						'metric'          => 'With group_by, combine as CSV: ' . implode( ',', self::METRICS ),
+						'date_after'      => 'YYYY-MM-DD',
+						'date_before'     => 'YYYY-MM-DD',
+						'modified_after'  => 'YYYY-MM-DD',
+						'modified_before' => 'YYYY-MM-DD',
+						'term'            => 'Posts: list_taxonomy_terms handle only',
+						'orderby'         => array( 'date', 'modified', 'title', 'comment_count' ),
+						'order'           => array( 'DESC', 'ASC' ),
+					) + $page + ( $public_text ? array( 'body_contains' => 'Literal case-insensitive static body search, not title. First 500 candidates at most. No grouping. Refine by dates.' ) : array() ),
+					'post_type'
+				);
+			case 'npcink-abilities-toolkit/list-post-types':
+				return self::spec( 'Public content type identifiers. Built-ins included by default.', array( 'include_builtin' => true ) );
+			case 'npcink-abilities-toolkit/list-taxonomies':
+				return self::spec( 'Public taxonomy identifiers attached to a content type.', array( 'object_type' => $type ), 'object_type' );
+			case 'npcink-abilities-toolkit/list-taxonomy-terms':
+				return self::spec(
+					'Categories or tags, name & WP associated counts (may overlap); highest counts first, includes empty terms.',
+					array(
+						'taxonomy'   => array( 'category', 'post_tag' ),
+						'search'     => 'Term name keywords',
+						'fields'     => 'CSV: ' . implode( ',', self::TERM_FIELDS ),
+						'hide_empty' => true,
+					) + $page,
+					'taxonomy'
+				);
+			case 'npcink-abilities-toolkit/list-comments':
+				if ( $queries && $public_text ) {
+					return self::spec( 'Omit mode for the legacy total (optionally a list_posts reference). For public password-free posts/pages, use mode=count for totals or mode=group to rank parents. Group already returns the total; do not count it again. Only group takes page, per_page or order (asc/desc; default 5/page, desc). hold=pending, approve=approved (default). To check a known parent, use count with its current group reference, not another group read or get_post.', array(
+						'mode' => array( 'count', 'group' ), 'status' => array( 'approve', 'hold' ), 'reference' => 'Current parent handle; no raw ID',
+					) + $window );
+				}
+				return $public_text ? self::spec(
+					'Comment total only. Omit reference for site-wide. Default approve; hold means pending moderation.',
+					$reference + array( 'status' => array( 'approve', 'hold' ) )
+				) : self::spec( 'Approved comment total only. Omit reference for site-wide.', $reference );
+			case 'npcink-abilities-toolkit/list-media':
+				return self::spec(
+					( $queries && $public_text ) ? 'Omit mode for the legacy library count. Use explicit count or list with from/to (inclusive upload days); only list takes page, per_page or order (asc/desc; default 5/page, desc). These modes cover editable images unattached or on public password-free posts/pages; use image, JPEG, PNG or WebP. True selects missing attachment fields; false does not filter. For a known image, use detail with only its current list reference, not another list. Attachment parent is not proof of use.' : ( $public_text ? 'Attachment total. True selects missing fields; false means NO filter. ALT defaults to images. Caption is the attachment caption, not inline text.' : 'Media library total only; filter by type and missing alt/caption.' ),
+					array(
+						'mime_type'         => array( 'image', 'image/jpeg', 'image/png', 'image/webp', 'video', 'audio', 'application/pdf' ),
+						'has_empty_alt'     => true,
+						'has_empty_caption' => true,
+					) + ( $queries && $public_text ? array(
+						'mode' => array( 'count', 'list', 'detail' ), 'from' => 'YYYY-MM-DD', 'to' => 'YYYY-MM-DD', 'reference' => 'Current image handle',
+					) + $window : array() )
+				);
+			case 'npcink-abilities-toolkit/list-post-image-references':
+				return self::spec(
+					'Local image reference counts for one public article.',
+					$reference + array(
+						'exclude_featured' => true,
+						'min_bytes'        => 100000000,
+					),
+					'reference'
+				);
+			case 'npcink-abilities-toolkit/get-post-seo-geo-readiness':
+				return self::spec( 'SEO/GEO checks. Skip fields already checked by preflight.', $reference + array( 'fields' => 'CSV: ' . implode( ',', self::SEO_FIELDS ) ), 'reference' );
+			case 'npcink-abilities-toolkit/get-article-publish-preflight-context':
+				return self::spec( 'Preflight: presence/threshold checks including SEO metadata, not values.', $reference + array( 'fields' => 'CSV: ' . implode( ',', self::CHECK_FIELDS ) ), 'reference' );
+			case 'npcink-abilities-toolkit/get-environment-snapshot':
+				return self::spec( 'Configuration and load snapshot.', self::sections( self::ENVIRONMENT ), 'section' );
+			case 'npcink-abilities-toolkit/wp-ops-diagnostics-detail':
+				return self::spec( 'Aggregate database, plugin counts, scheduled/due events (not execution history), or OPcache.', self::sections( self::ops_fields() ), 'section' );
+		}
+		return null;
+	}
+
+	/**
+	 * @param array<string,string|string[]> $groups Section allowlists.
+	 * @return array<string,mixed>
+	 */
+	private static function sections( array $groups ): array {
+		$help = array();
+		foreach ( $groups as $section => $names ) {
+			$help[] = $section . ': ' . ( is_array( $names ) ? implode( ' ', $names ) : $names );
+		}
+		return array(
+			'section' => array_keys( $groups ),
+			'fields'  => 'CSV within section. ' . implode( '; ', $help ),
+		);
+	}
+
+	/**
+	 * @param array<string,mixed> $args Model arguments.
+	 * @return string[]
+	 */
+	private static function selection( array $args ): array {
+		return array_map( 'trim', explode( ',', $args['fields'] ) );
+	}
+
+	/** @return string[] Empty means invalid, never silently fall back to count. */
+	private static function metrics( array $args ): array {
+		$metrics = array_map( 'trim', explode( ',', $args['metric'] ?? 'count' ) );
+		return array_diff( $metrics, self::METRICS ) || count( $metrics ) !== count( array_unique( $metrics ) ) ? array() : $metrics;
+	}
+
+	/** @return array<string,string[]> */
+	private static function ops_fields(): array {
+		return Smart_Ask_Read_Metadata::operations_diagnostics()['npcink_smart_ask']['summary_fields'];
+	}
+
+	/**
+	 * @param array<string,mixed> $fields Enum, integer ceiling, boolean or string description.
+	 * @return array<string,mixed>
+	 */
+	private static function spec( string $description, array $fields, string $required = '' ): array {
+		$properties = array();
+		foreach ( $fields as $key => $field ) {
+			$properties[ $key ] = match ( true ) {
+				is_array( $field ) => array(
+					'type' => 'string',
+					'enum' => $field,
+				),
+				is_int( $field ) => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+					'maximum' => $field,
+				),
+				is_bool( $field ) => array( 'type' => 'boolean' ),
+				default => array(
+					'type'        => 'string',
+					'description' => $field,
+					'maxLength'   => 'fields' === $key ? 320 : 80,
+				),
+			};
+		}
+		return array(
+			'description' => $description,
+			'parameters'  => array(
+				'type'                 => 'object',
+				'properties'           => $properties,
+				'additionalProperties' => false,
+				'required'             => $required ? array( $required ) : array(),
+			),
+		);
+	}
+
+	private static function visible( int $id ): bool {
+		$post = $id > 0 ? get_post( $id ) : null;
+		return $post && in_array( $post->post_type, array( 'post', 'page' ), true ) && 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post ) && current_user_can( 'read_post', $id ) && current_user_can( 'edit_post', $id );
+	}
+
+	/** Apply narrowing defaults before a host compares request scopes. Never repair invalid input. */
+	public function effective_scope( string $name, array $args ): array {
+		if ( $this->text_guard && 'npcink-abilities-toolkit/list-media' === $name && ( true === ( $args['has_empty_alt'] ?? false ) || ( $this->window && in_array( $args['mode'] ?? null, array( 'list', 'count' ), true ) ) ) && ! array_key_exists( 'mime_type', $args ) ) {
+			$args['mime_type'] = 'image';
+		}
+		return $args;
+	}
+
+	/**
+	 * @param array<string,mixed> $args Strict JSON types; REST validation alone coerces strings.
+	 * @param string $issue Optional public correction. Never include rejected input or object metadata.
+	 * @param bool $post_window Host-only dispatch decision, never a registered ability argument.
+	 * @return array<string,mixed>|null
+	 */
+	public function prepare( string $name, array $args, string &$issue = '', bool &$post_window = false ): ?array {
+		$issue       = '';
+		$post_window = false;
+		$sample      = false;
+		$schema = self::policy( $name, null !== $this->text_guard, null !== $this->window )['parameters'] ?? null;
+		if ( ! $schema || array_diff_key( $args, $schema['properties'] ) || array_diff( $schema['required'], array_keys( $args ) ) ) {
+			return null;
+		}
+		foreach ( $args as $key => $value ) {
+			$rule = $schema['properties'][ $key ];
+			if ( gettype( $value ) !== $rule['type'] || ( is_string( $value ) && ( '' === trim( $value ) || sanitize_text_field( $value ) !== $value ) ) || true !== rest_validate_value_from_schema( $value, $rule, $key ) ) {
+				return null;
+			}
+			if ( 'YYYY-MM-DD' === ( $rule['description'] ?? '' ) && ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) ) {
+				$issue = 'Use calendar dates in YYYY-MM-DD format.';
+				return null;
+			}
+		}
+		if ( $this->window && ! isset( $args['mode'] ) && isset( $args['reference'] ) && $this->window->owns( $args['reference'] ) ) {
+			$issue = 'Cite #number; WordPress shows titles locally. Group references work only with list_comments mode=count, image references only with list_media mode=detail. Do not use get_post.';
+			return null;
+		}
+		if ( $this->window && in_array( $name, array( 'npcink-abilities-toolkit/list-comments', 'npcink-abilities-toolkit/list-media' ), true ) ) {
+			if ( isset( $args['mode'] ) ) {
+				$input = $this->window->prepare( 'npcink-abilities-toolkit/list-media' === $name, $args );
+				if ( null === $input ) {
+					$issue = 'Use list/group for pagination. For a known object, use its current image handle with detail or its current parent handle with count. Keep the requested scope.';
+				}
+				return $input;
+			}
+			if ( array_intersect( array_keys( $args ), array( 'from', 'to', 'page', 'per_page', 'order' ) ) || ( 'npcink-abilities-toolkit/list-media' === $name && isset( $args['reference'] ) ) ) {
+				$issue = 'Choose an explicit mode for scoped filters or paging.';
+				return null;
+			}
+		}
+		$fields = array( 'body' );
+		if ( isset( $args['fields'] ) ) {
+			$allowed = match ( $name ) {
+				'npcink-abilities-toolkit/list-posts' => self::POST_FIELDS,
+				'npcink-abilities-toolkit/get-post' => self::DETAIL_FIELDS,
+				'npcink-abilities-toolkit/list-taxonomy-terms' => self::TERM_FIELDS,
+				'npcink-abilities-toolkit/get-post-seo-geo-readiness' => self::SEO_FIELDS,
+				'npcink-abilities-toolkit/get-article-publish-preflight-context' => self::CHECK_FIELDS,
+				'npcink-abilities-toolkit/get-environment-snapshot' => explode( ' ', self::ENVIRONMENT[ $args['section'] ] ),
+				'npcink-abilities-toolkit/wp-ops-diagnostics-detail' => self::ops_fields()[ $args['section'] ],
+				default => array(),
+			};
+			$fields = self::selection( $args );
+			if ( array_diff( $fields, $allowed ) || count( $fields ) !== count( array_unique( $fields ) ) || isset( $args['group_by'] ) || ( 'page' === ( $args['post_type'] ?? '' ) && in_array( 'categories', $fields, true ) ) ) {
+				$issue = $this->window && 'npcink-abilities-toolkit/get-post' === $name
+					? 'Use get_post only with a list_posts reference and its allowed detail fields. Never cite a tool reference.'
+					: 'Use unique CSV fields from the selected section; no fields with group_by, categories only for posts.';
+				return null;
+			}
+			unset( $args['fields'] );
+		}
+		if ( isset( $args['body_contains'] ) ) {
+			if ( isset( $args['group_by'] ) || ! current_user_can( 'manage_options' ) ) {
+				$issue = 'Body search returns matches in checked text only. Omit group_by.';
+				return null;
+			}
+			unset( $args['body_contains'], $args['page'], $args['per_page'] );
+			$sample = true;
+		}
+		if ( isset( $args['metric'] ) && ! isset( $args['group_by'] ) ) {
+			$issue = 'metric requires group_by. Use all for a single aggregate.';
+			return null;
+		}
+		if ( isset( $args['group_by'] ) ) {
+			if ( array_intersect( array_keys( $args ), array( 'page', 'per_page', 'order', 'orderby' ) ) || ( 'category' === $args['group_by'] && 'post' !== $args['post_type'] ) || ! current_user_can( 'manage_options' ) ) {
+				$issue = 'Grouping excludes pagination and ordering. Category grouping is for posts only.';
+				return null;
+			}
+			$metrics = self::metrics( $args );
+			if ( ! $metrics ) {
+				$issue = 'Use unique CSV metrics: ' . implode( ',', self::METRICS );
+				return null;
+			}
+			$comments = array( 'count' ) !== $metrics;
+			if ( $comments && ! current_user_can( 'moderate_comments' ) ) {
+				$issue = 'Comment metrics unavailable.';
+				return null;
+			}
+			$sample = 'all' !== $args['group_by'] || $comments;
+			if ( ! $sample ) {
+				$args['per_page'] = 1;
+			}
+			unset( $args['metric'], $args['group_by'] );
+		}
+		if ( isset( $args['reference'] ) ) {
+			$id = $this->references[ $args['reference'] ] ?? 0;
+			if ( ! preg_match( '/^post_[0-9]+$/D', $args['reference'] ) || ! self::visible( $id ) ) {
+				$issue = 'Use a current visible list_posts reference; do not guess IDs.';
+				return null;
+			}
+			if ( 'npcink-abilities-toolkit/get-post' === $name ) {
+				if ( isset( $args['offset'] ) && ! in_array( 'body', $fields, true ) ) {
+					$issue = 'Use offset only to continue body.';
+					return null;
+				}
+				return array(
+					'post_id'         => $id,
+					'include_content' => (bool) array_intersect( $fields, array( 'body', 'text_chars' ) ),
+				);
+			}
+			unset( $args['reference'] );
+			if ( 'npcink-abilities-toolkit/list-post-image-references' === $name ) {
+				return array(
+					'post_ids' => array( $id ),
+					'limit'    => 1,
+				) + $args;
+			}
+			$args['post_id'] = $id;
+		}
+		switch ( $name ) {
+			case 'core/get-site-info':
+			case 'core/get-environment-info':
+				return array( 'fields' => array( $args['field'] ) );
+			case 'npcink-abilities-toolkit/site-info':
+				return array();
+			case 'npcink-abilities-toolkit/get-environment-snapshot':
+				return array( 'sections' => array( $args['section'] ) );
+			case 'npcink-abilities-toolkit/wp-ops-diagnostics-detail':
+				return array( 'include_' . $args['section'] => true ) + array_fill_keys( array( 'include_summaries', 'include_server', 'include_https', 'include_php', 'include_object_cache', 'include_rewrite' ), false );
+			case 'npcink-abilities-toolkit/list-posts':
+				foreach ( array( 'date', 'modified' ) as $prefix ) {
+					if ( ( $args[ $prefix . '_after' ] ?? '' ) > ( $args[ $prefix . '_before' ] ?? '9999-12-31' ) ) {
+						$issue = 'The start date must not be later than the end date.';
+						return null;
+					}
+				}
+				if ( isset( $args['term'] ) ) {
+					$taxonomy = explode( '_ref_', $args['term'] )[0];
+					if ( 'post' !== $args['post_type'] || ! isset( $this->references[ $args['term'] ] ) || ! in_array( $taxonomy, array( 'category', 'post_tag' ), true ) ) {
+						$issue = 'For a term filter use post_type=post and a fresh list_taxonomy_terms reference.';
+						return null;
+					}
+					$args['taxonomy'] = $taxonomy;
+					$args['term_id']  = $this->references[ $args['term'] ];
+					unset( $args['term'] );
+				}
+				$post_window = $sample;
+				return $args + array(
+					'public_titles_only' => true,
+					'status'             => 'publish',
+					'page'               => 1,
+					'per_page'           => 5,
+					'orderby'            => 'date',
+					'order'              => 'DESC',
+				);
+			case 'npcink-abilities-toolkit/count-posts':
+				return $args + array( 'status' => 'publish' );
+			case 'npcink-abilities-toolkit/list-post-types':
+				return $args + array(
+					'include_builtin' => true,
+					'include_private' => false,
+					'show_ui_only'    => false,
+				);
+			case 'npcink-abilities-toolkit/list-taxonomies':
+				return $args + array(
+					'public_only'  => true,
+					'show_ui_only' => false,
+				);
+			case 'npcink-abilities-toolkit/list-taxonomy-terms':
+				return $args + array(
+					'by_count_desc' => true,
+					'page'          => 1,
+					'per_page'      => 10,
+					'hide_empty'    => false,
+				);
+			case 'npcink-abilities-toolkit/list-comments':
+				return $args + array(
+					'status'   => 'approve',
+					'per_page' => 1,
+				);
+			case 'npcink-abilities-toolkit/list-media':
+				if ( $this->text_guard && ! empty( $args['has_empty_alt'] ) ) {
+					$args = $this->effective_scope( $name, $args );
+					if ( ! str_starts_with( $args['mime_type'], 'image' ) ) {
+						$issue = 'ALT checks are for images only.';
+						return null;
+					}
+				}
+				return $args + array(
+					'per_page'          => 1,
+					'has_empty_alt'     => false,
+					'has_empty_caption' => false,
+				);
+		}
+		return $args;
+	}
+
+	/**
+	 * Coverage is about completeness, not what the observation proves.
+	 *
+	 * @param array<string,mixed> $args Validated arguments.
+	 * @param array<string,mixed> $data Projected fields only.
+	 * @return array<string,string>
+	 */
+	public static function meaning( string $name, array $args, array $data ): array {
+		if ( 'npcink-abilities-toolkit/get-post' === $name ) {
+			return array( 'kind' => 'static_text_not_rendered_page', 'body' => 'normalized_static_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
+		}
+		if ( isset( $args['body_contains'] ) ) {
+			return array( 'kind' => 'static_body_only', 'matches' => 'among_checked_only; scan_truncated means unknown outside sample' );
+		}
+		if ( isset( $args['mode'] ) ) {
+			$media = 'npcink-abilities-toolkit/list-media' === $name;
+			return array(
+				'kind' => $media ? 'editable_images_unattached_or_public_parent' : 'moderated_public_posts_and_pages',
+				'scope' => $media ? 'attachment parent is not proof of use' : 'status: ' . ( $args['status'] ?? 'approve' ) . '; total counts comments, matched_rows counts parents',
+				'window' => 'total if present is exact for filter; coverage refers to returned rows; numbers identify local links',
+			);
+		}
+		$kind = match ( $name ) {
+			'npcink-abilities-toolkit/list-posts' => 'current_public_without_password',
+			'npcink-abilities-toolkit/count-posts' => 'published_including_password',
+			'npcink-abilities-toolkit/list-comments' => 'hold' === ( $args['status'] ?? '' ) ? 'pending_comments' : 'approved_comments',
+			'npcink-abilities-toolkit/list-taxonomy-terms' => 'wp_term_counts_may_overlap',
+			'npcink-abilities-toolkit/get-article-publish-preflight-context', 'npcink-abilities-toolkit/get-post-seo-geo-readiness' => 'individual_checks_not_quality_or_outcome',
+			'npcink-abilities-toolkit/wp-ops-diagnostics-detail' => 'cron_events' === $args['section'] ? 'queue_not_execution_history' : 'current_state',
+			'npcink-abilities-toolkit/get-environment-snapshot' => 'configuration_and_snapshot_not_end_to_end_test',
+			'npcink-abilities-toolkit/list-post-image-references' => 'article_references_not_media_inventory',
+			default => 'current_state',
+		};
+		$meaning = array(
+			'kind'    => $kind,
+			'history' => 'not_observed',
+		);
+		if ( isset( $data['total'] ) ) {
+			$meaning['total'] = 'exact_for_filter';
+		}
+		if ( 'queue_not_execution_history' === $kind ) {
+			if ( isset( $data['due_events_total'] ) ) {
+				$meaning['due_events_total'] = 'queued_timestamp_at_or_before_snapshot; trigger_and_completion_unknown';
+			}
+			if ( isset( $data['disabled'] ) ) {
+				$meaning['disabled'] = 'DISABLE_WP_CRON_setting_not_scheduler_activity';
+			}
+		}
+		if ( 'current_public_without_password' === $kind && isset( $args['group_by'], $data['groups'] ) ) {
+			$meaning['groups'] = 'category' === $args['group_by'] ? 'direct_memberships_may_overlap' : 'nonempty_groups_only';
+			if ( array( 'count' ) !== self::metrics( $args ) ) {
+				$meaning['metric'] = 'stored_post_comment_count_including_zero_not_event_history';
+			}
+		}
+		if ( isset( $data['estimated_size_bytes'] ) ) {
+			$meaning['estimate'] = 'estimated_size_bytes';
+		}
+		if ( ! empty( $data['page_limit_reached'] ) ) {
+			$meaning['next_page'] = 'not_available_window_limit';
+		}
+		if ( ! empty( $data['truncated'] ) ) {
+			$meaning['window'] = isset( $data['groups'] ) ? 'partial_groups_or_sample' : 'partial_list';
+		}
+		return $meaning;
+	}
+
+	/**
+	 * Both checkers expose the actual predicate per field. The checklist's warning
+	 * and fail are both negative predicates. Severity is not a presence signal.
+	 *
+	 * @param mixed    $rows Raw checks; details and metadata values stay local.
+	 * @param string[] $fields Requested fields from the checker's allowlist.
+	 * @return array<string,mixed>
+	 */
+	private static function checks( $rows, array $fields, bool $preflight ): array {
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
+		$result = array();
+		$seen   = array();
+		foreach ( $rows as $row ) {
+			$key = $row['key'] ?? null;
+			if ( ! in_array( $key, $fields, true ) ) {
+				continue;
+			}
+			$status = $row['status'] ?? null;
+			if ( isset( $seen[ $key ] ) || ! in_array( $status, array( 'pass', 'fail', 'warning' ), true ) || ( 'warning' === $status && ! $preflight ) ) {
+				return array();
+			}
+			$seen[ $key ] = true;
+			if ( 'categories' === $key && 'warning' === $status ) {
+				continue; // Category lookup unavailable, not proof of absence.
+			}
+			$passed         = 'pass' === $status;
+			$result[ $key ] = match ( $key ) {
+				// Match the checkers' strlen_value() fallback. A short body need not be empty.
+				'content', 'content_depth' => array(
+					'check'   => 'plain_text_minimum_length',
+					'minimum' => 'content' === $key ? 120 : 320,
+					'unit'    => function_exists( 'mb_strlen' ) ? 'characters' : 'bytes',
+					'passed'  => $passed,
+				),
+				'answerability' => array( 'has_question_candidates' => $passed ),
+				'focus_keyword' => array( 'appears_in_title_or_body' => $passed ),
+				'author', 'featured_media', 'categories' => array( 'assigned' => $passed ),
+				'seo_title', 'seo_description' => array( 'metadata_present' => $passed ),
+				'title', 'slug', 'excerpt' => array( 'present' => $passed ),
+				default => null,
+			};
+			if ( null === $result[ $key ] ) {
+				return array();
+			}
+			if ( $preflight && ! $passed ) {
+				$result[ $key ]['severity'] = $status;
+			}
+		}
+		$missing = array_diff( $fields, array_keys( $result ) );
+		if ( $missing ) {
+			$result['unavailable_fields'] = array_values( $missing );
+		}
+		return $result;
+	}
+
+	/**
+	 * @param array<string,mixed> $args Public arguments, validated by prepare.
+	 * @param array<string,mixed> $raw Local ability output. Never forward a whole row.
+	 * @return array<string,mixed>
+	 */
+	public function project( string $name, array $args, array $raw ): array {
+		if ( isset( $args['mode'] ) || isset( $raw['evidence_rows'] ) ) {
+			if ( ! $this->window || ! isset( $args['mode'] ) || null === $this->prepare( $name, $args ) ) {
+				return array();
+			}
+			return $this->window->project( 'npcink-abilities-toolkit/list-media' === $name, $args, $raw );
+		}
+		$fields   = array();
+		$selected = isset( $args['fields'] ) ? self::selection( $args ) : null;
+		switch ( $name ) {
+			case 'core/get-site-info':
+			case 'core/get-environment-info':
+			case 'npcink-abilities-toolkit/site-info':
+				$fields = array( $args['field'] );
+				break;
+			case 'npcink-abilities-toolkit/get-environment-snapshot':
+			case 'npcink-abilities-toolkit/wp-ops-diagnostics-detail':
+				$key    = $args['section'];
+				$fields = 'npcink-abilities-toolkit/get-environment-snapshot' === $name ? explode( ' ', self::ENVIRONMENT[ $key ] ) : self::ops_fields()[ $key ];
+				$raw    = $raw[ $key ] ?? array();
+				break;
+			case 'npcink-abilities-toolkit/list-post-image-references':
+				$fields = array( 'matched_count', 'unknown_size_count', 'unresolved_count', 'scan_truncated' );
+				break;
+			case 'npcink-abilities-toolkit/get-article-publish-preflight-context':
+				$check = $raw['data']['publishing_checklist'] ?? array();
+				if ( true !== ( $raw['success'] ?? false ) || ( $check['post_id'] ?? null ) !== $this->references[ $args['reference'] ] ) {
+					return array();
+				}
+				return self::checks( $check['checks'] ?? null, $selected ?? self::CHECK_FIELDS, true );
+			case 'npcink-abilities-toolkit/get-post-seo-geo-readiness':
+				if ( true !== ( $raw['success'] ?? false ) || ( $raw['data']['post']['post_id'] ?? null ) !== $this->references[ $args['reference'] ] ) {
+					return array();
+				}
+				return self::checks( $raw['data']['checks'] ?? null, $selected ?? self::SEO_FIELDS, false );
+			case 'npcink-abilities-toolkit/get-post':
+				return $this->detail( $args, $raw );
+			case 'npcink-abilities-toolkit/list-posts':
+			case 'npcink-abilities-toolkit/list-taxonomy-terms':
+				return $this->rows( $args, $raw );
+			case 'npcink-abilities-toolkit/list-post-types':
+			case 'npcink-abilities-toolkit/list-taxonomies':
+				$key   = isset( $args['object_type'] ) ? 'taxonomy' : 'post_type';
+				$names = array();
+				if ( ! is_array( $raw['items'] ?? null ) ) {
+					return array();
+				}
+				foreach ( $raw['items'] as $row ) {
+					if ( true === ( $row['public'] ?? false ) && is_string( $row[ $key ] ?? null ) && preg_match( '/^[a-z0-9_-]{1,32}$/D', $row[ $key ] ) ) {
+						$names[] = $row[ $key ];
+					}
+				}
+				return array(
+					'names'     => array_slice( $names, 0, 20 ),
+					'truncated' => count( $names ) > 20,
+				);
+			case 'npcink-abilities-toolkit/count-posts':
+			case 'npcink-abilities-toolkit/list-comments':
+			case 'npcink-abilities-toolkit/list-media':
+				return self::consistent_total( $raw ) ? array( 'total' => $raw['total'] ) : array();
+		}
+		$result = array();
+		foreach ( array_intersect( $fields, $selected ?? $fields ) as $field ) {
+			$value = $raw[ $field ] ?? null;
+			if ( 'available' !== $field && false === ( $raw['available'] ?? null ) ) {
+				$value = null;
+			}
+			if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_string( $value ) && in_array( $field, array( 'language', 'timezone', 'wp_version', 'wordpress_version', 'environment', 'php_version', 'memory_limit' ), true ) && preg_match( '~^[a-zA-Z0-9._+:/-]{1,48}$~D', $value ) ) ) {
+				$result[ $field ] = $value;
+			} else {
+				$result['unavailable_fields'][] = $field;
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Compare raw cardinality, not the rows left after projection. Count-only replies need no items.
+	 * @param array<string,mixed> $raw Local ability output.
+	 */
+	private static function consistent_total( array $raw ): bool {
+		return is_int( $raw['total'] ?? null ) && $raw['total'] >= 0
+			&& ( ! array_key_exists( 'items', $raw ) || ( is_array( $raw['items'] ) && count( $raw['items'] ) <= $raw['total'] ) );
+	}
+
+	/**
+	 * @param array<string,mixed> $args Public filters.
+	 * @param array<string,mixed> $raw Local page.
+	 * @return array<string,mixed>
+	 */
+	private function rows( array $args, array $raw ): array {
+		if ( ! is_array( $raw['items'] ?? null ) || ! self::consistent_total( $raw ) ) {
+			return array();
+		}
+		if ( isset( $args['body_contains'] ) ) {
+			return $this->matches( $args, $raw );
+		}
+		if ( isset( $args['group_by'] ) ) {
+			return $this->statistics( $args, $raw );
+		}
+		$fields = isset( $args['fields'] ) ? self::selection( $args ) : ( isset( $args['taxonomy'] ) ? self::TERM_FIELDS : array( 'title' ) );
+		if ( in_array( 'comment_count', $fields, true ) && ! current_user_can( 'moderate_comments' ) ) {
+			return array();
+		}
+		// WP_Query can skip found_posts when a page is beyond the last result.
+		if ( ! $raw['items'] && ( $args['page'] ?? 1 ) > 1 && ! isset( $args['taxonomy'] ) ) {
+			return array(
+				'page'               => $args['page'],
+				'items'              => array(),
+				'unavailable_fields' => array( 'total' ),
+			);
+		}
+		$items = array();
+		foreach ( array_slice( $raw['items'], 0, $args['per_page'] ?? 10 ) as $row ) {
+			$id = $row['id'] ?? 0;
+			if ( ! is_int( $id ) || $id < 1 ) {
+				continue;
+			}
+			if ( isset( $args['taxonomy'] ) ) {
+				if ( ! is_string( $row['name'] ?? null ) || ! is_int( $row['count'] ?? null ) ) {
+					continue;
+				}
+				$ref  = $args['taxonomy'] . '_ref_' . count( $this->references );
+				$item = array(
+					'name'  => $row['name'],
+					'count' => $row['count'],
+				);
+			} else {
+				if ( ! self::visible( $id ) || $args['post_type'] !== get_post_type( $id ) ) {
+					continue;
+				}
+				$post = get_post( $id );
+				// A second list of the same object must not reset its detail/continuation identity.
+				$ref = $this->article_references[ $id ] ?? null;
+				if ( null === $ref ) {
+					do {
+						$ref = 'post_' . ( $this->text_guard ? random_int( 100000000, 999999999 ) : count( $this->references ) );
+					} while ( isset( $this->references[ $ref ] ) );
+					if ( $this->text_guard ) {
+						$this->article_references[ $id ] = $ref;
+					}
+				}
+				$item = array(
+					'title'     => $post->post_title,
+					'published' => $post->post_date,
+					'modified'  => $post->post_modified,
+				);
+				if ( in_array( 'categories', $fields, true ) ) {
+					$categories = self::categories( $id );
+					if ( null === $categories ) {
+						return array();
+					}
+					$item['categories'] = array_values( $categories );
+				}
+				if ( in_array( 'comment_count', $fields, true ) ) {
+					if ( ! is_numeric( $post->comment_count ?? null ) ) {
+						return array();
+					}
+					$item['comment_count'] = (int) $post->comment_count;
+				}
+			}
+			$this->references[ $ref ] = $id;
+			$items[]                  = array( 'reference' => $ref ) + array_intersect_key( $item, array_flip( $fields ) );
+		}
+		return array(
+			'total'     => $raw['total'],
+			'page'      => $args['page'] ?? 1,
+			'items'     => $items,
+			'truncated' => count( $items ) < $raw['total'],
+		);
+	}
+
+	/** Extract text nodes only. Never render blocks, resolve bindings or expand shortcodes.
+	 *
+	 * @return array{raw:string, text:string}|null
+	 */
+	private static function static_markup( string $source ): ?array {
+		if ( ! class_exists( '\WP_HTML_Tag_Processor' ) ) {
+			return null;
+		}
+		$html = new \WP_HTML_Tag_Processor( $source );
+		$text = '';
+		$raw = '';
+		$stack = array();
+		while ( $html->next_token() ) {
+			$type = $html->get_token_type();
+			if ( '#comment' === $type ) {
+				// Do not read unknown/dynamic block fallbacks as public static text.
+				$comment = trim( $html->get_modifiable_text() );
+				if ( preg_match( '~^/?wp:~i', $comment ) ) {
+					if ( ! preg_match( '~^/?wp:(?:paragraph|heading|list|list-item|quote|verse|preformatted|image|group|columns?|table|code|separator)(?:\s+(\{[^<>]*\}))?$~iD', $comment, $block ) ) {
+						return null;
+					}
+					$attrs = json_decode( $block[1] ?? '{}', true, 16 );
+					if ( ! is_array( $attrs ) || array_intersect_key( $attrs, array_flip( array( 'metadata', 'bindings', 'visibility' ) ) ) ) {
+						return null;
+					}
+				}
+				continue;
+			}
+			if ( '#text' === $type ) {
+				$node = $html->get_modifiable_text();
+				$raw .= $node;
+				if ( ! $stack ) {
+					$text .= $node;
+				} elseif ( isset( $stack[ count( $stack ) - 1 ]['label'] ) ) {
+					$leaf = count( $stack ) - 1;
+					if ( isset( $stack[ $leaf ]['children'] ) && '' !== trim( $node ) ) {
+						return null; // The nested list would reorder following parent prose.
+					}
+					$stack[ $leaf ]['label'] .= str_replace( array( "\r", "\n" ), ' ', $node );
+				} elseif ( '' !== trim( $node ) ) {
+					return null;
+				}
+				continue;
+			}
+			if ( '#tag' !== $type ) {
+				return null;
+			}
+			$tag = $html->get_tag();
+			$inline = in_array( $tag, array( 'A', 'B', 'STRONG', 'EM', 'I', 'U', 'S', 'CODE', 'CITE', 'SUB', 'SUP', 'MARK', 'DEL', 'INS' ), true );
+			if ( ! $inline && ! in_array( $tag, array( 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'BR', 'HR', 'FIGURE', 'FIGCAPTION', 'IMG', 'DIV', 'TABLE', 'CAPTION', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD' ), true ) ) {
+				return null;
+			}
+			if ( ! $html->is_tag_closer() && 'IMG' !== $tag ) {
+				$allowed = match ( $tag ) {
+					'A' => array( 'href', 'target', 'rel', 'title', 'data-type', 'data-id' ),
+					'OL' => array( 'start', 'reversed', 'type' ),
+					'LI' => array( 'value' ),
+					'TH', 'TD' => array( 'scope', 'rowspan', 'colspan', 'data-align' ),
+					default => array(),
+				};
+				if ( array_diff( $html->get_attribute_names_with_prefix( '' ) ?? array(), $allowed, array( 'class', 'id' ) ) ) {
+					return null;
+				}
+				foreach ( $html->class_list() as $class ) {
+					if ( ! preg_match( '~^(?:wp-block-(?:heading|list|quote|image|preformatted|verse|table|group|columns?|code|separator)|wp-element-caption|has-text-align-(?:center|right|left)|has-fixed-layout|is-style-(?:stripes|plain)|align(?:left|center|right|wide|full|none)|size-[a-z0-9_-]+)$~D', $class ) ) {
+						return null;
+					}
+				}
+			}
+			if ( ! $inline ) {
+				$raw .= "\n";
+				if ( ! self::static_structure( $html, (string) $tag, $stack, $text ) ) {
+					return null;
+				}
+			}
+		}
+		return $stack || $html->paused_at_incomplete_token() ? null : array( 'raw' => $raw, 'text' => $text );
+	}
+
+	/** Project simple, balanced structures. Refuse layouts that require guessing the rendered reading order. */
+	private static function static_structure( \WP_HTML_Tag_Processor $html, string $tag, array &$stack, string &$text ): bool {
+		$parents = array(
+			'H1' => array( '' ), 'H2' => array( '' ), 'H3' => array( '' ), 'H4' => array( '' ), 'H5' => array( '' ), 'H6' => array( '' ),
+			'OL' => array( '', 'LI' ), 'UL' => array( '', 'LI' ), 'LI' => array( 'OL', 'UL' ),
+			'TABLE' => array( '' ), 'CAPTION' => array( 'TABLE' ), 'THEAD' => array( 'TABLE' ), 'TBODY' => array( 'TABLE' ), 'TFOOT' => array( 'TABLE' ),
+			'TR' => array( 'TABLE', 'THEAD', 'TBODY', 'TFOOT' ), 'TH' => array( 'TR' ), 'TD' => array( 'TR' ),
+		);
+		$top = count( $stack ) - 1;
+		if ( ! isset( $parents[ $tag ] ) ) {
+			if ( $stack ) {
+				if ( isset( $stack[ $top ]['label'] ) && ( 'BR' === $tag || ( 'P' === $tag && in_array( $stack[ $top ]['tag'], array( 'LI', 'TH', 'TD', 'CAPTION' ), true ) ) ) ) {
+					$stack[ $top ]['label'] .= "\n";
+					return true;
+				}
+				return false;
+			}
+			$text .= "\n";
+			return true;
+		}
+		if ( $html->is_tag_closer() ) {
+			if ( ( $stack[ $top ]['tag'] ?? '' ) !== $tag ) {
+				return false;
+			}
+			$frame = array_pop( $stack );
+			$label = '';
+			if ( isset( $frame['label'] ) ) {
+				$pieces = array_map( static fn( $line ) => trim( (string) preg_replace( '/\s+/u', ' ', $line ) ), explode( "\n", $frame['label'] ) );
+				$label = implode( ' ⏎ ', array_filter( $pieces, static fn( $line ) => '' !== $line ) );
+			}
+			switch ( $tag ) {
+				case 'LI':
+					$stack[ $top - 1 ]['items'][] = str_repeat( '↳ ', $stack[ $top - 1 ]['depth'] ) . $frame['marker'] . ' ' . $label . ( $frame['children'] ?? '' );
+					break;
+				case 'OL':
+				case 'UL':
+					$list = "\n" . implode( "\n\n", $frame['items'] ) . "\n";
+					if ( $stack ) {
+						$stack[ $top - 1 ]['children'] = ( $stack[ $top - 1 ]['children'] ?? '' ) . $list;
+					} else {
+						$text .= $list;
+					}
+					break;
+				case 'TH':
+				case 'TD':
+					$label = strtr( $label, array( '\\' => '\\\\', '|' => '\\|' ) );
+					$stack[ $top - 1 ]['cells'][] = 'TH' === $tag && '' !== $label ? '**' . $label . '**' : $label;
+					break;
+				case 'TR':
+					$width = count( $frame['cells'] );
+					if ( 0 === $width || ( isset( $stack[0]['width'] ) && $stack[0]['width'] !== $width ) ) {
+						return false;
+					}
+					$stack[0]['width'] = $width;
+					$text .= "\n| " . implode( ' | ', $frame['cells'] ) . " |\n";
+					break;
+				case 'CAPTION':
+					$text .= "\n" . $label . "\n";
+					break;
+				case 'TABLE':
+					return isset( $frame['width'] );
+				default:
+					if ( str_starts_with( $tag, 'H' ) ) {
+						$text .= "\n" . str_repeat( '#', (int) $tag[1] ) . ' ' . $label . "\n";
+					}
+			}
+			return true;
+		}
+		$parent = $stack[ $top ]['tag'] ?? '';
+		if ( ! in_array( $parent, $parents[ $tag ], true ) ) {
+			return false;
+		}
+		$frame = array( 'tag' => $tag );
+		if ( in_array( $tag, array( 'CAPTION', 'TH', 'TD', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6' ), true ) ) {
+			$frame['label'] = '';
+		}
+		if ( 'OL' === $tag || 'UL' === $tag ) {
+			$frame['depth'] = 'LI' === $parent ? $stack[ $top - 1 ]['depth'] + 1 : 0;
+			if ( $frame['depth'] >= 4 ) {
+				return false;
+			}
+			$frame['items'] = array();
+		}
+		if ( 'OL' === $tag ) {
+			$start = self::list_number( $html->get_attribute( 'start' ), 1 );
+			if ( null === $start || null !== $html->get_attribute( 'reversed' ) || ! in_array( $html->get_attribute( 'type' ), array( null, '1' ), true ) ) {
+				return false;
+			}
+			$frame['next'] = $start;
+		} elseif ( 'LI' === $tag ) {
+			$explicit = $html->get_attribute( 'value' );
+			$number = 'OL' === $parent ? self::list_number( $explicit, $stack[ $top ]['next'] ) : null;
+			if ( ( 'OL' === $parent && null === $number ) || ( 'UL' === $parent && null !== $explicit ) ) {
+				return false;
+			}
+			$frame['marker'] = null === $number ? '-' : $number . '.';
+			if ( null !== $number ) {
+				$stack[ $top ]['next'] = $number + 1;
+			}
+		} elseif ( 'TH' === $tag || 'TD' === $tag ) {
+			if ( ! in_array( $html->get_attribute( 'rowspan' ), array( null, '1' ), true ) || ! in_array( $html->get_attribute( 'colspan' ), array( null, '1' ), true ) || ! in_array( $html->get_attribute( 'scope' ), array( null, 'row', 'col' ), true ) || count( $stack[ $top ]['cells'] ) >= 40 ) {
+				return false;
+			}
+		} elseif ( 'TR' === $tag ) {
+			$frame['cells'] = array();
+			if ( 'TABLE' === $parent ) {
+				if ( ! in_array( $stack[0]['section'] ?? 0, array( 0, 1 ), true ) ) {
+					return false;
+				}
+				$stack[0]['section'] = 1;
+			}
+		} elseif ( 'TABLE' === $parent ) {
+			$section = array( 'CAPTION' => 0, 'THEAD' => 2, 'TBODY' => 3, 'TFOOT' => 4 )[ $tag ];
+			if ( ( $stack[0]['section'] ?? -1 ) >= $section || 1 === ( $stack[0]['section'] ?? -1 ) ) {
+				return false;
+			}
+			$stack[0]['section'] = $section;
+		}
+		$stack[] = $frame;
+		return true;
+	}
+
+	/** @param string|bool|null $value HTML attribute token. */
+	private static function list_number( $value, int $default ): ?int {
+		return null === $value ? $default : ( is_string( $value ) && preg_match( '/^-?[0-9]{1,6}$/D', $value ) ? (int) $value : null );
+	}
+
+	/** Check the whole static text, stripping only simple public-looking URL targets without visiting them. */
+	private function static_safe_text( string $text, string $omission ): ?string {
+		$bad = false;
+		$brackets = preg_replace_callback( '/\[([0-9]{1,9})\]/', static function ( array $match ) use ( &$bad ): string {
+			$bad = $bad || ( function_exists( 'shortcode_exists' ) && shortcode_exists( $match[1] ) );
+			return '';
+		}, $text );
+		if ( $bad || null === $brackets || str_contains( $brackets, '[' ) ) {
+			return null;
+		}
+		$urls = 0;
+		$text = preg_replace_callback( '~https?://[^\s<>"\'，。；、！？「」『』]+~iu', function ( array $match ) use ( &$bad, &$urls, $omission ): string {
+			// This pass may see the closing mark added by the table projector. The original
+			// visible text has already passed stricter URL checks without generated marks.
+			$target = '(URL omitted)' === $omission && str_ends_with( $match[0], '**' ) ? substr( $match[0], 0, -2 ) : $match[0];
+			$url = (string) preg_replace( '/[.,;:!?）)]+$/u', '', $target );
+			if ( ++$urls > 128 || ! preg_match( '~^https?://([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63})(/[a-z0-9._\~/-]*)?$~iD', $url, $parts )
+				|| preg_match( '~\.(?:local|internal|localhost|test)$~iD', $parts[1] )
+				|| preg_match( '~(?:^|[./_-])(?:token|secret|password|passwd|api[-_]?key|bearer|wp-admin|wp-login\.php|private|auth)(?:[./_-]|$)~i', $parts[1] . ( $parts[2] ?? '' ) )
+				|| ! ( $this->text_guard )( str_replace( '/', ' ', $parts[1] . ( $parts[2] ?? '' ) ) ) ) {
+				$bad = true;
+				return '';
+			}
+			return $omission . substr( $match[0], strlen( $url ) );
+		}, $text );
+		if ( $bad || null === $text ) {
+			return null;
+		}
+		$flat = preg_replace( '/\s+/u', ' ', $text );
+		return null !== $flat && ( $this->text_guard )( $flat ) ? $text : null;
+	}
+
+	private function plain( string $source, bool $preserve_lines = false, ?int &$text_chars = null ): ?string {
+		if ( ! $this->text_guard || strlen( $source ) > self::MAX_STATIC_BYTES || ! function_exists( 'mb_strlen' ) || ! preg_match( '//u', $source ) ) {
+			return null;
+		}
+		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
+		$raw = null === $markup ? null : $this->static_safe_text( $markup['raw'], ' ' );
+		if ( null === $raw ) {
+			return null;
+		}
+		$prose = trim( (string) preg_replace( '/\s+/u', ' ', $raw ) );
+		$text_chars = mb_strlen( $prose );
+		if ( ! $preserve_lines ) {
+			return $prose;
+		}
+		$text = $this->static_safe_text( $markup['text'], '(URL omitted)' );
+		if ( null === $text ) {
+			return null;
+		}
+		$lines = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );
+		return null !== $lines && strlen( $lines ) <= self::MAX_STATIC_BYTES && ( $this->text_guard )( $lines ) ? trim( $lines ) : null;
+	}
+
+	/** Local only. WordPress resolves the public destination, not the model. */
+	public function public_link( string $reference ): ?array {
+		$id = $this->references[ $reference ] ?? 0;
+		if ( ! $this->text_guard || ! str_starts_with( $reference, 'post_' ) || ! self::visible( $id ) ) {
+			return null;
+		}
+		return array(
+			'title' => sanitize_text_field( get_post( $id )->post_title ),
+			'url'   => home_url( '/?' . ( 'page' === get_post_type( $id ) ? 'page_id' : 'p' ) . '=' . $id ),
+		);
+	}
+
+	private function detail( array $args, array $raw ): array {
+		$id = $this->references[ $args['reference'] ] ?? 0;
+		if ( ! $this->text_guard || ! self::visible( $id ) || ( $raw['id'] ?? null ) !== $id || 'publish' !== ( $raw['status'] ?? '' ) || ( $raw['post_type'] ?? '' ) !== get_post_type( $id ) ) {
+			return array();
+		}
+		$post   = get_post( $id );
+		$fields = self::selection( $args + array( 'fields' => 'body' ) );
+		$text_chars = null;
+		$body   = array_intersect( $fields, array( 'body', 'text_chars' ) ) && ( $raw['content'] ?? null ) === $post->post_content ? $this->plain( $post->post_content, true, $text_chars ) : null;
+		$data   = array();
+		foreach ( $fields as $field ) {
+			$value = match ( $field ) {
+				'body' => $body,
+				'text_chars' => null !== $body ? $text_chars : null,
+				'manual_excerpt' => $this->plain( $post->post_excerpt ),
+				'comments_open' => comments_open( $id ),
+				'tags' => 'post' === $post->post_type ? self::categories( $id, 'post_tag' ) : null,
+				'link' => true,
+				default => null,
+			};
+			if ( null === $value || ( 'manual_excerpt' === $field && mb_strlen( $value ) > 600 ) ) {
+				$data['unavailable_fields'][] = $field;
+				continue;
+			}
+			if ( 'body' === $field ) {
+				$offset = $args['offset'] ?? 0;
+				$bytes  = strlen( $value );
+				if ( 0 < $offset && ( $offset >= $bytes || ( ord( $value[ $offset ] ) & 0xc0 ) === 0x80 ) ) {
+					$data['unavailable_fields'][] = 'body';
+					continue;
+				}
+				$data['body_offset'] = $offset;
+				$data['body_bytes']  = $bytes;
+				$value              = substr( $value, $offset );
+			}
+			$data[ $field ] = match ( $field ) {
+				'tags' => array_values( $value ),
+				default => $value,
+			};
+		}
+		return isset( $data['body'] ) ? self::limit_body( $data, self::MAX_STATIC_BYTES ) : $data;
+	}
+
+	/** Shorten already-authorized text without changing its cursor or splitting UTF-8. */
+	public static function limit_body( array $data, int $budget ): array {
+		$body = mb_strcut( $data['body'], 0, max( 0, $budget ), 'UTF-8' );
+		if ( '' === $body && '' !== $data['body'] ) {
+			unset( $data['body'], $data['body_offset'], $data['body_bytes'], $data['next_offset'] );
+			$data['unavailable_fields'][] = 'body';
+			$data['truncated'] = true;
+			return $data;
+		}
+		$data['body']      = $body;
+		$end               = $data['body_offset'] + strlen( $body );
+		$data['truncated'] = 0 !== $data['body_offset'] || $end < $data['body_bytes'];
+		if ( $end < $data['body_bytes'] ) {
+			$data['next_offset'] = $end;
+		} else {
+			unset( $data['next_offset'] );
+		}
+		return $data;
+	}
+
+	/** Match only readable static text in the bounded local window. Never query raw HTML. */
+	private function matches( array $args, array $raw ): array {
+		if ( ! $this->text_guard || ! current_user_can( 'manage_options' ) ) {
+			return array();
+		}
+		$checked = 0;
+		$matches = array();
+		$bytes   = 0;
+		foreach ( array_slice( $raw['items'], 0, 500 ) as $row ) {
+			$id = $row['id'] ?? null;
+			if ( ! is_int( $id ) || ! self::visible( $id ) || $args['post_type'] !== get_post_type( $id ) ) {
+				continue;
+			}
+			$body   = get_post( $id )->post_content;
+			$bytes += strlen( $body );
+			if ( $bytes > 4000000 ) {
+				break;
+			}
+			$text = $this->plain( $body );
+			if ( null !== $text ) {
+				++$checked;
+				if ( false !== mb_stripos( $text, $args['body_contains'] ) ) {
+					$matches[] = $row;
+				}
+			}
+		}
+		$limit = $args['per_page'] ?? 5;
+		unset( $args['body_contains'] );
+		$page = $this->rows( $args, array(
+			'total' => count( $matches ),
+			'items' => array_slice( $matches, ( ( $args['page'] ?? 1 ) - 1 ) * $limit, $limit ),
+		) );
+		if ( ! $page ) {
+			return array();
+		}
+		unset( $page['total'], $page['unavailable_fields'] );
+		// Unlike WP_Query, the local match window has a known size even past its last page.
+		$page['truncated'] = count( $page['items'] ) < count( $matches );
+		return $page + array(
+			'checked'        => $checked,
+			'matches'        => count( $matches ),
+			'scan_truncated' => $checked !== $raw['total'],
+		);
+	}
+
+	/** @return array<int,string>|null */
+	private static function categories( int $id, string $taxonomy = 'category' ): ?array {
+		$terms = get_the_terms( $id, $taxonomy );
+		if ( false === $terms ) {
+			return array();
+		}
+		if ( ! is_array( $terms ) || count( $terms ) > 30 ) {
+			return null;
+		}
+		$labels = array();
+		foreach ( $terms as $term ) {
+			$label = sanitize_text_field( $term->name );
+			if ( '' === $label || strlen( $label ) > 240 ) {
+				return null;
+			}
+			$labels[ $term->term_id ] = $label;
+		}
+		return $labels;
+	}
+
+	/**
+	 * Aggregate only visible objects. The query total and grouped window have different coverage.
+	 *
+	 * @param array<string,mixed> $args Validated filters.
+	 * @param array<string,mixed> $raw Local window.
+	 * @return array<string,mixed>
+	 */
+	private function statistics( array $args, array $raw ): array {
+		$metrics  = self::metrics( $args );
+		$comments = array( 'count' ) !== $metrics;
+		if ( ! $metrics || ! current_user_can( 'manage_options' ) || ( $comments && ! current_user_can( 'moderate_comments' ) ) ) {
+			return array();
+		}
+		if ( 'all' === $args['group_by'] && ! $comments ) {
+			return array( 'total' => $raw['total'] );
+		}
+		$groups   = array();
+		$included = 0;
+		foreach ( array_slice( $raw['items'], 0, 500 ) as $row ) {
+			$id = $row['id'] ?? null;
+			if ( ! is_int( $id ) || ! self::visible( $id ) || get_post_type( $id ) !== $args['post_type'] ) {
+				continue;
+			}
+			$post   = get_post( $id );
+			$labels = match ( $args['group_by'] ) {
+				'category' => self::categories( $id ),
+				'year' => array( substr( $post->post_date, 0, 4 ) ),
+				'month' => array( substr( $post->post_date, 0, 7 ) ),
+				'day' => array( substr( $post->post_date, 0, 10 ) ),
+				'post_type' => array( $args['post_type'] ),
+				'all' => array( 'all' ),
+				default => null,
+			};
+			if ( null === $labels || ( $comments && ! is_numeric( $post->comment_count ?? null ) ) ) {
+				return array();
+			}
+			++$included;
+			foreach ( $labels as $key => $label ) {
+				$bucket                        = 'category' === $args['group_by'] ? $key : $label;
+				$groups[ $bucket ]['label']    = $label;
+				$groups[ $bucket ]['values'][] = $comments ? (int) $post->comment_count : 1;
+			}
+		}
+		$rows = array();
+		foreach ( array_slice( $groups, 0, 30 ) as $group ) {
+			$values = $group['values'];
+			$row    = array(
+				'label' => $group['label'],
+				'n'     => count( $values ),
+			);
+			foreach ( $metrics as $metric ) {
+				$row[ $metric ] = match ( $metric ) {
+					'count' => $row['n'],
+					'sum_comments' => array_sum( $values ),
+					'avg_comments' => round( array_sum( $values ) / $row['n'], 4 ),
+					'min_comments' => min( $values ),
+					'max_comments' => max( $values ),
+					default => null,
+				};
+				if ( null === $row[ $metric ] ) {
+					return array();
+				}
+			}
+			$rows[] = $row;
+		}
+		return array(
+			'total'     => $raw['total'],
+			'included'  => $included,
+			'groups'    => $rows,
+			'truncated' => $included !== $raw['total'] || count( $groups ) > count( $rows ),
+		);
+	}
+}
