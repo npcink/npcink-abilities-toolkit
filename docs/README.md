@@ -163,3 +163,5 @@ cited for durable rules:
 
 Prefer adding focused docs to this guide instead of expanding the root README
 with every workflow detail.
+
+- [Smart Ask 只读投影与列表查询参数（开发试点）](smart-ask-projection.md)

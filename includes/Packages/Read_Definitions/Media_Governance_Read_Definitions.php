@@ -9,9 +9,7 @@ namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
 
 use Npcink_Abilities_Toolkit\Support\Cloud_Derivative_Artifact;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Provides media governance read ability definitions.
@@ -40,10 +38,10 @@ final class Media_Governance_Read_Definitions {
 						'date_from'         => array( 'type' => 'string' ),
 						'date_to'           => array( 'type' => 'string' ),
 						'has_empty_alt'     => array( 'type' => 'boolean', 'default' => false ),
-						'has_empty_caption' => array( 'type' => 'boolean', 'default' => false ),
+						'has_empty_caption' => array( 'type' => 'boolean', 'default' => false, 'description' => __( 'True selects attachments whose caption is empty after trimming ordinary spaces. Tabs and newlines are not trimmed. False does not filter.', 'npcink-abilities-toolkit' ) ),
 						'per_page'          => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 50, 'default' => 10 ),
 						'page'              => array( 'type' => 'integer', 'minimum' => 1, 'default' => 1 ),
-					),
+					) + Smart_Ask_Window::input_properties( true ),
 				),
 				'output_schema'    => array(
 					'type'       => 'object',
@@ -66,7 +64,7 @@ final class Media_Governance_Read_Definitions {
 								'required'   => array( 'id', 'url' ),
 							),
 						),
-					),
+					) + Smart_Ask_Window::output_properties( true ),
 					'required'   => array( 'total', 'items' ),
 				),
 				'execute_callback' => array( $callbacks, 'list_media' ),

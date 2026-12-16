@@ -21,10 +21,13 @@ trait Media_Read_Methods {
 	 * Lists media attachments.
 	 *
 	 * @param mixed $input Input args.
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function list_media( $input ) {
 		$input = is_array( $input ) ? $input : array();
+		if ( true === ( $input['evidence_window'] ?? false ) ) {
+			return Read_Definitions\Smart_Ask_Window::snapshot( true, $input );
+		}
 		$mime_type = sanitize_text_field( (string) ( $input['mime_type'] ?? '' ) );
 		$search = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
 		$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
@@ -54,42 +57,40 @@ trait Media_Read_Methods {
 			if ( '' !== $date_to ) {
 				$args['date_query']['before'] = $date_to;
 			}
-			}
+		}
 
-			if ( ! empty( $input['has_empty_alt'] ) ) {
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Optional bounded media audit filter for missing attachment alt text.
-				$args['meta_query'] = array();
-				$args['meta_query'][] = array(
-					'relation' => 'OR',
+		if ( ! empty( $input['has_empty_alt'] ) ) {
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Optional attachment alt audit.
+			$args['meta_query'] = array(
+				'relation' => 'OR',
 				array(
 					'key'     => '_wp_attachment_image_alt',
 					'compare' => 'NOT EXISTS',
 				),
 				array(
 					'key'     => '_wp_attachment_image_alt',
-					'value'   => '',
-					'compare' => '=',
-				),
-			);
-			}
-
-			if ( ! empty( $input['has_empty_caption'] ) ) {
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Optional bounded media audit filter for missing attachment metadata.
-				$args['meta_query'] = is_array( $args['meta_query'] ?? null ) ? $args['meta_query'] : array();
-				$args['meta_query'][] = array(
-					'relation' => 'OR',
-				array(
-					'key'     => '_wp_attachment_metadata',
-					'compare' => 'NOT EXISTS',
-				),
-				array(
-					'key'     => '_wp_attachment_metadata',
 					'value'   => '',
 					'compare' => '=',
 				),
 			);
 		}
-		$query = new \WP_Query( $args );
+
+		if ( ! empty( $input['has_empty_caption'] ) ) {
+			// Captions are attachment excerpts, not file metadata. Filter before counting/paging.
+			$query = new \WP_Query();
+			$empty_caption = static function ( string $where, \WP_Query $current ) use ( $query ): string {
+				global $wpdb;
+				return $current === $query ? $where . " AND LENGTH(TRIM({$wpdb->posts}.post_excerpt)) = 0" : $where;
+			};
+			add_filter( 'posts_where', $empty_caption, 10, 2 );
+			try {
+				$query->query( $args );
+			} finally {
+				remove_filter( 'posts_where', $empty_caption, 10 );
+			}
+		} else {
+			$query = new \WP_Query( $args );
+		}
 		$items = array();
 		foreach ( $query->posts as $post_id ) {
 			$post_id = absint( $post_id );

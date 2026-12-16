@@ -293,10 +293,45 @@ trait Post_Primitives_Read_Methods {
 	 */
 	public function list_posts( $input ) {
 		$input = is_array( $input ) ? $input : array();
+		if ( ! empty( $input['public_statistics_window'] ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_unsupported_post_window', __( 'The shared post list does not accept a statistics window.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
+		return $this->query_post_list( $input );
+	}
+
+	/**
+	 * Reads one local Smart Ask sample, never a registered ability or pageable cursor.
+	 *
+	 * @internal
+	 * @param array<string,mixed> $input Prepared public post-list filters.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function read_smart_ask_post_window( array $input ) {
+		if ( ! in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) || ! current_user_can( 'manage_options' ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_permission_denied', __( 'The local statistics window is not available.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
+		}
+		if ( true !== ( $input['public_titles_only'] ?? false ) || 1 !== ( $input['page'] ?? 1 ) || ! in_array( $input['post_type'] ?? '', array( 'post', 'page' ), true ) || isset( $input['public_statistics_window'] ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_unsupported_post_window', __( 'The local statistics window requires a public first-page post or page scope.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
+		}
+		$ability = wp_get_ability( 'npcink-abilities-toolkit/list-posts' );
+		if ( ! $ability || true !== rest_validate_value_from_schema( $input, $ability->get_input_schema(), 'arguments' ) || true !== $ability->check_permissions( $input ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_permission_denied', __( 'The local statistics window is not available.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
+		}
+		return $this->query_post_list( $input, true );
+	}
+
+	/**
+	 * Shares the post predicates and per-object authorization between the two readers.
+	 *
+	 * @param array<string,mixed> $input Post-list filters.
+	 * @param bool                $local_window Only the trusted local sampler sets this.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	private function query_post_list( array $input, bool $local_window = false ) {
 		$post_type = sanitize_key( (string) ( $input['post_type'] ?? 'post' ) );
 		$status_input = $input['status'] ?? $input['post_status'] ?? 'publish';
 		$search = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
-		$per_page = max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
+		$per_page = $local_window ? 500 : max( 1, min( 50, absint( $input['per_page'] ?? 10 ) ) );
 		$page = max( 1, absint( $input['page'] ?? 1 ) );
 		$author_id = absint( $input['author_id'] ?? 0 );
 		$orderby = sanitize_key( (string) ( $input['orderby'] ?? 'date' ) );
@@ -335,6 +370,13 @@ trait Post_Primitives_Read_Methods {
 			'fields'           => 'ids',
 			'suppress_filters' => false,
 		);
+		if ( true === ( $input['public_titles_only'] ?? false ) ) {
+			$args['orderby'] = array( $args['orderby'] => $order, 'ID' => $order );
+			$args['post_status']         = 'publish';
+			$args['has_password']        = false;
+			$args['ignore_sticky_posts'] = true;
+			$args['search_columns']      = array( 'post_title' );
+		}
 		if ( $author_id > 0 ) {
 			$args['author'] = $author_id;
 		}
@@ -372,12 +414,34 @@ trait Post_Primitives_Read_Methods {
 			);
 		}
 
+		if ( ! empty( $args['date_query'] ) && true === ( $input['public_titles_only'] ?? false ) ) {
+			foreach ( array_keys( $args['date_query'] ) as $index ) {
+				$args['date_query'][ $index ]['inclusive'] = true;
+			}
+		}
 		$query = new \WP_Query( $args );
+		if ( $local_window && $query->posts ) {
+			_prime_post_caches( $query->posts, true, false );
+		}
 		$items = array();
 		foreach ( $query->posts as $post_id ) {
 			$post_id = absint( $post_id );
 			$post = $post_id > 0 ? get_post( $post_id ) : null;
 			if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
+				continue;
+			}
+			if ( true === ( $input['public_titles_only'] ?? false ) ) {
+				// Never assemble author, excerpt or links for the restricted view.
+				if ( 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post ) && current_user_can( 'read_post', $post_id ) ) {
+					$items[] = array(
+						'id'        => $post_id,
+						'title'     => sanitize_text_field( $post->post_title ),
+						'status'    => 'publish',
+						'post_type' => $post->post_type,
+						'date'      => $post->post_date,
+						'modified'  => $post->post_modified,
+					);
+				}
 				continue;
 			}
 			$item_author_id = absint( $post->post_author ?? 0 );

@@ -279,6 +279,7 @@ final class Core_Read_Package {
 					'type'       => 'object',
 					'properties' => array(
 						'taxonomy'   => array( 'type' => 'string', 'default' => 'category' ),
+						'by_count_desc' => array( 'type' => 'boolean', 'default' => false ),
 						'search'     => array( 'type' => 'string' ),
 						'parent'     => array( 'type' => 'integer', 'minimum' => 0, 'description' => 'Omit for all levels, pass 0 for root terms, or pass a term ID for its direct children.' ),
 						'hide_empty' => array( 'type' => 'boolean', 'default' => false ),
@@ -359,7 +360,7 @@ final class Core_Read_Package {
 						'status'   => array( 'type' => 'string', 'default' => 'approve' ),
 						'per_page' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 50, 'default' => 10 ),
 						'page'     => array( 'type' => 'integer', 'minimum' => 1, 'default' => 1 ),
-					),
+					) + Read_Definitions\Smart_Ask_Window::input_properties( false ),
 				),
 				'output_schema'    => array(
 					'type'       => 'object',
@@ -383,7 +384,7 @@ final class Core_Read_Package {
 								'required'   => array( 'id', 'post_id' ),
 							),
 						),
-					),
+					) + Read_Definitions\Smart_Ask_Window::output_properties( false ),
 					'required'   => array( 'total', 'items' ),
 				),
 				'execute_callback' => array( $this, 'list_comments' ),

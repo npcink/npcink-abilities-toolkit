@@ -585,6 +585,7 @@ final class Core_WordPress_Read_Definitions {
 					'properties' => array(
 						'post_type' => array( 'type' => 'string', 'default' => 'post' ),
 						'status'    => array( 'type' => 'string', 'default' => 'publish' ),
+						'public_titles_only' => array( 'type' => 'boolean', 'default' => false ),
 						'search'    => array( 'type' => 'string' ),
 						'author_id' => array( 'type' => 'integer', 'minimum' => 1 ),
 						'taxonomy'  => array( 'type' => 'string' ),

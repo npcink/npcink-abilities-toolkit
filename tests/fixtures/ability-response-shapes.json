@@ -896,6 +896,8 @@
         },
         "npcink-abilities-toolkit/list-comments": {
             "keys": [
+                "evidence_rows",
+                "evidence_population",
                 "total",
                 "page",
                 "per_page",
@@ -906,6 +908,8 @@
         },
         "npcink-abilities-toolkit/list-media": {
             "keys": [
+                "evidence_rows",
+                "evidence_population",
                 "total",
                 "page",
                 "per_page",
