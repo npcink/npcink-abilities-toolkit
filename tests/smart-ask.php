@@ -277,6 +277,10 @@ if ( $mb ) {
 		expect_projection( array( 'body' ) === $partial['unavailable_fields'] && true === $partial['link'] && false === $partial['comments_open'] && '作者原摘' === $partial['manual_excerpt'], 'Missing text never erases sibling fields in either order' );
 	}
 	expect_projection( ! isset( $text->project( $detail, $first + array( 'offset' => 12000 ), $local + array( 'content' => 'old snapshot' ) )['body'] ), 'Continuation cannot splice different article snapshots' );
+	$post->post_content = str_repeat( '雪', 10000 ) . "\n\n末尾唯一事实。";
+	$fresh = $local + array( 'content' => $post->post_content );
+	$changed = $text->project( $detail, $first + array( 'offset' => $a['next_offset'], 'fields' => 'body,comments_open' ), $fresh );
+	expect_projection( ! isset( $changed['body'] ) && array( 'body' ) === $changed['unavailable_fields'] && false === $changed['comments_open'], 'A fresh matching raw response cannot continue a different snapshot of the same byte length' );
 	$post->post_content = str_repeat( '雨', 40000 );
 	$limit = $text->project( $detail, $first, $local + array( 'content' => $post->post_content ) );
 	expect_projection( 120000 === $limit['body_bytes'] && $limit['body'] === $post->post_content && ! $limit['truncated'], 'The full safe static size ceiling is available to host budgeting' );

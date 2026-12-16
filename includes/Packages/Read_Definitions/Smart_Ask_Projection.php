@@ -32,6 +32,8 @@ final class Smart_Ask_Projection {
 	private array $references = array();
 	private array $article_types = array();
 	private array $article_references = array();
+	/** @var array<string,string> Normalized body hashes, local to this projection instance. */
+	private array $body_snapshots = array();
 
 	private ?Smart_Ask_Window $window = null;
 
@@ -1073,6 +1075,14 @@ final class Smart_Ask_Projection {
 			if ( 'body' === $field ) {
 				$offset = $args['offset'] ?? 0;
 				$bytes  = strlen( $value );
+				// The host validates its issued cursor after packing. Bind the bytes it addresses here.
+				$snapshot = hash( 'sha256', $value );
+				if ( 0 === $offset ) {
+					$this->body_snapshots[ $args['reference'] ] = $snapshot;
+				} elseif ( ( $this->body_snapshots[ $args['reference'] ] ?? null ) !== $snapshot ) {
+					$data['unavailable_fields'][] = 'body';
+					continue;
+				}
 				if ( 0 < $offset && ( $offset >= $bytes || ( ord( $value[ $offset ] ) & 0xc0 ) === 0x80 ) ) {
 					$data['unavailable_fields'][] = 'body';
 					continue;
