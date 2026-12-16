@@ -96,6 +96,14 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 	}
 } )();
 
+// The light profile intentionally exposes core_wordpress_read only.
+if ( 'light_core_read' === $npcink_abilities_toolkit_smoke_profile ) {
+	npcink_abilities_toolkit_smoke_assert(
+		! wp_has_ability( 'npcink-abilities-toolkit/list-media' ),
+		'Light profile does not expose the optional media reader.'
+	);
+	return;
+}
 ( static function () {
 	global $wpdb;
 	$assert  = 'npcink_abilities_toolkit_smoke_assert';
