@@ -39,7 +39,7 @@ final class Smart_Ask_Window {
 			'to' => array( 'type' => 'string' ),
 			'has_empty_alt' => array( 'type' => 'boolean' ),
 			'has_empty_caption' => array( 'type' => 'boolean' ),
-		) : array( 'status' => array( 'type' => 'string', 'enum' => array( 'approve', 'hold' ) ) );
+		) : array( 'status' => array( 'type' => 'string', 'enum' => array( 'approve', 'hold' ) ), 'post_type' => array( 'type' => 'string', 'enum' => array( 'post', 'page' ) ) );
 		return array( 'type' => 'object', 'additionalProperties' => false, 'required' => array( 'mode' ), 'properties' => $properties );
 	}
 
@@ -77,13 +77,13 @@ final class Smart_Ask_Window {
 		return in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) && current_user_can( 'manage_options' ) && current_user_can( $media ? 'upload_files' : 'moderate_comments' );
 	}
 
-	private static function eligible( int $id, bool $media ): bool {
+	private static function eligible( int $id, bool $media, ?string $type = null ): bool {
 		$post = $id > 0 ? get_post( $id ) : null;
 		if ( ! $post || '' !== $post->post_password || ! current_user_can( 'read_post', $id ) || ! current_user_can( 'edit_post', $id ) ) {
 			return false;
 		}
 		if ( ! $media ) {
-			return in_array( $post->post_type, array( 'post', 'page' ), true ) && 'publish' === $post->post_status && is_post_publicly_viewable( $post );
+			return in_array( $post->post_type, array( 'post', 'page' ), true ) && ( null === $type || $type === $post->post_type ) && 'publish' === $post->post_status && is_post_publicly_viewable( $post );
 		}
 		return 'attachment' === $post->post_type && 'inherit' === $post->post_status && str_starts_with( $post->post_mime_type, 'image/' ) && ( 0 === $post->post_parent || self::eligible( $post->post_parent, false ) );
 	}
@@ -98,7 +98,8 @@ final class Smart_Ask_Window {
 			return $invalid;
 		}
 		$id = $args['object_id'] ?? 0;
-		if ( $id && ! self::eligible( $id, $media ) ) {
+		$type = $args['post_type'] ?? null;
+		if ( $id && ! self::eligible( $id, $media, $type ) ) {
 			return $invalid;
 		}
 		$deadline = microtime( true ) + self::AUTH_SECONDS;
@@ -137,6 +138,10 @@ final class Smart_Ask_Window {
 			// Group in SQL. Never select comment IDs, authors or text. With a target only its comments join.
 			$where = "c.comment_approved = %s AND p.post_status = 'publish' AND p.post_type IN ('post','page') AND LENGTH(p.post_password) = 0";
 			$params[] = 'hold' === ( $args['status'] ?? 'approve' ) ? '0' : '1';
+			if ( null !== $type ) {
+				$where .= ' AND p.post_type = %s';
+				$params[] = $type;
+			}
 			if ( $id ) {
 				$where .= ' AND c.comment_post_ID = %d';
 				$params[] = $id;
@@ -173,7 +178,7 @@ final class Smart_Ask_Window {
 			try {
 				foreach ( $chunk as $index => $record ) {
 					$key = (int) $record['id'];
-					if ( microtime( true ) >= $deadline || memory_get_usage() > $memory_limit || ! self::eligible( $key, $media ) || ( $media && ! self::date( (string) $record['day'] ) ) ) {
+					if ( microtime( true ) >= $deadline || memory_get_usage() > $memory_limit || ! self::eligible( $key, $media, $type ) || ( $media && ! self::date( (string) $record['day'] ) ) ) {
 						return $invalid;
 					}
 					$increment = $media ? 1 : (int) $record['n'];
@@ -226,7 +231,7 @@ final class Smart_Ask_Window {
 		$mode = $args['mode'] ?? null;
 		$schema = self::query_schema( $media );
 		$key = $internal ? 'object_id' : 'reference';
-		$keys = $media ? array( 'mode', 'mime_type', 'from', 'to', 'has_empty_alt', 'has_empty_caption' ) : array( 'mode', 'status' );
+		$keys = $media ? array( 'mode', 'mime_type', 'from', 'to', 'has_empty_alt', 'has_empty_caption' ) : array( 'mode', 'status', 'post_type' );
 		if ( 'detail' === $mode && $media ) {
 			$keys = array( 'mode', $key );
 			if ( ! isset( $args[ $key ] ) ) {
@@ -249,16 +254,28 @@ final class Smart_Ask_Window {
 		return ( $args['from'] ?? '' ) <= ( $args['to'] ?? '9999-12-31' );
 	}
 
-	public function prepare( bool $media, array $args ): ?array {
+	/** $listed_id is host-only, resolved by the current projection; never a wire argument. */
+	public function prepare( bool $media, array $args, ?int $listed_id = null, bool &$unavailable = false ): ?array {
 		if ( ! self::valid( $media, $args, false ) ) {
 			return null;
 		}
 		if ( isset( $args['reference'] ) ) {
 			$handle = $this->handles[ $args['reference'] ] ?? null;
-			if ( ! $handle || $handle['media'] !== $media ) {
+			if ( $handle && $handle['media'] !== $media ) {
 				return null;
 			}
-			$args['object_id'] = $handle['id'];
+			$id = $handle['id'] ?? ( ! $media && 'count' === $args['mode'] ? $listed_id : null );
+			if ( null === $id ) {
+				return null;
+			}
+			if ( ! self::allowed( $media ) || ! self::eligible( $id, $media ) || ( ! $media && $handle && $handle['type'] !== get_post_type( $id ) ) ) {
+				$unavailable = true;
+				return null;
+			}
+			if ( isset( $args['post_type'] ) && ! self::eligible( $id, $media, $args['post_type'] ) ) {
+				return null;
+			}
+			$args['object_id'] = $id;
 			unset( $args['reference'] );
 		}
 		ksort( $args );
@@ -278,21 +295,21 @@ final class Smart_Ask_Window {
 		// Alphabetic handles avoid accidental phone-number redaction in the host.
 		$ref = strtr( bin2hex( random_bytes( 12 ) ), '0123456789', 'ghijklmnop' );
 		$number = count( $this->handles ) + 1;
-		$this->handles[ $ref ] = compact( 'id', 'media', 'number' );
+		$this->handles[ $ref ] = compact( 'id', 'media', 'number' ) + array( 'type' => get_post_type( $id ) );
 		return compact( 'number' ) + array( 'reference' => $ref );
 	}
 
 	/** Local REST decoration only, never a tool message or persisted continuation. */
 	public function location( string $reference ): ?array {
 		$row = $this->handles[ $reference ] ?? null;
-		if ( ! $row || ! self::allowed( $row['media'] ) || ! self::eligible( $row['id'], $row['media'] ) ) {
+		if ( ! $row || ! self::allowed( $row['media'] ) || ! self::eligible( $row['id'], $row['media'] ) || ( ! $row['media'] && $row['type'] !== get_post_type( $row['id'] ) ) ) {
 			return null;
 		}
 		return array( 'number' => $row['number'], 'title' => sanitize_text_field( (string) get_the_title( $row['id'] ) ), 'url' => admin_url( 'post.php?post=' . $row['id'] . '&action=edit' ) );
 	}
 
-	public function project( bool $media, array $args, array $raw ): array {
-		$input = $this->prepare( $media, $args );
+	public function project( bool $media, array $args, array $raw, ?int $listed_id = null ): array {
+		$input = $this->prepare( $media, $args, $listed_id );
 		$source = $raw['evidence_rows'] ?? null;
 		$population = $raw['evidence_population'] ?? null;
 		$total = $raw['total'] ?? null;
@@ -302,7 +319,8 @@ final class Smart_Ask_Window {
 		$matched = $population['matched_rows'];
 		$filters = $input['evidence_query'];
 		$target = $filters['object_id'] ?? null;
-		if ( null !== $target && ! self::eligible( $target, $media ) ) {
+		$type = $filters['post_type'] ?? null;
+		if ( null !== $target && ! self::eligible( $target, $media, $type ) ) {
 			return array();
 		}
 		unset( $filters['mode'], $filters['page'], $filters['per_page'] );
@@ -332,7 +350,7 @@ final class Smart_Ask_Window {
 		$checked = array();
 		foreach ( $source as $row ) {
 			$id = $row['id'] ?? null;
-			if ( ! is_int( $id ) || isset( $checked[ $id ] ) || ( null !== $target && $target !== $id ) || ! self::eligible( $id, $media ) ) {
+			if ( ! is_int( $id ) || isset( $checked[ $id ] ) || ( null !== $target && $target !== $id ) || ! self::eligible( $id, $media, $type ) ) {
 				return array();
 			}
 			unset( $row['id'] );

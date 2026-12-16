@@ -389,6 +389,30 @@ expect_projection( ! $scoped->project( $comments, $grouped, window_page( 5, 2, $
 foreach ( array( array( 'total' => 2 ), array( 'evidence_rows' => array_fill( 0, 201, array( 'id' => 1, 'count' => 1 ) ) ), array( 'evidence_rows' => array( array( 'id' => 1, 'count' => 2 ), array( 'id' => 1, 'count' => 2 ) ) ) ) as $bad ) {
 	expect_projection( ! $scoped->project( $comments, $grouped, $bad + $pending_rows ), 'Reject incomplete or duplicated counts' );
 }
+
+$issued = $scoped->project( $prefix . 'list-posts', array( 'post_type' => 'post' ), array( 'total' => 1, 'items' => array( array( 'id' => 1 ) ) ) );
+$post_ref = $issued['items'][0]['reference'];
+$by_article = array( 'mode' => 'count', 'reference' => $post_ref, 'status' => 'hold', 'post_type' => 'post' );
+expect_projection( array( 'mode' => 'count', 'object_id' => 1, 'post_type' => 'post', 'status' => 'hold' ) === $scoped->prepare( $comments, $by_article )['evidence_query'], 'Explicit count accepts an issued article reference' );
+expect_projection( array( 'total' => 1 ) === $scoped->project( $comments, $by_article, window_page( 1, 1, array() ) ), 'An authorized bound article has its own exact total' );
+expect_projection( 1 === $scoped->prepare( $comments, array( 'reference' => $post_ref, 'status' => 'hold' ) )['post_id'], 'Omitted mode retains legacy input' );
+expect_projection( null === $scoped->prepare( $comments, array( 'post_type' => 'post' ), $issue ) && str_contains( $issue, 'explicit mode' ), 'Post type never falls back to an unfiltered legacy count' );
+expect_projection( null === $scoped->prepare( $comments, array_replace( $by_article, array( 'post_type' => 'page' ) ), $issue ) && str_contains( $issue, 'must match' ), 'A narrower type cannot redefine an article reference' );
+expect_projection( null === Smart_Ask_Projection::with_queries( static fn( $s ) => true )->prepare( $comments, $by_article ), 'Stale article handle fails closed' );
+$local_window = $unavailable = false;
+$GLOBALS['posts'][5]->post_type = 'page';
+expect_projection( ! $scoped->project( $comments, $grouped + array( 'post_type' => 'post' ), $pending_rows ), 'A wrong-type row cannot back an exact total or ranking' );
+expect_projection( null === $scoped->prepare( $comments, $follow, $issue, $local_window, $unavailable ) && $unavailable, 'Retyped parent invalidates a previously issued group handle' );
+$GLOBALS['posts'][5]->post_type = 'post';
+$GLOBALS['posts'][1]->post_type = 'page';
+expect_projection( null === $scoped->prepare( $comments, array( 'reference' => $post_ref ), $issue, $local_window, $unavailable ) && $unavailable && null === $scoped->prepare( $comments, $by_article, $issue, $local_window, $unavailable ), 'Retyping invalidates the article reference with explicit and omitted mode' );
+expect_projection( ! $scoped->project( $comments, array( 'reference' => $post_ref ), array( 'total' => 0, 'items' => array() ) ), 'If the type changed after execute, even a raw legacy zero is unavailable' );
+$GLOBALS['posts'][1]->post_type = 'post';
+$GLOBALS['posts'][1]->post_password = 'protected';
+expect_projection( null === $scoped->prepare( $comments, $by_article, $issue, $local_window, $unavailable ) && $unavailable && ! $scoped->project( $comments, $by_article, window_page( 0, 0, array() ) ), 'Lost visibility is unavailable, never zero or safe correction' );
+$GLOBALS['posts'][1]->post_password = '';
+$term_meaning = Smart_Ask_Projection::meaning( $prefix . 'list-taxonomy-terms', array( 'taxonomy' => 'category' ), array( 'total' => 1 ) );
+expect_projection( str_contains( $term_meaning['count'], 'Not a public article or date-window total' ) && 'exact_for_filter' === $term_meaning['total'], 'Association counts and filtered term cardinality have separate meanings' );
 $GLOBALS['denied'] = 'moderate_comments';
 expect_projection( ! $scoped->project( $comments, $grouped, $pending_rows ), 'Review permission rechecked' );
 unset( $GLOBALS['denied'] );

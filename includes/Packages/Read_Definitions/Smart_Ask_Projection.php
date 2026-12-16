@@ -30,6 +30,7 @@ final class Smart_Ask_Projection {
 
 	/** @var array<string,int> Request-local object handles, never accepted from a prior request. */
 	private array $references = array();
+	private array $article_types = array();
 	private array $article_references = array();
 
 	private ?Smart_Ask_Window $window = null;
@@ -113,7 +114,7 @@ final class Smart_Ask_Projection {
 				return self::spec( 'Public taxonomy identifiers attached to a content type.', array( 'object_type' => $type ), 'object_type' );
 			case 'npcink-abilities-toolkit/list-taxonomy-terms':
 				return self::spec(
-					'Categories or tags, name & WP associated counts (may overlap); highest counts first, includes empty terms.',
+					'Categories or tags; name and WordPress association count (may overlap). Not a public password-free article or date-filtered count. Highest count first; includes empty terms.',
 					array(
 						'taxonomy'   => array( 'category', 'post_tag' ),
 						'search'     => 'Term name keywords',
@@ -124,8 +125,8 @@ final class Smart_Ask_Projection {
 				);
 			case 'npcink-abilities-toolkit/list-comments':
 				if ( $queries && $public_text ) {
-					return self::spec( 'Omit mode for the legacy total (optionally a list_posts reference). For public password-free posts/pages, use mode=count for totals or mode=group to rank parents. Group already returns the total; do not count it again. Only group takes page, per_page or order (asc/desc; default 5/page, desc). hold=pending, approve=approved (default). To check a known parent, use count with its current group reference, not another group read or get_post.', array(
-						'mode' => array( 'count', 'group' ), 'status' => array( 'approve', 'hold' ), 'reference' => 'Current parent handle; no raw ID',
+					return self::spec( 'Omit mode for the legacy total (optionally a list_posts reference). For public password-free posts/pages, use mode=count for totals or mode=group to rank parents. Group already returns the total; do not count it again. Only group takes page, per_page or order (asc/desc; default 5/page, desc). hold=pending, approve=approved (default). Set post_type=post or page to restrict count/group before ranking; omit for both. To check one parent use count with its current list_posts or comment group reference, not get_post.', array(
+						'mode' => array( 'count', 'group' ), 'status' => array( 'approve', 'hold' ), 'reference' => 'Current parent handle; no raw ID', 'post_type' => $type,
 					) + $window );
 				}
 				return $public_text ? self::spec(
@@ -253,8 +254,9 @@ final class Smart_Ask_Projection {
 	 * @param bool $post_window Host-only dispatch decision, never a registered ability argument.
 	 * @return array<string,mixed>|null
 	 */
-	public function prepare( string $name, array $args, string &$issue = '', bool &$post_window = false ): ?array {
+	public function prepare( string $name, array $args, string &$issue = '', bool &$post_window = false, bool &$unavailable = false ): ?array {
 		$issue       = '';
+		$unavailable = false;
 		$post_window = false;
 		$sample      = false;
 		$schema = self::policy( $name, null !== $this->text_guard, null !== $this->window )['parameters'] ?? null;
@@ -277,13 +279,19 @@ final class Smart_Ask_Projection {
 		}
 		if ( $this->window && in_array( $name, array( 'npcink-abilities-toolkit/list-comments', 'npcink-abilities-toolkit/list-media' ), true ) ) {
 			if ( isset( $args['mode'] ) ) {
-				$input = $this->window->prepare( 'npcink-abilities-toolkit/list-media' === $name, $args );
-				if ( null === $input ) {
-					$issue = 'Use list/group for pagination. For a known object, use its current image handle with detail or its current parent handle with count. Keep the requested scope.';
+				$media = 'npcink-abilities-toolkit/list-media' === $name;
+				$listed = $media ? null : $this->listed_id( $args );
+				if ( null !== $listed && ( $this->article_types[ $args['reference'] ] ?? null ) !== get_post_type( $listed ) ) {
+					$unavailable = true;
+					return null;
+				}
+				$input = $this->window->prepare( $media, $args, $listed, $unavailable );
+				if ( null === $input && ! $unavailable ) {
+					$issue = $media ? 'Use count/list for inclusive upload days; only list can page or sort. Detail takes only a current image reference.' : 'Use count with a current list_posts or comment group reference for one parent. Only group can page or sort; post_type must match the requested parent type.';
 				}
 				return $input;
 			}
-			if ( array_intersect( array_keys( $args ), array( 'from', 'to', 'page', 'per_page', 'order' ) ) || ( 'npcink-abilities-toolkit/list-media' === $name && isset( $args['reference'] ) ) ) {
+			if ( array_intersect( array_keys( $args ), array( 'from', 'to', 'page', 'per_page', 'order', 'post_type' ) ) || ( 'npcink-abilities-toolkit/list-media' === $name && isset( $args['reference'] ) ) ) {
 				$issue = 'Choose an explicit mode for scoped filters or paging.';
 				return null;
 			}
@@ -344,7 +352,12 @@ final class Smart_Ask_Projection {
 		}
 		if ( isset( $args['reference'] ) ) {
 			$id = $this->references[ $args['reference'] ] ?? 0;
+			if ( $this->window && isset( $this->article_types[ $args['reference'] ] ) && $this->article_types[ $args['reference'] ] !== get_post_type( $id ) ) {
+				$unavailable = true;
+				return null;
+			}
 			if ( ! preg_match( '/^post_[0-9]+$/D', $args['reference'] ) || ! self::visible( $id ) ) {
+				$unavailable = $id > 0 && ! self::visible( $id );
 				$issue = 'Use a current visible list_posts reference; do not guess IDs.';
 				return null;
 			}
@@ -445,6 +458,12 @@ final class Smart_Ask_Projection {
 		return $args;
 	}
 
+	/** Only the current list projection resolves article handles, never incoming IDs. */
+	private function listed_id( array $args ): ?int {
+		$reference = $args['reference'] ?? '';
+		return preg_match( '/^post_[0-9]+$/D', $reference ) ? ( $this->references[ $reference ] ?? null ) : null;
+	}
+
 	/**
 	 * Coverage is about completeness, not what the observation proves.
 	 *
@@ -463,7 +482,7 @@ final class Smart_Ask_Projection {
 			$media = 'npcink-abilities-toolkit/list-media' === $name;
 			return array(
 				'kind' => $media ? 'editable_images_unattached_or_public_parent' : 'moderated_public_posts_and_pages',
-				'scope' => $media ? 'attachment parent is not proof of use' : 'status: ' . ( $args['status'] ?? 'approve' ) . '; total counts comments, matched_rows counts parents',
+				'scope' => $media ? 'attachment parent is not proof of use' : 'status: ' . ( $args['status'] ?? 'approve' ) . '; parents: ' . ( $args['post_type'] ?? 'post and page' ) . '; public without password; total counts comments, matched_rows counts parents',
 				'window' => 'total if present is exact for filter; coverage refers to returned rows; numbers identify local links',
 			);
 		}
@@ -482,6 +501,9 @@ final class Smart_Ask_Projection {
 			'kind'    => $kind,
 			'history' => 'not_observed',
 		);
+		if ( 'npcink-abilities-toolkit/list-taxonomy-terms' === $name ) {
+			$meaning['count'] = 'WordPress term associations; may include password-protected or other objects. Not a public article or date-window total; do not subtract.';
+		}
 		if ( isset( $data['total'] ) ) {
 			$meaning['total'] = 'exact_for_filter';
 		}
@@ -578,7 +600,8 @@ final class Smart_Ask_Projection {
 			if ( ! $this->window || ! isset( $args['mode'] ) || null === $this->prepare( $name, $args ) ) {
 				return array();
 			}
-			return $this->window->project( 'npcink-abilities-toolkit/list-media' === $name, $args, $raw );
+			$media = 'npcink-abilities-toolkit/list-media' === $name;
+			return $this->window->project( $media, $args, $raw, $media ? null : $this->listed_id( $args ) );
 		}
 		$fields   = array();
 		$selected = isset( $args['fields'] ) ? self::selection( $args ) : null;
@@ -629,8 +652,12 @@ final class Smart_Ask_Projection {
 					'names'     => array_slice( $names, 0, 20 ),
 					'truncated' => count( $names ) > 20,
 				);
-			case 'npcink-abilities-toolkit/count-posts':
 			case 'npcink-abilities-toolkit/list-comments':
+				if ( $this->window && isset( $args['reference'] ) && ( ! current_user_can( 'moderate_comments' ) || null === $this->prepare( $name, $args ) ) ) {
+					return array();
+				}
+				return self::consistent_total( $raw ) ? array( 'total' => $raw['total'] ) : array();
+			case 'npcink-abilities-toolkit/count-posts':
 			case 'npcink-abilities-toolkit/list-media':
 				return self::consistent_total( $raw ) ? array( 'total' => $raw['total'] ) : array();
 		}
@@ -733,6 +760,7 @@ final class Smart_Ask_Projection {
 					}
 					$item['comment_count'] = (int) $post->comment_count;
 				}
+				$this->article_types[ $ref ] = $post->post_type;
 			}
 			$this->references[ $ref ] = $id;
 			$items[]                  = array( 'reference' => $ref ) + array_intersect_key( $item, array_flip( $fields ) );
