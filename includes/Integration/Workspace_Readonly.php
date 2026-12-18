@@ -141,7 +141,19 @@ final class Workspace_Readonly {
 		if ( ! is_array( $raw ) ) {
 			return $error;
 		}
+		// Source hooks can change visibility or invalidate the turn after permission checks.
+		if ( 'check-post' === $key ) {
+			$current = $this->prepare( $key, $args );
+			if ( ! $current || $current[1] !== $input || $current[3] !== $projection ) {
+				return $error;
+			}
+		}
 		$result = $projection->project( $ability->get_name(), $filters, $raw );
+		if ( 'list-posts' === $key && isset( $result['items'] ) && count( $result['items'] ) !== count( $raw['items'] ) ) {
+			// A source total that includes rejected rows is not a public count.
+			unset( $result['total'], $result['truncated'] );
+			$result['unavailable_fields'] = array( 'total' );
+		}
 		foreach ( $result['items'] ?? array() as $index => $row ) {
 			$field = 'list-terms' === $key ? 'name' : 'title';
 			if ( ! is_string( $row[ $field ] ?? null ) ) {

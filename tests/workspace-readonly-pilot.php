@@ -83,6 +83,10 @@ $posts[2] = clone $posts[1];
 $posts[2]->post_password = 'protected';
 $posts[3] = clone $posts[1];
 $posts[3]->post_status = 'draft';
+$posts[4] = clone $posts[1];
+$posts[4]->post_status = 'private';
+$posts[1]->post_content = 'PRIVATE';
+$posts[1]->post_author = 99;
 $calls = array();
 foreach ( array( 'list-posts', 'get-article-publish-preflight-context', 'list-taxonomy-terms' ) as $source ) {
 	wp_register_ability( 'npcink-abilities-toolkit/' . $source, array(
@@ -91,9 +95,10 @@ foreach ( array( 'list-posts', 'get-article-publish-preflight-context', 'list-ta
 		'permission_callback' => static function ( $input ) { $GLOBALS['checked'] = $input; return current_user_can( 'source' ); },
 		'execute_callback' => static function ( $input ) use ( $source ) {
 			$GLOBALS['calls'][] = $input;
-			if ( 'list-posts' === $source ) return array( 'items' => array( array( 'id' => 1, 'body' => 'PRIVATE' ), array( 'id' => 2 ), array( 'id' => 3 ) ), 'total' => 3 );
-			if ( 'list-taxonomy-terms' === $source ) return array( 'items' => array( array( 'id' => 8, 'name' => 'Garden', 'count' => 3, 'description' => 'PRIVATE' ) ), 'total' => 1 );
-			$rows = array_map( static fn( $k ) => array( 'key' => $k, 'status' => 'pass' ), array( 'excerpt', 'featured_media', 'categories', 'title' ) );
+			if ( 'list-posts' === $source ) return array( 'items' => array( array( 'id' => 1, 'title' => 'PRIVATE', 'body' => 'PRIVATE', 'author' => 99 ), array( 'id' => 2 ), array( 'id' => 3 ), array( 'id' => 4 ) ), 'total' => 4 );
+			if ( 'list-taxonomy-terms' === $source ) return array( 'items' => array( array( 'id' => 8, 'name' => 'Garden', 'count' => 3, 'description' => 'PRIVATE', 'user_email' => 'PRIVATE' ) ), 'total' => 1 );
+			if ( isset( $GLOBALS['during_check'] ) ) ( $GLOBALS['during_check'] )();
+			$rows = array_map( static fn( $k ) => array( 'key' => $k, 'status' => 'pass', 'message' => 'PRIVATE' ), array( 'excerpt', 'featured_media', 'categories', 'title', 'content', 'author' ) );
 			return array( 'success' => true, 'data' => array( 'publishing_checklist' => array( 'post_id' => 1, 'checks' => $rows ) ) );
 		},
 	) );
@@ -126,10 +131,24 @@ verify_read( $before === $calls[0] && $before['public_titles_only'] && 'post' ==
 verify_read( 1 === count( $page['items'] ) && array( 'reference', 'title', 'published', 'modified' ) === array_keys( $page['items'][0] ), 'public fields only' );
 $ref = array( 'reference' => $page['items'][0]['reference'] );
 verify_read( preflight_read( $check, $ref ) && array( 'post_id' => 1 ) === $checked, 'check permission on resolved object' );
-verify_read( array( 'excerpt', 'featured_media', 'categories' ) === array_keys( $check->execute( $ref ) ), 'check projection' );
-$posts[1]->post_password = 'changed';
-verify_read( is_wp_error( $check->execute( $ref ) ), 'visibility changed after preflight' );
-$posts[1]->post_password = '';
+verify_read( array(
+	'excerpt' => array( 'present' => true ),
+	'featured_media' => array( 'assigned' => true ),
+	'categories' => array( 'assigned' => true ),
+) === $check->execute( $ref ), 'only presence flags, no content or user details' );
+foreach ( array( array( 'post_status', 'private' ), array( 'post_status', 'draft' ), array( 'post_password', '0' ) ) as [ $field, $value ] ) {
+	$original = $posts[1]->$field;
+	$before_calls = count( $calls );
+	$posts[1]->$field = $value;
+	verify_read( ! preflight_read( $check, $ref ) && is_wp_error( $check->execute( $ref ) ) && count( $calls ) === $before_calls, 'deny stale reference before source: ' . $value );
+	$posts[1]->$field = $original;
+	$during_check = static function () use ( $field, $value ) { $GLOBALS['posts'][1]->$field = $value; };
+	verify_read( is_wp_error( $check->execute( $ref ) ) && count( $calls ) === $before_calls + 1, 'deny visibility change during source: ' . $value );
+	unset( $during_check );
+	$posts[1]->$field = $original;
+}
+verify_read( 'Public' === $page['items'][0]['title'] && ! str_contains( json_encode( $page ), 'PRIVATE' ), 'use public post title only' );
+verify_read( ! array_key_exists( 'total', $page ) && ! array_key_exists( 'truncated', $page ), 'filtered rows cannot leak through counts' );
 $filter = array( 'date_after' => '2026-01-01', 'date_before' => '2026-01-31', 'orderby' => 'modified' );
 verify_read( preflight_read( $list, $filter ), 'date filter' );
 $before = $checked;
