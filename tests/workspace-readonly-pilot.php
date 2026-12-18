@@ -26,11 +26,27 @@ function wp_get_ability( $name ) { return $GLOBALS['registry'][ $name ]; }
 function wp_register_ability( $name, $args ) { return $GLOBALS['registry'][ $name ] = new WP_Ability( $name, $args ); }
 function current_user_can( $cap ) { return $cap !== ( $GLOBALS['denied'] ?? '' ); }
 function wp_get_environment_type() { return $GLOBALS['env'] ?? 'local'; }
-function get_current_blog_id() { return 1; }
-function get_current_user_id() { return 9; }
+function get_current_blog_id() { return $GLOBALS['blog'] ?? 1; }
+function get_current_user_id() { return $GLOBALS['user'] ?? 9; }
 function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? null; }
 function get_post_type( $id ) { return get_post( $id )->post_type; }
 function is_post_publicly_viewable( $post ) { return true; }
+require dirname( __DIR__ ) . '/includes/Integration/Workspace_Public_Read_Policy.php';
+#[AllowDynamicProperties]
+class WP_Post {}
+class WP_Block_Type_Registry {
+	static function get_instance() { return new self(); }
+	function get_registered( $name ) { return null; }
+}
+if ( $parser = getenv( 'WORKSPACE_PARSER' ) ) {
+	foreach ( array( 'html-api/class-wp-html-span', 'class-wp-block-processor', 'class-wp-block-parser' ) as $file ) require "$parser/$file.php";
+}
+function parse_blocks( $s ) {
+	if ( class_exists( 'WP_Block_Parser' ) ) return ( new WP_Block_Parser() )->parse( $s );
+	return array_map( static fn( $part ) => array( 'blockName' => 'fallback' === $part ? 'core/query' : null, 'innerContent' => array( $part ) ), preg_split( '/<!--.*?-->/', $s ) );
+}
+function get_permalink( $post ) { return 'https://example.test/?p=' . $post->ID; }
+function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function get_taxonomy( $name ) { return (object) array( 'public' => true, 'cap' => (object) array( 'manage_terms' => 'term_permission' ) ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function wp_html_excerpt( $s, $length ) { return substr( $s, 0, $length ); }
@@ -78,16 +94,60 @@ $pilot->boot();
 verify_read( empty( $hooks ), 'local only' );
 $env = 'local';
 $pilot->boot();
-$posts[1] = (object) array( 'post_type' => 'post', 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Public', 'post_date' => '2026-01-01 12:00:00', 'post_modified' => '2026-02-01 12:00:00' );
+verify_read( null === apply_filters( 'npcink_workspace_public_read_policy', null ), 'second opt-in required' );
+define( 'NPCINK_WORKSPACE_PUBLIC_READS', true );
+$policy = apply_filters( 'npcink_workspace_public_read_policy', null );
+verify_read( is_object( $policy ) && $policy === apply_filters( 'npcink_workspace_public_read_policy', null ), 'shared policy object' );
+verify_read( $policy->allows( 'ai/search-content', array( 'post_type' => array( 'post', 'page' ), 'per_page' => 5 ) ), 'search bounds' );
+foreach ( array( array(), array( 'post_type' => array( 'post', 'attachment' ) ), array( 'post_type' => array( 'post' ), 'status' => array( 'draft' ) ), array( 'post_type' => array( 'post' ), 'per_page' => 6 ), array( 'post_type' => array( 'post' ), 'excerpt' => true ) ) as $bad_policy_args ) { verify_read( ! $policy->allows( 'ai/search-content', $bad_policy_args ), 'reject search bounds' ); }
+verify_read( ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'body requires current search' );
+$posts[1] = new WP_Post();
+foreach ( array( 'ID' => 1, 'post_type' => 'post', 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Public', 'post_date' => '2026-01-01 12:00:00', 'post_modified' => '2026-02-01 12:00:00' ) as $field => $value ) $posts[1]->$field = $value;
+$posts[1]->post_content = '<p>Hello <strong>public</strong></p><!-- wp:query -->fallback<!-- /wp:query --><!-- wp:paragraph -->Keep<!-- /wp:paragraph -->';
 $posts[2] = clone $posts[1];
+$posts[2]->ID = 2;
 $posts[2]->post_password = 'protected';
 $posts[3] = clone $posts[1];
+$posts[3]->ID = 3;
 $posts[3]->post_status = 'draft';
 $posts[4] = clone $posts[1];
+$posts[4]->ID = 4;
 $posts[4]->post_status = 'private';
-$posts[1]->post_content = 'PRIVATE';
+
 $posts[1]->post_author = 99;
 $calls = array();
+$search_projection = $policy->project( 'ai/search-content', array( 'results' => array( array( 'id' => 1, 'title' => 'untrusted', 'excerpt' => 'do not use' ), array( 'id' => 2, 'title' => 'hidden' ), array( 'id' => 3, 'title' => 'draft' ) ) ) );
+verify_read( array( array( 'id' => 1, 'title' => 'Public', 'link' => 'https://example.test/?p=1' ) ) === $search_projection['results'], 'public search projection' );
+verify_read( $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'searched body id' );
+$body_projection = $policy->project( 'ai/read-content-bodies', array( 'posts' => array( array( 'id' => 1, 'content' => 'untrusted', 'truncated' => false ), array( 'id' => 2, 'content' => 'hidden', 'truncated' => false ) ) ) );
+verify_read( 1 === count( $body_projection['posts'] ) && 'Hello public Keep' === $body_projection['posts'][0]['content'], 'static body projection' );
+$body = 'ai/read-content-bodies';
+$one = array( 'ids' => array( 1 ) );
+foreach ( array( array(), array( 1, 1 ), array( '1' ), array( 2 ), array( 1, 2, 3 ) ) as $ids ) verify_read( ! $policy->allows( $body, array( 'ids' => $ids ) ), 'deny invalid ids' );
+verify_read( ! $policy->allows( $body, $one + array( 'raw' => true ) ), 'no raw' );
+$native = array( 'posts' => array( array( 'id' => 1 ) ) );
+foreach ( array( '[unknown]secret[/unknown]', '<script>secret</script>', '<style>secret</style>', '<div hidden>secret</div>', '&#91;hidden&#93;secret', '<!--[if IE]>secret<![endif]-->' ) as $unsafe ) {
+	$posts[1]->post_content = $unsafe;
+	verify_read( array() === $policy->project( $body, $native )['posts'], 'unsafe markup omitted' );
+}
+$posts[1]->post_content = str_repeat( '好', 3001 );
+$long = $policy->project( $body, $native )['posts'][0];
+verify_read( $long['truncated'] && str_repeat( '好', 3000 ) === $long['content'], 'character limit' );
+$posts[1]->post_content = 'PRIVATE';
+$posts[1]->post_password = '0';
+verify_read( ! $policy->allows( $body, $one ) && array( 'posts' => array() ) === $policy->project( $body, $native ), 'recheck protection' );
+$posts[1]->post_password = '';
+foreach ( array( 'user', 'blog' ) as $scope ) {
+	$GLOBALS[ $scope ] = 22;
+	verify_read( ! $policy->allows( $body, $one ), 'scope isolation' );
+	unset( $GLOBALS[ $scope ] );
+	$policy->project( 'ai/search-content', $search_projection );
+}
+apply_filters( 'wpai_workspace_tool_candidates', null );
+verify_read( ! $policy->allows( $body, $one ), 'no reference after selector' );
+$denied = 'manage_options';
+verify_read( null === apply_filters( 'npcink_workspace_public_read_policy', null ) && null === $policy->project( $body, $native ), 'deny retained policy' );
+$denied = '';
 foreach ( array( 'list-posts', 'get-article-publish-preflight-context', 'list-taxonomy-terms' ) as $source ) {
 	wp_register_ability( 'npcink-abilities-toolkit/' . $source, array(
 		'label' => $source, 'description' => $source, 'category' => 'data', 'input_schema' => array( 'type' => 'object' ),

@@ -14,6 +14,7 @@ final class Workspace_Readonly {
 	);
 	private ?Smart_Ask_Projection $projection = null;
 	private string $scope = '';
+	private ?Workspace_Public_Read_Policy $public_policy = null;
 
 	private function enabled(): bool {
 		return defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT && 'local' === wp_get_environment_type();
@@ -26,8 +27,16 @@ final class Workspace_Readonly {
 			return;
 		}
 		add_action( 'wp_abilities_api_init', array( $this, 'register' ), 20 );
+		add_filter( 'npcink_workspace_public_read_policy', function () {
+			if ( ! Workspace_Public_Read_Policy::enabled() ) {
+				$this->public_policy?->reset();
+				return null;
+			}
+			return $this->public_policy ??= new Workspace_Public_Read_Policy();
+		} );
 		// Install before lazy registry initialization, even on the first selector call.
 		add_filter( 'wpai_workspace_tool_candidates', function ( $candidates ) {
+			$this->public_policy?->reset();
 			if ( function_exists( 'wp_has_ability' ) && is_array( $candidates ) && $this->enabled() && current_user_can( 'manage_options' ) ) {
 				// The selector builds the tool set before the turn's resolver loop.
 				$this->projection = null;
