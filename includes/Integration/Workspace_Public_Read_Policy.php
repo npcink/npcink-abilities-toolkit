@@ -40,9 +40,9 @@ final class Workspace_Public_Read_Policy {
 				&& in_array( $args['post_type'] ?? null, array( array( 'post' ), array( 'page' ), array( 'post', 'page' ), array( 'page', 'post' ) ), true )
 				&& array( 'publish' ) === $args['status']
 				&& is_int( $args['per_page'] ) && $args['per_page'] >= 1 && $args['per_page'] <= 5
-				&& is_int( $args['page'] ) && $args['page'] >= 1
+				&& is_int( $args['page'] ) && $args['page'] >= 1 && $args['page'] <= 100
 				&& in_array( $args['orderby'], array( 'date', 'relevance' ), true )
-				&& ( ! array_key_exists( 'search', $args ) || ( is_string( $args['search'] ) && '' !== trim( $args['search'] ) ) );
+				&& ( ! array_key_exists( 'search', $args ) || ( is_string( $args['search'] ) && strlen( $args['search'] ) <= 512 && '' !== trim( $args['search'] ) ) );
 		}
 		$ids = $args['ids'] ?? null;
 		if ( self::BODY !== $ability || array( 'ids' ) !== array_keys( $args ) || ! is_array( $ids ) || ! $ids || count( $ids ) > 2 || array_values( $ids ) !== $ids ) {

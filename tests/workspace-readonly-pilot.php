@@ -99,6 +99,10 @@ define( 'NPCINK_WORKSPACE_PUBLIC_READS', true );
 $policy = apply_filters( 'npcink_workspace_public_read_policy', null );
 verify_read( is_object( $policy ) && $policy === apply_filters( 'npcink_workspace_public_read_policy', null ), 'shared policy object' );
 verify_read( $policy->allows( 'ai/search-content', array( 'post_type' => array( 'post', 'page' ), 'per_page' => 5 ) ), 'search bounds' );
+$bounded = array( 'post_type' => array( 'post' ), 'page' => 100, 'search' => str_repeat( 'a', 512 ) );
+verify_read( $policy->allows( 'ai/search-content', $bounded ), 'allow bounded search' );
+verify_read( ! $policy->allows( 'ai/search-content', array( 'page' => 101 ) + $bounded ), 'reject deep offset' );
+verify_read( ! $policy->allows( 'ai/search-content', array( 'search' => str_repeat( 'a', 513 ) ) + $bounded ), 'reject oversized search' );
 foreach ( array( array(), array( 'post_type' => array( 'post', 'attachment' ) ), array( 'post_type' => array( 'post' ), 'status' => array( 'draft' ) ), array( 'post_type' => array( 'post' ), 'per_page' => 6 ), array( 'post_type' => array( 'post' ), 'excerpt' => true ) ) as $bad_policy_args ) { verify_read( ! $policy->allows( 'ai/search-content', $bad_policy_args ), 'reject search bounds' ); }
 verify_read( ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'body requires current search' );
 $posts[1] = new WP_Post();
