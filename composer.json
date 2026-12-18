@@ -101,6 +101,7 @@
     ],
     "test:temporary-media-backup": "@php tests/temporary-media-backup-behavior.php",
     "test:all": [
+      "@php tests/workspace-readonly-pilot.php",
       "@php tests/smart-ask.php",
       "@test:temporary-media-backup",
       "@validate:composer",

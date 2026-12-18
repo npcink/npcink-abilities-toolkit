@@ -151,6 +151,9 @@ final class Plugin {
 		$this->load_textdomain();
 		if ( function_exists( 'add_action' ) ) {
 			Security\Article_Trash_Guard::register();
+			if ( defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT ) {
+				( new Integration\Workspace_Readonly() )->boot();
+			}
 			add_action( 'rest_api_init', array( $this, 'boot_runtime_packages' ), 0 );
 			add_action( 'rest_api_init', array( new Contract_Controller(), 'register_routes' ) );
 		}
