@@ -840,7 +840,7 @@ final class Smart_Ask_Projection {
 					'TH', 'TD' => array( 'scope', 'rowspan', 'colspan', 'data-align' ),
 					default => array(),
 				};
-				if ( array_diff( $html->get_attribute_names_with_prefix( '' ) ?? array(), $allowed, array( 'class', 'id' ) ) ) {
+				if ( array_diff( $html->get_attribute_names_with_prefix( '' ) ?? array(), $allowed, array( 'class', 'id', 'aria-label' ) ) ) {
 					return null;
 				}
 				foreach ( $html->class_list() as $class ) {
@@ -1029,7 +1029,7 @@ final class Smart_Ask_Projection {
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
 		if ( null === $markup && $preserve_lines ) {
-			$prose_blocks = Public_Static_Text::prose_blocks( $source );
+			$prose_blocks = Public_Static_Text::prose_blocks( $source, static fn( string $block ): bool => null !== self::static_markup( $block ) );
 			if ( null !== $prose_blocks ) {
 				$partial = true;
 				$markup = self::static_markup( $prose_blocks );
