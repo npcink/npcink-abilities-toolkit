@@ -138,7 +138,7 @@ final class Workspace_Public_Read_Policy {
 			return null;
 		}
 		$text = preg_replace( '/\s+/u', ' ', $text );
-		return is_string( $text ) ? trim( $text ) : null;
+		return is_string( $text ) && ( ! $partial || '' !== trim( $text ) ) ? trim( $text ) : null;
 	}
 
 	/** Drop entire dynamic/unknown subtrees, including fallback HTML and bound placeholders. */

@@ -141,7 +141,7 @@ $native = array( 'posts' => array( array( 'id' => 1 ) ) );
 $posts[1]->post_content = '甲 [1, 2] <!-- wp:shortcode -->[b2_insert_post id=&quot;https://example.org/42%22]<!-- /wp:shortcode --> 乙';
 $card = $policy->project( $body, $native )['posts'][0];
 verify_read( '甲 [1, 2] 乙' === $card['content'] && $card['truncated'], 'Keep prose, omit card and mark partial' );
-foreach ( array( '[42]', '甲 [content_hide]secret[/content_hide]', '[b2_insert_post id=2]secret[/b2_insert_post]', '[zrz_insert_post id=2]', '[unknown]secret[/unknown]', '<script>secret</script>', '<style>secret</style>', '<div hidden>secret</div>', '&#91;hidden&#93;secret', '<!--[if IE]>secret<![endif]-->' ) as $unsafe ) {
+foreach ( array( '<p>[b2_insert_post id=2]</p>', '[42]', '甲 [content_hide]secret[/content_hide]', '[b2_insert_post id=2]secret[/b2_insert_post]', '[zrz_insert_post id=2]', '[unknown]secret[/unknown]', '<script>secret</script>', '<style>secret</style>', '<div hidden>secret</div>', '&#91;hidden&#93;secret', '<!--[if IE]>secret<![endif]-->' ) as $unsafe ) {
 	$posts[1]->post_content = $unsafe;
 	verify_read( array() === $policy->project( $body, $native )['posts'], 'unsafe markup omitted' );
 }

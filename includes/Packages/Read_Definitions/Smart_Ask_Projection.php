@@ -1024,7 +1024,7 @@ final class Smart_Ask_Projection {
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
 		$raw = null === $markup ? null : $this->static_safe_text( $markup['raw'], ' ' );
-		if ( null === $raw ) {
+		if ( null === $raw || ( $partial && '' === trim( $raw ) ) ) {
 			return null;
 		}
 		$prose = trim( (string) preg_replace( '/\s+/u', ' ', $raw ) );
