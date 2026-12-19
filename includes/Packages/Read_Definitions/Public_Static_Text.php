@@ -25,7 +25,7 @@ final class Public_Static_Text {
 
 	/** Retry only canonical block documents. Never render, resolve references or unwrap a subtree. */
 	public static function prose_blocks( string $source ): ?string {
-		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) || ! method_exists( '\WP_HTML_Processor', 'get_breadcrumbs' ) || ! str_contains( $source, '<!-- wp:' )
+		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) || ! class_exists( '\WP_HTML_Processor' ) || ! str_contains( $source, '<!-- wp:' )
 			|| strlen( $source ) > self::MAX_BYTES || substr_count( $source, '<!--' ) > 1000
 			|| ! self::literal_brackets( $source )
 			|| 0 !== preg_match( '~<(?:script|style|template|iframe|object|embed|noscript)\b|\b(?:hidden|aria-hidden|on[a-z]+|style)\s*=~i', $source ) ) {
