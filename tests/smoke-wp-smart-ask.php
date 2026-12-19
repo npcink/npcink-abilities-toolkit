@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 
 ( static function () {
 	$assert = 'npcink_abilities_toolkit_smoke_assert';
-	$body   = '<!-- wp:group --><div class="wp-block-group"><h2 id="piano">钢琴</h2><p class="has-text-align-center">分<a target="_blank" href="https://example.invalid/" rel="noopener">声部</a></p></div><!-- /wp:group -->'
+	$body   = '<!-- wp:group --><div class="wp-block-group"><h2 id="piano">钢琴</h2><p class="has-text-align-center has-pale-pink-background-color has-background">分<a target="_blank" href="https://example.invalid/" rel="noopener">声部</a></p></div><!-- /wp:group -->'
 		. '<!-- wp:table --><figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td>松树</td><td>海边</td></tr></tbody></table></figure><!-- /wp:table -->';
 	$id = wp_insert_post( array(
 		'post_type'    => 'page',

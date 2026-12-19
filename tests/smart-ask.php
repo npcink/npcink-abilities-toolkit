@@ -246,6 +246,8 @@ if ( $mb ) {
 	if ( $has_html ) {
 		expect_projection( '## 标题 配图' === preg_replace( '/\s+/u', ' ', $image['body'] ) && str_contains( $image['body'], "\n" ), 'Common image and heading blocks do not leak attributes or imply image understanding' );
 		foreach ( array(
+			'<!-- wp:paragraph {"align":"center","backgroundColor":"pale-pink"} --><p class="has-text-align-center has-pale-pink-background-color has-background">松树</p><!-- /wp:paragraph -->' => '松树',
+			'<p>松树</p><p class="has-background has-vivid-purple-background-color">海边</p>' => '松树 海边',
 			'<h2 id="chapter" class="wp-block-heading">松树</h2><p>海边</p>' => array( '松树 海边', '## 松树 海边' ),
 			'<p class="has-text-align-center">松<a href="https://private.invalid/" target="_blank" rel="noopener noreferrer">树</a></p>' => '松树',
 			'<!-- wp:table --><figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td>松树</td><td>海边</td></tr></tbody></table></figure><!-- /wp:table -->' => array( '松树 海边', '| 松树 | 海边 |' ),
@@ -289,7 +291,7 @@ if ( $mb ) {
 } else {
 	expect_projection( ! isset( $value['body'] ), 'No byte-sliced body when multibyte support is unavailable' );
 }
-foreach ( array( '<script>松树</script>', '<a hidden href="#">松树</a>', '<div class="wp-block-group hidden">松树</div>', '<p style="display:none">松树</p>', '<div aria-hidden="true">松树</div>', '<!-- wp:paragraph {"metadata":{"bindings":{}}} --><p>松树</p>', '<!-- wp:block {"ref":42} /--><p>松树</p>', '<p>松树</p><div', '<p>松树&#91;private&#93;</p>', '<p>松树a<sup>&#64;</sup>b.invalid</p>', '[private]松树[/private]', '<p hidden>松树</p>', '<!-- wp:private -->松树<!-- /wp:private -->', str_repeat( 'x', 50000 ) . 'a&#64;b.invalid 松树', str_repeat( 'x', 120001 ) ) as $unsafe ) {
+foreach ( array( '<p class="has-background has-private-background-color">松树</p>', '<p class="has-background hidden">松树</p>', '<p class="has-pale-pink-background-color has-background" hidden>松树</p>', '<script>松树</script>', '<a hidden href="#">松树</a>', '<div class="wp-block-group hidden">松树</div>', '<p style="display:none">松树</p>', '<div aria-hidden="true">松树</div>', '<!-- wp:paragraph {"metadata":{"bindings":{}}} --><p>松树</p>', '<!-- wp:block {"ref":42} /--><p>松树</p>', '<p>松树</p><div', '<p>松树&#91;private&#93;</p>', '<p>松树a<sup>&#64;</sup>b.invalid</p>', '[private]松树[/private]', '<p hidden>松树</p>', '<!-- wp:private -->松树<!-- /wp:private -->', str_repeat( 'x', 50000 ) . 'a&#64;b.invalid 松树', str_repeat( 'x', 120001 ) ) as $unsafe ) {
 	$post->post_content = $unsafe;
 	$blocked = $text->project( $detail, $first, $local + array( 'content' => $unsafe ) );
 	expect_projection( ! isset( $blocked['body'] ) && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Same whole-field privacy checks for detail and search' );
