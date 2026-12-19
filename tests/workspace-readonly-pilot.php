@@ -153,6 +153,8 @@ if ( class_exists( 'WP_Block_Parser' ) ) {
 	$heading = $policy->project( $body, $native )['posts'][0];
 	verify_read( '标题' === $heading['content'] && $heading['truncated'], 'retain plain heading but not custom attributes' );
 }
+$posts[1]->post_content = "<a>甲</a><a href = '/secret' title='hidden metadata'>乙</a>";
+verify_read( '甲乙' === $policy->project( $body, $native )['posts'][0]['content'], 'plain and single-quoted anchor labels' );
 $posts[1]->post_content = str_repeat( '好', 3001 );
 $long = $policy->project( $body, $native )['posts'][0];
 verify_read( $long['truncated'] && str_repeat( '好', 3000 ) === $long['content'], 'character limit' );
