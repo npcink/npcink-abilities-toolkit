@@ -255,13 +255,17 @@ if ( $mb ) {
 	$post->post_content = 'PRIVATE SOURCE';
 	$fixture = json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<article><p>[legacy] 公开</p><p>正文</p></article>' ) ) );
 	expect_projection( "[legacy] 公开\n正文" === $text->project( $detail, $first, $local )['body'], 'Use rendered public text, not raw source or shortcode rules' );
+	$original_fixture = $fixture;
+	$fixture = str_replace( '[legacy]', 'x@example.org https://example.org 192.0.2.1 /etc/demo/', $fixture );
+	expect_projection( str_contains( $text->project( $detail, $first, $local )['body'], 'x@example.org https://example.org 192.0.2.1 /etc/demo/' ), 'Public REST prose is not reclassified by keyword' );
+	$fixture = $original_fixture;
 	$origin = 'https://site.invalid.evil';
 	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Foreign endpoint rejected before HTTP' );
 	unset( $origin );
 	$code = 403;
 	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'REST denial cannot fall back to raw' );
 	unset( $code );
-	foreach ( array( 'invalid', str_repeat( ' ', 1048577 ) . $fixture, str_replace( 'false', 'true', $fixture ), str_replace( '"id":1', '"id":5', $fixture ), str_replace( '[legacy]', 'x@example.org', $fixture ) ) as $fixture ) {
+	foreach ( array( 'invalid', str_repeat( ' ', 1048577 ) . $fixture, str_replace( 'false', 'true', $fixture ), str_replace( '"id":1', '"id":5', $fixture ) ) as $fixture ) {
 		expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Invalid or guarded REST response' );
 	}
 	unset( $fixture );

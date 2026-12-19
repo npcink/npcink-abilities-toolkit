@@ -43,7 +43,7 @@
 默认构造和 `policy($name)` 仍不允许 `get-post` 或正文检索。仅授权出站的宿主同时选择 `policy($name, true)` 和 `with_public_text($whole_field_guard)`。先以 `effective_scope()` 展开收窄范围的缺省值，再比较类型；`prepare()` 独立执行同一规则。宿主仍须逐次验证后台权限、注册、能力输入、能力权限和原始输出。这里不接受任意 ID 或 URL，不执行短代码、区块渲染、`the_content` 或索引。公开状态无法验证第三方会员插件的前台显示规则，禁止据此直接接通真实站点。
 
 - 只在此模式用随机的本次引用关联 `get-post`。按需选择 `body`（默认）、`text_chars`、`manual_excerpt`、`comments_open`、`tags` 或 `link`。重新验证可见性和能力结果 id、类型、状态。`manual_excerpt` 用 `post_excerpt`，不使用能力的自动截断 `excerpt`。`comments_open` 是 WordPress 当前判断，不保证特定访客能提交。`public_link()` 只供宿主在本地展示。
-- `body`、`text_chars` 只从同站 Core `wp/v2/posts/{id}` 或 `pages/{id}` 匿名 GET 的 `context=view`、`content.rendered` 获取。不传用户凭据、不跟随跳转；只接受 200、同一 ID、明确未受保护的正文。5 秒、1 MiB 是请求预算，不是字数截断。去 HTML、整理空白并移除网址，保留链接文字。出站检查或请求失败时只标记相关字段不可用。传输按 UTF-8 字节分段，按返回的 `next_offset` 续读并复核正文摘要。
+- `body`、`text_chars` 只从同站 Core `wp/v2/posts/{id}` 或 `pages/{id}` 匿名 GET 的 `context=view`、`content.rendered` 获取。不传用户凭据、不跟随跳转；只接受 200、同一 ID、明确未受保护的正文。5 秒、1 MiB 是请求预算，不是字数截断。去 HTML、整理空白，保留公开文本及 HTTP(S) 链接目标，不访问链接。仅此来源的正文不再经通用敏感词检查。请求失败时只标记相关字段不可用。传输按 UTF-8 字节分段，按返回的 `next_offset` 续读并复核正文摘要。
 - `list-posts.body_contains` 复用公开窗口，不直接对原始 HTML 做 SQL 搜索。按原排序、日期、分类等先取最多 500 个候选，再在本地检查至多 4,000,000 源字节，按同一静态文本规则不分大小写匹配字面串，再分页。`scan_truncated` 表示候选是否全部检查，`truncated` 独立表示本页是否未列全已知命中（包括超过末页的空页；零命中则为 false）。`checked/matches/scan_truncated` 不等于 `total`，无分组，不能由样本零匹配推断全站零匹配。`search` 仍只筛选标题。宿主缓存键须区分正文条件、页号、页长及正文续读位置。
 - `list-comments` 在此模式可选 `hold`（待审）或默认 `approve`（已批准），仍需评论审核权限，只给合计。`list-media` 在此模式缺 ALT 缺省限定图片，显式非图片拒绝；`false` 是不筛选，并非相反条件。**共用 v1 纠错**：`has_empty_caption=true` 按附件 `post_excerpt` 去除两端普通空格后是否为空判断，不再误用 `_wp_attachment_metadata`。共享 raw 分页与 Smart Ask 专用授权窗是两套计数语义；见 [媒体能力合同](media-ability-contract-evolution-standard-v1.md#media-list-empty-caption-v1)。
 

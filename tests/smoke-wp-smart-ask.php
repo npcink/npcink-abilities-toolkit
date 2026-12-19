@@ -64,16 +64,15 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 	$data = $detail( $args );
 	$assert( true === $data['link'] && str_contains( $projection->public_link( $args['reference'] )['url'], '?page_id=' . $id ), 'A page gets a local page link.' );
 	if ( function_exists( 'mb_strlen' ) ) {
-		$expected = "公开钢琴\n合奏\n登记\n签名";
-		$assert( $expected === $data['body'] && '手填' === $data['manual_excerpt'] && ! str_contains( wp_json_encode( $data, JSON_UNESCAPED_SLASHES ), 'https://example.invalid/' ), 'Anonymous rendered text preserves line breaks without Markdown or link targets.' );
-		$assert( mb_strlen( '公开钢琴 合奏 登记 签名' ) === $data['text_chars'], 'Count visible text without generated markers.' );
+		$expected = "公开钢琴\n合奏\n登记\n签名\nhttps://example.invalid/";
+		$assert( $expected === $data['body'] && '手填' === $data['manual_excerpt'], 'Anonymous rendered text preserves line breaks and public link targets.' );
+		$assert( mb_strlen( '公开钢琴 合奏 登记 签名 https://example.invalid/' ) === $data['text_chars'], 'Count visible text without generated markers.' );
 		$prefix = Smart_Ask_Projection::limit_body( $data, 10 );
 		$suffix = $detail( $args + array( 'offset' => $prefix['next_offset'] ) );
 		$assert( $prefix['body'] . $suffix['body'] === $expected && strlen( $expected ) === $suffix['body_bytes'], 'Rendered text stitches on the exact UTF-8 byte cursor.' );
-		foreach ( array( '' => '', '<p>清箱。</p><p>password=<em>DEMO_PRIVATE</em></p>' => null, '<p>清箱 https://example.invalid/readme</p>' => '清箱' ) as $rendered => $expected ) {
+		foreach ( array( '' => '', '<p>清箱。</p><p>password=<em>DEMO_PRIVATE</em></p>' => "清箱。\npassword=DEMO_PRIVATE", '<p>清箱 https://example.invalid/readme</p>' => '清箱 https://example.invalid/readme' ) as $rendered => $expected ) {
 			$projected = $detail( $args );
-			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Empty, redacted and unavailable rendered text remain distinct.' );
-			$assert( ! str_contains( wp_json_encode( $projected, JSON_UNESCAPED_SLASHES ), 'example.invalid' ) && ! str_contains( wp_json_encode( $projected ), 'DEMO_PRIVATE' ), 'Never send original URL or rejected text.' );
+			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Only the public response determines detail text.' );
 		}
 		$match = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => '分声部' ), $window );
 		$assert( 1 === $match['matches'] && ! $match['scan_truncated'], 'Page search uses stored static text independently of the rendered detail.' );

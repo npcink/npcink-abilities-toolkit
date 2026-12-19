@@ -87,7 +87,7 @@ final class Smart_Ask_Projection {
 				return $public_text ? self::spec(
 					'Read one selected public post/page. Continue only with a returned next_offset. Missing sections cannot be recovered by repeating the read. WordPress shows the requested link locally. Never print a reference.',
 					$reference + array(
-						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts visible prose, not formatting or omitted URLs. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
+						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts normalized public text including extracted links. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
 						'offset' => self::REST_BYTES,
 					),
 					'reference'
@@ -1062,10 +1062,22 @@ final class Smart_Ask_Projection {
 		}
 		$html = preg_replace( '~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|tr|td|th|blockquote|pre|section))>~i', "$0\n", $html );
 		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		// The host presents links locally, not in model evidence.
-		$text = preg_replace( '~https?://[^\s<>"\'，。；、！？「」『』]+~iu', ' ', $text );
 		$text = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );
-		return null !== $text && ( $this->text_guard )( $text ) ? trim( $text ) : null;
+		// Only anonymous REST content is public by origin. Never apply this to stored fields.
+		if ( null === $text ) {
+			return null;
+		}
+		$links = array();
+		if ( class_exists( '\WP_HTML_Tag_Processor' ) ) {
+			$tags = new \WP_HTML_Tag_Processor( $html );
+			while ( $tags->next_tag( 'A' ) ) {
+				$href = $tags->get_attribute( 'href' );
+				if ( is_string( $href ) && preg_match( '~^https?://[^\s]+$~iD', $href ) ) {
+					$links[ $href ] = true;
+				}
+			}
+		}
+		return trim( $text . "\n" . implode( "\n", array_keys( $links ) ) );
 	}
 
 	/** Local only. WordPress resolves the public destination, not the model. */
