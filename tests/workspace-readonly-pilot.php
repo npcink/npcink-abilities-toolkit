@@ -7,8 +7,10 @@ use WordPress\AiClient\Tools\DTO\FunctionCall;
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'ABSPATH', __DIR__ );
+require_once dirname( __DIR__ ) . '/includes/Packages/Read_Definitions/Public_Static_Text.php';
 require dirname( __DIR__ ) . '/includes/Packages/Read_Definitions/Smart_Ask_Projection.php';
 require dirname( __DIR__ ) . '/includes/Integration/Workspace_Readonly.php';
+function shortcode_exists( $name ) { return '42' === $name; }
 function verify_read( $ok, $label ) { if ( ! $ok ) throw new RuntimeException( $label ); }
 function add_action( $hook, $callback ) { $GLOBALS['hooks'][ $hook ] = $callback; }
 function add_filter( $hook, $callback ) { add_action( $hook, $callback ); }
@@ -109,7 +111,7 @@ $bounded = array( 'post_type' => array( 'post' ), 'page' => 100, 'search' => str
 verify_read( $policy->allows( 'ai/search-content', $bounded ), 'allow bounded search' );
 verify_read( ! $policy->allows( 'ai/search-content', array( 'page' => 101 ) + $bounded ), 'reject deep offset' );
 verify_read( ! $policy->allows( 'ai/search-content', array( 'search' => str_repeat( 'a', 513 ) ) + $bounded ), 'reject oversized search' );
-foreach ( array( array(), array( 'post_type' => array( 'post', 'attachment' ) ), array( 'post_type' => array( 'post' ), 'status' => array( 'draft' ) ), array( 'post_type' => array( 'post' ), 'per_page' => 6 ), array( 'post_type' => array( 'post' ), 'excerpt' => true ) ) as $bad_policy_args ) { verify_read( ! $policy->allows( 'ai/search-content', $bad_policy_args ), 'reject search bounds' ); }
+foreach ( array( array(), array( 'post_type' => array( 'post', 'attachment' ) ), array( 'post_type' => array( 'post' ), 'status' => array( 'draft' ) ), array( 'post_type' => array( 'post' ), 'per_page' => 21 ), array( 'post_type' => array( 'post' ), 'excerpt' => true ) ) as $bad_policy_args ) { verify_read( ! $policy->allows( 'ai/search-content', $bad_policy_args ), 'reject search bounds' ); }
 verify_read( ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'body requires current search' );
 $posts[1] = new WP_Post();
 foreach ( array( 'ID' => 1, 'post_type' => 'post', 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Public', 'post_date' => '2026-01-01 12:00:00', 'post_modified' => '2026-02-01 12:00:00' ) as $field => $value ) $posts[1]->$field = $value;
@@ -136,7 +138,10 @@ $one = array( 'ids' => array( 1 ) );
 foreach ( array( array(), array( 1, 1 ), array( '1' ), array( 2 ), array( 1, 2, 3 ) ) as $ids ) verify_read( ! $policy->allows( $body, array( 'ids' => $ids ) ), 'deny invalid ids' );
 verify_read( ! $policy->allows( $body, $one + array( 'raw' => true ) ), 'no raw' );
 $native = array( 'posts' => array( array( 'id' => 1 ) ) );
-foreach ( array( '[unknown]secret[/unknown]', '<script>secret</script>', '<style>secret</style>', '<div hidden>secret</div>', '&#91;hidden&#93;secret', '<!--[if IE]>secret<![endif]-->' ) as $unsafe ) {
+$posts[1]->post_content = '甲 [1, 2] <!-- wp:shortcode -->[b2_insert_post id=&quot;https://example.org/42%22]<!-- /wp:shortcode --> 乙';
+$card = $policy->project( $body, $native )['posts'][0];
+verify_read( '甲 [1, 2] 乙' === $card['content'] && $card['truncated'], 'Keep prose, omit card and mark partial' );
+foreach ( array( '[42]', '甲 [content_hide]secret[/content_hide]', '[b2_insert_post id=2]secret[/b2_insert_post]', '[zrz_insert_post id=2]', '[unknown]secret[/unknown]', '<script>secret</script>', '<style>secret</style>', '<div hidden>secret</div>', '&#91;hidden&#93;secret', '<!--[if IE]>secret<![endif]-->' ) as $unsafe ) {
 	$posts[1]->post_content = $unsafe;
 	verify_read( array() === $policy->project( $body, $native )['posts'], 'unsafe markup omitted' );
 }
@@ -159,18 +164,19 @@ $posts[1]->post_content = str_repeat( '好', 17000 ) . '尾部';
 $long = $policy->project( $body, $native )['posts'][0];
 verify_read( ! $long['truncated'] && $posts[1]->post_content === $long['content'], 'Long body keeps the last fact' );
 $batch = array();
-foreach ( range( 51, 56 ) as $id ) {
+foreach ( range( 51, 71 ) as $id ) {
 	$posts[ $id ] = clone $posts[1];
 	$posts[ $id ]->ID = $id;
 	$batch[] = array( 'id' => $id );
 }
-$policy->project( 'ai/search-content', array( 'results' => array_slice( $batch, 0, 5 ) ) );
-$policy->project( 'ai/search-content', array( 'results' => array_slice( $batch, 5 ) ) );
+verify_read( $policy->allows( 'ai/search-content', array( 'post_type' => array( 'post' ), 'per_page' => 20 ) ), 'Explicit twenty allowed' );
+verify_read( 20 === count( $policy->project( 'ai/search-content', array( 'results' => $batch ) )['results'] ), 'Twenty search hits, not twenty bodies' );
+verify_read( $policy->allows( $body, array( 'ids' => array( 70 ) ) ) && ! $policy->allows( $body, array( 'ids' => array( 71 ) ) ), 'Authorize only returned hits' );
 verify_read( $policy->allows( $body, array( 'ids' => range( 51, 55 ) ) ), 'Five public search hits allowed' );
 verify_read( ! $policy->allows( $body, array( 'ids' => range( 51, 56 ) ) ), 'Six known IDs rejected' );
 verify_read( ! $policy->allows( $body, array( 'ids' => array( 51, 52, 53, 54, 52 ) ) ), 'Reject nonadjacent duplicates' );
 verify_read( range( 51, 55 ) === array_column( $policy->project( $body, array( 'posts' => $batch ) )['posts'], 'id' ), 'Projection also bounds result count' );
-foreach ( range( 51, 56 ) as $id ) unset( $posts[ $id ] );
+foreach ( range( 51, 71 ) as $id ) unset( $posts[ $id ] );
 $posts[1]->post_content = 'PRIVATE';
 $posts[1]->post_password = '0';
 verify_read( ! $policy->allows( $body, $one ) && array( 'posts' => array() ) === $policy->project( $body, $native ), 'recheck protection' );

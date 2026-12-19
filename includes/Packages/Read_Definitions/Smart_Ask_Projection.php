@@ -21,7 +21,7 @@ final class Smart_Ask_Projection {
 	);
 
 	private const POST_FIELDS  = array( 'title', 'published', 'modified', 'categories', 'comment_count' );
-	private const MAX_STATIC_BYTES = 120000;
+	private const MAX_STATIC_BYTES = Public_Static_Text::MAX_BYTES;
 	private const DETAIL_FIELDS = array( 'body', 'text_chars', 'manual_excerpt', 'comments_open', 'tags', 'link' );
 	private const TERM_FIELDS  = array( 'name', 'count' );
 	private const METRICS      = array( 'count', 'sum_comments', 'avg_comments', 'min_comments', 'max_comments' );
@@ -988,11 +988,7 @@ final class Smart_Ask_Projection {
 	/** Check the whole static text, stripping only simple public-looking URL targets without visiting them. */
 	private function static_safe_text( string $text, string $omission ): ?string {
 		$bad = false;
-		$brackets = preg_replace_callback( '/\[([0-9]{1,9})\]/', static function ( array $match ) use ( &$bad ): string {
-			$bad = $bad || ( function_exists( 'shortcode_exists' ) && shortcode_exists( $match[1] ) );
-			return '';
-		}, $text );
-		if ( $bad || null === $brackets || str_contains( $brackets, '[' ) ) {
+		if ( ! Public_Static_Text::literal_brackets( $text ) ) {
 			return null;
 		}
 		$urls = 0;
@@ -1017,9 +1013,13 @@ final class Smart_Ask_Projection {
 		return null !== $flat && ( $this->text_guard )( $flat ) ? $text : null;
 	}
 
-	private function plain( string $source, bool $preserve_lines = false, ?int &$text_chars = null ): ?string {
+	private function plain( string $source, bool $preserve_lines = false, ?int &$text_chars = null, bool &$partial = false ): ?string {
 		if ( ! $this->text_guard || strlen( $source ) > self::MAX_STATIC_BYTES || ! function_exists( 'mb_strlen' ) || ! preg_match( '//u', $source ) ) {
 			return null;
+		}
+		$source = Public_Static_Text::without_cards( $source, $partial );
+		if ( null === $source || ( $partial && ! $preserve_lines ) ) {
+			return null; // Never count partial evidence as an exhaustive search or excerpt.
 		}
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
@@ -1060,12 +1060,13 @@ final class Smart_Ask_Projection {
 		$post   = get_post( $id );
 		$fields = self::selection( $args + array( 'fields' => 'body' ) );
 		$text_chars = null;
-		$body   = array_intersect( $fields, array( 'body', 'text_chars' ) ) && ( $raw['content'] ?? null ) === $post->post_content ? $this->plain( $post->post_content, true, $text_chars ) : null;
+		$partial = false;
+		$body   = array_intersect( $fields, array( 'body', 'text_chars' ) ) && ( $raw['content'] ?? null ) === $post->post_content ? $this->plain( $post->post_content, true, $text_chars, $partial ) : null;
 		$data   = array();
 		foreach ( $fields as $field ) {
 			$value = match ( $field ) {
 				'body' => $body,
-				'text_chars' => null !== $body ? $text_chars : null,
+				'text_chars' => null !== $body && ! $partial ? $text_chars : null,
 				'manual_excerpt' => $this->plain( $post->post_excerpt ),
 				'comments_open' => comments_open( $id ),
 				'tags' => 'post' === $post->post_type ? self::categories( $id, 'post_tag' ) : null,
@@ -1100,6 +1101,9 @@ final class Smart_Ask_Projection {
 				default => $value,
 			};
 		}
+		if ( $partial && isset( $data['body'] ) ) {
+			$data['truncated'] = true;
+		}
 		return isset( $data['body'] ) ? self::limit_body( $data, self::MAX_STATIC_BYTES ) : $data;
 	}
 
@@ -1114,7 +1118,7 @@ final class Smart_Ask_Projection {
 		}
 		$data['body']      = $body;
 		$end               = $data['body_offset'] + strlen( $body );
-		$data['truncated'] = 0 !== $data['body_offset'] || $end < $data['body_bytes'];
+		$data['truncated'] = ! empty( $data['truncated'] ) || 0 !== $data['body_offset'] || $end < $data['body_bytes'];
 		if ( $end < $data['body_bytes'] ) {
 			$data['next_offset'] = $end;
 		} else {
