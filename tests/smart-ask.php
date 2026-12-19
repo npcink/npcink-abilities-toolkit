@@ -7,6 +7,7 @@ use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Smart_Ask_Projection;
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ );
 }
+require_once dirname( __DIR__ ) . '/includes/Packages/Read_Definitions/Public_Static_Text.php';
 require dirname( __DIR__ ) . '/includes/Packages/Read_Definitions/Smart_Ask_Projection.php';
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 function rest_validate_value_from_schema( $value, $schema, $key ) {
@@ -283,6 +284,10 @@ if ( $mb ) {
 	$fresh = $local + array( 'content' => $post->post_content );
 	$changed = $text->project( $detail, $first + array( 'offset' => $a['next_offset'], 'fields' => 'body,comments_open' ), $fresh );
 	expect_projection( ! isset( $changed['body'] ) && array( 'body' ) === $changed['unavailable_fields'] && false === $changed['comments_open'], 'A fresh matching raw response cannot continue a different snapshot of the same byte length' );
+	$post->post_content = '松树 [1, 2] [zrz_insert_post id=123] 海边';
+	$card = $text->project( $detail, $first + array( 'fields' => 'body,text_chars' ), $local + array( 'content' => $post->post_content ) );
+	expect_projection( '松树 [1, 2] 海边' === $card['body'] && $card['truncated'] && ! isset( $card['text_chars'] ) && ! isset( $card['next_offset'] ), 'Omitted embed is not a full body or a recoverable tail' );
+	expect_projection( Smart_Ask_Projection::limit_body( $card, 1000 )['truncated'] && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Partial evidence stays partial after transport budgeting and searches' );
 	$post->post_content = str_repeat( '雨', 40000 );
 	$limit = $text->project( $detail, $first, $local + array( 'content' => $post->post_content ) );
 	expect_projection( 120000 === $limit['body_bytes'] && $limit['body'] === $post->post_content && ! $limit['truncated'], 'The full safe static size ceiling is available to host budgeting' );
@@ -291,7 +296,7 @@ if ( $mb ) {
 } else {
 	expect_projection( ! isset( $value['body'] ), 'No byte-sliced body when multibyte support is unavailable' );
 }
-foreach ( array( '<p class="has-background has-private-background-color">松树</p>', '<p class="has-background hidden">松树</p>', '<p class="has-pale-pink-background-color has-background" hidden>松树</p>', '<script>松树</script>', '<a hidden href="#">松树</a>', '<div class="wp-block-group hidden">松树</div>', '<p style="display:none">松树</p>', '<div aria-hidden="true">松树</div>', '<!-- wp:paragraph {"metadata":{"bindings":{}}} --><p>松树</p>', '<!-- wp:block {"ref":42} /--><p>松树</p>', '<p>松树</p><div', '<p>松树&#91;private&#93;</p>', '<p>松树a<sup>&#64;</sup>b.invalid</p>', '[private]松树[/private]', '<p hidden>松树</p>', '<!-- wp:private -->松树<!-- /wp:private -->', str_repeat( 'x', 50000 ) . 'a&#64;b.invalid 松树', str_repeat( 'x', 120001 ) ) as $unsafe ) {
+foreach ( array( '[b2_insert_post id=2]&nbsp;', '<p>[b2_insert_post id=2]</p>', '<p class="has-background has-private-background-color">松树</p>', '<p class="has-background hidden">松树</p>', '<p class="has-pale-pink-background-color has-background" hidden>松树</p>', '<script>松树</script>', '<a hidden href="#">松树</a>', '<div class="wp-block-group hidden">松树</div>', '<p style="display:none">松树</p>', '<div aria-hidden="true">松树</div>', '<!-- wp:paragraph {"metadata":{"bindings":{}}} --><p>松树</p>', '<!-- wp:block {"ref":42} /--><p>松树</p>', '<p>松树</p><div', '<p>松树&#91;private&#93;</p>', '<p>松树a<sup>&#64;</sup>b.invalid</p>', '[private]松树[/private]', '<p hidden>松树</p>', '<!-- wp:private -->松树<!-- /wp:private -->', str_repeat( 'x', 50000 ) . 'a&#64;b.invalid 松树', str_repeat( 'x', 120001 ) ) as $unsafe ) {
 	$post->post_content = $unsafe;
 	$blocked = $text->project( $detail, $first, $local + array( 'content' => $unsafe ) );
 	expect_projection( ! isset( $blocked['body'] ) && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Same whole-field privacy checks for detail and search' );

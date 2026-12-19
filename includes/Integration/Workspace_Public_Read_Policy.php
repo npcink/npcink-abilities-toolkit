@@ -2,6 +2,8 @@
 /** Request-local projection of native Workspace results. Never execute or render content. */
 namespace Npcink_Abilities_Toolkit\Integration;
 
+use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Public_Static_Text;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Workspace_Public_Read_Policy {
@@ -10,11 +12,11 @@ final class Workspace_Public_Read_Policy {
 	private array $seen = array();
 	private string $scope = '';
 
-	/** Align the pilot search page with the WordPress AI 1.6 body batch. */
+	private const MAX_SEARCH = 20;
 	private const MAX_POSTS = 5;
 
-	public function max_posts(): int {
-		return self::MAX_POSTS;
+	public function max_posts( string $ability = self::BODY ): int {
+		return self::SEARCH === $ability ? self::MAX_SEARCH : self::MAX_POSTS;
 	}
 
 	public static function enabled(): bool {
@@ -46,7 +48,7 @@ final class Workspace_Public_Read_Policy {
 			return ! array_diff_key( $args, array_flip( array( 'post_type', 'status', 'per_page', 'page', 'orderby', 'search' ) ) )
 				&& in_array( $args['post_type'] ?? null, array( array( 'post' ), array( 'page' ), array( 'post', 'page' ), array( 'page', 'post' ) ), true )
 				&& array( 'publish' ) === $args['status']
-				&& is_int( $args['per_page'] ) && $args['per_page'] >= 1 && $args['per_page'] <= self::MAX_POSTS
+				&& is_int( $args['per_page'] ) && $args['per_page'] >= 1 && $args['per_page'] <= self::MAX_SEARCH
 				&& is_int( $args['page'] ) && $args['page'] >= 1 && $args['page'] <= 100
 				&& in_array( $args['orderby'], array( 'date', 'relevance' ), true )
 				&& ( ! array_key_exists( 'search', $args ) || ( is_string( $args['search'] ) && strlen( $args['search'] ) <= 512 && '' !== trim( $args['search'] ) ) );
@@ -99,7 +101,7 @@ final class Workspace_Public_Read_Policy {
 				$item['truncated'] = $partial;
 			}
 			$rows[ $id ] = $item;
-			if ( count( $rows ) >= self::MAX_POSTS ) {
+			if ( count( $rows ) >= $this->max_posts( $ability ) ) {
 				break;
 			}
 		}
@@ -107,7 +109,7 @@ final class Workspace_Public_Read_Policy {
 	}
 
 	private static function static_text( string $source, bool &$partial ): ?string {
-		if ( strlen( $source ) > 120000 || ! function_exists( 'parse_blocks' ) ) {
+		if ( strlen( $source ) > Public_Static_Text::MAX_BYTES || ! function_exists( 'parse_blocks' ) ) {
 			return null;
 		}
 		// Join public pages without rendering. The connector budgets the whole request.
@@ -116,7 +118,8 @@ final class Workspace_Public_Read_Policy {
 		if ( preg_match( '~<(?:script|style|template|iframe|object|embed|noscript)\b|\b(?:hidden|aria-hidden|on[a-z]+|style)\s*=|<!\[if|<\?(?:php|=)?|<!--(?!\s*/?wp:)~i', $source ) ) {
 			return null;
 		}
-		if ( strpbrk( $source, '[]' ) !== false ) {
+		$source = Public_Static_Text::without_cards( $source, $partial );
+		if ( null === $source || ! Public_Static_Text::literal_brackets( $source ) ) {
 			return null;
 		}
 		$html = self::static_blocks( parse_blocks( $source ), $partial );
@@ -131,11 +134,11 @@ final class Workspace_Public_Read_Policy {
 			return null;
 		}
 		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		if ( false !== strpbrk( $text, '[]<' ) ) {
+		if ( str_contains( $text, '<' ) || ! Public_Static_Text::literal_brackets( $text ) ) {
 			return null;
 		}
 		$text = preg_replace( '/\s+/u', ' ', $text );
-		return is_string( $text ) ? trim( $text ) : null;
+		return is_string( $text ) && ( ! $partial || '' !== trim( $text ) ) ? trim( $text ) : null;
 	}
 
 	/** Drop entire dynamic/unknown subtrees, including fallback HTML and bound placeholders. */
