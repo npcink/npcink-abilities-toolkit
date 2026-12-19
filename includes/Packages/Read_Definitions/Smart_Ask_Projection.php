@@ -84,7 +84,7 @@ final class Smart_Ask_Projection {
 				return self::spec( 'Published total including password-protected.', array( 'post_type' => $type ), 'post_type' );
 			case 'npcink-abilities-toolkit/get-post':
 				return $public_text ? self::spec(
-					'Read one selected public post/page. Body is complete when it fits; otherwise follow next_offset only as needed. WordPress shows the requested link locally. Never print a reference.',
+					'Read one selected public post/page. Continue only with a returned next_offset. Missing sections cannot be recovered by repeating the read. WordPress shows the requested link locally. Never print a reference.',
 					$reference + array(
 						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts visible prose, not formatting or omitted URLs. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
 						'offset' => self::MAX_STATIC_BYTES,
@@ -475,7 +475,12 @@ final class Smart_Ask_Projection {
 	 */
 	public static function meaning( string $name, array $args, array $data ): array {
 		if ( 'npcink-abilities-toolkit/get-post' === $name ) {
-			return array( 'kind' => 'static_text_not_rendered_page', 'body' => 'normalized_static_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
+			$meaning = array( 'kind' => 'static_text_not_rendered_page', 'body' => 'normalized_static_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
+			if ( isset( $data['body'] ) && ! empty( $data['truncated'] ) ) {
+				// The host may add a continuation cursor after computing this meaning.
+				$meaning['body'] = 'Partial static text. Continue only if next_offset is returned; otherwise do not retry. Disclose possible gaps anywhere; never infer missing content.';
+			}
+			return $meaning;
 		}
 		if ( isset( $args['body_contains'] ) ) {
 			return array( 'kind' => 'static_body_only', 'matches' => 'among_checked_only; scan_truncated means unknown outside sample' );
@@ -1023,6 +1028,13 @@ final class Smart_Ask_Projection {
 		}
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
+		if ( null === $markup && $preserve_lines ) {
+			$prose_blocks = Public_Static_Text::prose_blocks( $source );
+			if ( null !== $prose_blocks ) {
+				$partial = true;
+				$markup = self::static_markup( $prose_blocks );
+			}
+		}
 		$raw = null === $markup ? null : $this->static_safe_text( $markup['raw'], ' ' );
 		if ( null === $raw ) {
 			return null;

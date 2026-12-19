@@ -287,6 +287,10 @@ if ( $mb ) {
 	$post->post_content = '松树 [1, 2] [zrz_insert_post id=123] 海边';
 	$card = $text->project( $detail, $first + array( 'fields' => 'body,text_chars' ), $local + array( 'content' => $post->post_content ) );
 	expect_projection( '松树 [1, 2] 海边' === $card['body'] && $card['truncated'] && ! isset( $card['text_chars'] ) && ! isset( $card['next_offset'] ), 'Omitted embed is not a full body or a recoverable tail' );
+	$before_pack = Smart_Ask_Projection::meaning( $detail, $first, $card )['body'];
+	expect_projection( str_contains( $before_pack, 'otherwise do not retry' ), 'An omitted block cannot be recovered by repeating a read' );
+	$packed = Smart_Ask_Projection::limit_body( $card, 4 );
+	expect_projection( isset( $packed['next_offset'] ) && str_contains( $before_pack, 'Continue only if next_offset is returned' ) && $before_pack === Smart_Ask_Projection::meaning( $detail, $first, $packed )['body'], 'Guidance computed before host packing still permits a later byte cursor' );
 	expect_projection( Smart_Ask_Projection::limit_body( $card, 1000 )['truncated'] && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Partial evidence stays partial after transport budgeting and searches' );
 	$post->post_content = str_repeat( '雨', 40000 );
 	$limit = $text->project( $detail, $first, $local + array( 'content' => $post->post_content ) );
