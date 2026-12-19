@@ -154,6 +154,9 @@ final class Plugin {
 			if ( defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT ) {
 				( new Integration\Workspace_Readonly() )->boot();
 			}
+			if ( isset( $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'] ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
+				add_action( 'template_redirect', array( Packages\Read_Definitions\Smart_Ask_Projection::class, 'mark_public_content' ), PHP_INT_MAX );
+			}
 			add_action( 'rest_api_init', array( $this, 'boot_runtime_packages' ), 0 );
 			add_action( 'rest_api_init', array( new Contract_Controller(), 'register_routes' ) );
 		}

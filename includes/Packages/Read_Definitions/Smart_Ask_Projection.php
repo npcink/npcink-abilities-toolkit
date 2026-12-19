@@ -21,7 +21,7 @@ final class Smart_Ask_Projection {
 	);
 
 	private const POST_FIELDS  = array( 'title', 'published', 'modified', 'categories', 'comment_count' );
-	private const REST_BYTES = 1048576;
+	private const RESPONSE_BYTES = 1048576;
 	private const MAX_STATIC_BYTES = Public_Static_Text::MAX_BYTES;
 	private const DETAIL_FIELDS = array( 'body', 'text_chars', 'manual_excerpt', 'comments_open', 'tags', 'link' );
 	private const TERM_FIELDS  = array( 'name', 'count' );
@@ -88,7 +88,7 @@ final class Smart_Ask_Projection {
 					'Read one selected public post/page. Continue only with a returned next_offset. Missing sections cannot be recovered by repeating the read. WordPress shows the requested link locally. Never print a reference.',
 					$reference + array(
 						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts normalized public text including extracted links. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
-						'offset' => self::REST_BYTES,
+						'offset' => self::RESPONSE_BYTES,
 					),
 					'reference'
 				) : null;
@@ -476,7 +476,7 @@ final class Smart_Ask_Projection {
 	 */
 	public static function meaning( string $name, array $args, array $data ): array {
 		if ( 'npcink-abilities-toolkit/get-post' === $name ) {
-			$meaning = array( 'kind' => 'anonymous_rest_content', 'body' => 'normalized_public_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
+			$meaning = array( 'kind' => 'anonymous_public_content', 'body' => 'normalized_public_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
 			if ( isset( $data['body'] ) && ! empty( $data['truncated'] ) ) {
 				// The host may add a continuation cursor after computing this meaning.
 				$meaning['body'] = 'Partial public text. Continue only if next_offset is returned; otherwise do not retry. Disclose possible gaps anywhere; never infer missing content.';
@@ -1037,33 +1037,87 @@ final class Smart_Ask_Projection {
 		return trim( (string) preg_replace( '/\s+/u', ' ', $raw ) );
 	}
 
-	/** Read only Core's anonymous view. Never render in the operator's session or fall back to source. */
+	/** Mark only content the front-end theme actually prints. No new route or rendering pass. */
+	public static function mark_public_content(): void {
+		$token = $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'] ?? '';
+		if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{32}$/D', $token ) || is_user_logged_in() || ! is_singular( array( 'post', 'page' ) ) || is_preview() || is_feed() ) {
+			return;
+		}
+		$id = get_queried_object_id();
+		$post = get_post( $id );
+		if ( ! $post || 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
+			return;
+		}
+		nocache_headers();
+		add_filter( 'the_content', static function ( $html ) use ( $id, $token ) {
+			// Core computes the actual page count after content_pagination filters.
+			if ( 1 !== ( $GLOBALS['numpages'] ?? 0 ) || ! is_main_query() || ! in_the_loop() || get_the_ID() !== $id || is_user_logged_in() ) {
+				return $html;
+			}
+			return "<!--npcink:$id:$token-->" . $html . "<!--/npcink:$id:$token-->";
+		}, PHP_INT_MAX );
+	}
+
+	private function public_page( int $id, array $options ): ?string {
+		$url = get_permalink( $id );
+		if ( ! is_string( $url ) || ! str_starts_with( $url, home_url( '/' ) ) || ! self::visible( $id ) ) {
+			return null;
+		}
+		$token = bin2hex( random_bytes( 16 ) );
+		$options['headers'] = array( 'Accept' => 'text/html', 'X-Npcink-Public-Body' => $token, 'Cache-Control' => 'no-cache' );
+		$response = wp_safe_remote_get( $url, $options );
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return null;
+		}
+		$page = wp_remote_retrieve_body( $response );
+		$start = "<!--npcink:$id:$token-->";
+		$end = "<!--/npcink:$id:$token-->";
+		if ( strlen( $page ) > self::RESPONSE_BYTES || 1 !== substr_count( $page, $start ) || 1 !== substr_count( $page, $end ) ) {
+			return null;
+		}
+		$from = strpos( $page, $start ) + strlen( $start );
+		$to = strpos( $page, $end );
+		return $to >= $from ? substr( $page, $from, $to - $from ) : null;
+	}
+
+	/** Both paths are independent anonymous requests. Never render in the operator session. */
 	private function public_body( int $id ): ?string {
 		$route = 'wp/v2/' . ( 'page' === get_post_type( $id ) ? 'pages/' : 'posts/' ) . $id;
 		$url = add_query_arg( array( 'context' => 'view', '_fields' => 'id,content.rendered,content.protected' ), rest_url( $route ) );
 		if ( ! str_starts_with( $url, home_url( '/' ) ) || ! function_exists( 'mb_strlen' ) ) {
 			return null;
 		}
-		$response = wp_safe_remote_get( $url, array(
+		$options = array(
 			'timeout' => 5,
 			'redirection' => 0,
 			'cookies' => array(),
 			'headers' => array( 'Accept' => 'application/json' ),
-			'limit_response_size' => self::REST_BYTES + 1,
-		) );
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			'limit_response_size' => self::RESPONSE_BYTES + 1,
+		);
+		$response = wp_safe_remote_get( $url, $options );
+		if ( is_wp_error( $response ) ) {
 			return null;
 		}
-		$json = wp_remote_retrieve_body( $response );
-		$data = strlen( $json ) <= self::REST_BYTES ? json_decode( $json, true ) : null;
-		$html = $data['content']['rendered'] ?? null;
-		if ( ( $data['id'] ?? null ) !== $id || false !== ( $data['content']['protected'] ?? null ) || ! is_string( $html ) || ! self::visible( $id ) ) {
+		$status = wp_remote_retrieve_response_code( $response );
+		if ( in_array( $status, array( 401, 403, 404, 405, 410 ), true ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
+			$html = $this->public_page( $id, $options );
+		} elseif ( 200 === $status ) {
+			$json = wp_remote_retrieve_body( $response );
+			$data = strlen( $json ) <= self::RESPONSE_BYTES ? json_decode( $json, true ) : null;
+			if ( ( $data['id'] ?? null ) !== $id || false !== ( $data['content']['protected'] ?? null ) ) {
+				return null;
+			}
+			$html = $data['content']['rendered'] ?? null;
+		} else {
+			return null;
+		}
+		if ( ! is_string( $html ) || ! self::visible( $id ) ) {
 			return null;
 		}
 		$html = preg_replace( '~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|tr|td|th|blockquote|pre|section))>~i', "$0\n", $html );
 		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$text = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );
-		// Only anonymous REST content is public by origin. Never apply this to stored fields.
+		// Only anonymous public content is public by origin. Never apply this to stored fields.
 		if ( null === $text ) {
 			return null;
 		}
@@ -1139,7 +1193,7 @@ final class Smart_Ask_Projection {
 				default => $value,
 			};
 		}
-		return isset( $data['body'] ) ? self::limit_body( $data, self::REST_BYTES ) : $data;
+		return isset( $data['body'] ) ? self::limit_body( $data, self::RESPONSE_BYTES ) : $data;
 	}
 
 	/** Shorten already-authorized text without changing its cursor or splitting UTF-8. */

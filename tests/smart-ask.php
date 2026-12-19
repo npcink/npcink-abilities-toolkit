@@ -199,13 +199,35 @@ foreach ( array( 'content' => 120, 'content_depth' => 320 ) as $field => $minimu
 
 // Opting in exposes no arbitrary post IDs, raw HTML or generated excerpts.
 function comments_open( $id ) { return false; }
+function is_main_query() { return true; }
+function is_singular( $types ) { return true; }
+function is_user_logged_in() { return false; }
+function is_preview() { return false; }
+function is_feed() { return false; }
+function in_the_loop() { return true; }
+function get_the_ID() { return 1; }
+function get_queried_object_id() { return 1; }
+function nocache_headers() {}
+$_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'] = str_repeat( 'a', 32 );
+Smart_Ask_Projection::mark_public_content();
+$GLOBALS['numpages'] = 2;
+expect_projection( 'first' === apply_filters( 'the_content', 'first' ), 'Dynamic multi-page content is not a complete body' );
+$GLOBALS['numpages'] = 1;
+expect_projection( str_contains( apply_filters( 'the_content', 'one' ), '<!--npcink:1:' ), 'Single-page front-end body is marked' );
+unset( $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'], $GLOBALS['numpages'], $GLOBALS['npcink_abilities_toolkit_unit_filters']['the_content'] );
 function rest_url( $path ) { return ( $GLOBALS['origin'] ?? 'https://site.invalid' ) . '/wp-json/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_strip_all_tags( $html ) { return trim( strip_tags( $html ) ); }
 function is_wp_error( $response ) { return false; }
-function wp_remote_retrieve_response_code( $response ) { return $GLOBALS['code'] ?? 200; }
-function wp_remote_retrieve_body( $response ) { return $response; }
+function get_permalink( $id ) { return $GLOBALS['permalink'] ?? 'https://site.invalid/article/'; }
+function wp_remote_retrieve_response_code( $response ) { if ( is_array( $response ) ) return $response[0]; return $GLOBALS['code'] ?? 200; }
+function wp_remote_retrieve_body( $response ) { return is_array( $response ) ? $response[1] : $response; }
 function wp_safe_remote_get( $url, $args ) {
+	if ( isset( $args['headers']['X-Npcink-Public-Body'] ) ) {
+		$token = $args['headers']['X-Npcink-Public-Body'];
+		expect_projection( 'https://site.invalid/article/' === $url && 0 === $args['redirection'] && ! $args['cookies'] && ! isset( $args['headers']['Authorization'] ), 'Anonymous permalink only' );
+		return array( $GLOBALS['page_status'] ?? 200, str_replace( 'TOKEN', $token, $GLOBALS['front'] ?? '' ) );
+	}
 	expect_projection( str_starts_with( $url, 'https://site.invalid/wp-json/wp/v2/posts/1?context=view&' ) && 0 === $args['redirection'] && ! $args['cookies'] && array( 'Accept' => 'application/json' ) === $args['headers'], 'Anonymous fixed REST route only' );
 	return $GLOBALS['fixture'] ?? json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => get_post( 1 )->post_content ) ), JSON_UNESCAPED_UNICODE );
 }
@@ -264,7 +286,21 @@ if ( $mb ) {
 	unset( $origin );
 	$code = 403;
 	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'REST denial cannot fall back to raw' );
-	unset( $code );
+	$good = '<!--npcink:1:TOKEN--><p>公开前台正文</p><!--/npcink:1:TOKEN-->';
+	foreach ( array( 401, 403, 404, 405, 410 ) as $code ) {
+		$front = 'MENU' . $good . 'COMMENTS';
+		expect_projection( '公开前台正文' === $text->project( $detail, $first, $local )['body'], 'Only the marked front-end content is returned' );
+	}
+	foreach ( array( 'login', $good . $good, str_replace( ':1:', ':5:', $good ), str_replace( 'TOKEN', 'old', $good ), str_repeat( 'a', 1048577 ) . $good ) as $front ) {
+		expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'No stale, ambiguous or oversized page' );
+	}
+	$front = $good;
+	$permalink = 'https://site.invalid.evil/path';
+	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Offsite permalink rejected' );
+	unset( $permalink );
+	$page_status = 302;
+	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Redirects never followed' );
+	unset( $page_status, $code );
 	foreach ( array( 'invalid', str_repeat( ' ', 1048577 ) . $fixture, str_replace( 'false', 'true', $fixture ), str_replace( '"id":1', '"id":5', $fixture ) ) as $fixture ) {
 		expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Invalid or guarded REST response' );
 	}
