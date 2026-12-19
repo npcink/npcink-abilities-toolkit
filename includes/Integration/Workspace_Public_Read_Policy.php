@@ -10,6 +10,13 @@ final class Workspace_Public_Read_Policy {
 	private array $seen = array();
 	private string $scope = '';
 
+	/** Align the pilot search page with the WordPress AI 1.6 body batch. */
+	private const MAX_POSTS = 5;
+
+	public function max_posts(): int {
+		return self::MAX_POSTS;
+	}
+
 	public static function enabled(): bool {
 		return defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT
 			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS
@@ -35,17 +42,17 @@ final class Workspace_Public_Read_Policy {
 			return false;
 		}
 		if ( self::SEARCH === $ability ) {
-			$args += array( 'status' => array( 'publish' ), 'per_page' => 5, 'page' => 1, 'orderby' => 'date' );
+			$args += array( 'status' => array( 'publish' ), 'per_page' => self::MAX_POSTS, 'page' => 1, 'orderby' => 'date' );
 			return ! array_diff_key( $args, array_flip( array( 'post_type', 'status', 'per_page', 'page', 'orderby', 'search' ) ) )
 				&& in_array( $args['post_type'] ?? null, array( array( 'post' ), array( 'page' ), array( 'post', 'page' ), array( 'page', 'post' ) ), true )
 				&& array( 'publish' ) === $args['status']
-				&& is_int( $args['per_page'] ) && $args['per_page'] >= 1 && $args['per_page'] <= 5
+				&& is_int( $args['per_page'] ) && $args['per_page'] >= 1 && $args['per_page'] <= self::MAX_POSTS
 				&& is_int( $args['page'] ) && $args['page'] >= 1 && $args['page'] <= 100
 				&& in_array( $args['orderby'], array( 'date', 'relevance' ), true )
 				&& ( ! array_key_exists( 'search', $args ) || ( is_string( $args['search'] ) && strlen( $args['search'] ) <= 512 && '' !== trim( $args['search'] ) ) );
 		}
 		$ids = $args['ids'] ?? null;
-		if ( self::BODY !== $ability || array( 'ids' ) !== array_keys( $args ) || ! is_array( $ids ) || ! $ids || count( $ids ) > 2 || array_values( $ids ) !== $ids ) {
+		if ( self::BODY !== $ability || array( 'ids' ) !== array_keys( $args ) || ! is_array( $ids ) || ! $ids || count( $ids ) > self::MAX_POSTS || array_values( $ids ) !== $ids ) {
 			return false;
 		}
 		foreach ( $ids as $id ) {
@@ -53,7 +60,7 @@ final class Workspace_Public_Read_Policy {
 				return false;
 			}
 		}
-		return 1 === count( $ids ) || $ids[0] !== $ids[1];
+		return count( $ids ) === count( array_unique( $ids ) );
 	}
 
 	private static function public_post( int $id ): ?\WP_Post {
@@ -88,11 +95,11 @@ final class Workspace_Public_Read_Policy {
 				if ( null === $text ) {
 					continue;
 				}
-				$item['content'] = mb_substr( $text, 0, 3000, 'UTF-8' );
-				$item['truncated'] = $partial || mb_strlen( $text, 'UTF-8' ) > 3000;
+				$item['content'] = $text;
+				$item['truncated'] = $partial;
 			}
 			$rows[ $id ] = $item;
-			if ( count( $rows ) >= ( $search ? 5 : 2 ) ) {
+			if ( count( $rows ) >= self::MAX_POSTS ) {
 				break;
 			}
 		}
@@ -100,10 +107,10 @@ final class Workspace_Public_Read_Policy {
 	}
 
 	private static function static_text( string $source, bool &$partial ): ?string {
-		if ( strlen( $source ) > 120000 || ! function_exists( 'mb_strlen' ) || ! function_exists( 'mb_substr' ) || ! function_exists( 'parse_blocks' ) ) {
+		if ( strlen( $source ) > 120000 || ! function_exists( 'parse_blocks' ) ) {
 			return null;
 		}
-		// Join public pages before applying one shared character limit.
+		// Join public pages without rendering. The connector budgets the whole request.
 		$source = str_replace( '<!--nextpage-->', ' ', $source );
 		// Do not flatten executable, hidden, or conditional markup into visible prose.
 		if ( preg_match( '~<(?:script|style|template|iframe|object|embed|noscript)\b|\b(?:hidden|aria-hidden|on[a-z]+|style)\s*=|<!\[if|<\?(?:php|=)?|<!--(?!\s*/?wp:)~i', $source ) ) {
