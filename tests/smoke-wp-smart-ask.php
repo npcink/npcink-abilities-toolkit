@@ -59,7 +59,14 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 			$lead . '<!-- wp:gallery --><div hidden><!-- /wp:gallery -->' . $tail => null,
 			$lead . '<!-- wp:gallery --><div class="private"><!-- /wp:gallery -->' . $tail => null,
 			$lead . $gallery . '<!-- wp:paragraph --><p>password=DEMO_PRIVATE</p><!-- /wp:paragraph -->' => null,
-			$lead . $gallery . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' => null,
+			'<ul><li><a href="https://example.invalid/" aria-label="DEMO_PRIVATE">清箱</a></li></ul>' => '- 清箱',
+			'<p aria-hidden="true" aria-label="清箱">DEMO_PRIVATE</p>' => null,
+			$lead . '<!-- wp:buttons --><div class="wp-block-buttons">DEMO_PRIVATE</div><!-- /wp:buttons -->' . $tail => "清箱\n\n登记",
+			$lead . $gallery . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' . $tail => "清箱\n\n登记",
+			$lead . '<!-- wp:shortcode -->[private /]<!-- /wp:shortcode -->' . $tail => "清箱\n\n登记",
+			$lead . '<!-- wp:shortcode -->[private]<!-- /wp:shortcode -->' . $tail . '<!-- wp:shortcode -->[/private]<!-- /wp:shortcode -->' => null,
+			$lead . '<!-- wp:shortcode -->[private][other]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' . $tail => null,
+			$lead . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/wrong]<!-- /wp:shortcode -->' . $tail => null,
 			$table . '<tr><td>周日</td><td>清箱</td><td></td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | 清箱 | |",
 			$table . '<tr><td>周日</td><td></td><td>清箱</td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | | 清箱 |",
 			'<h3>交接</h3><ol start="3"><li>清箱</li><li value="8">登记</li><li>签名</li></ol>' => "### 交接\n\n3. 清箱\n\n8. 登记\n\n9. 签名",
@@ -87,7 +94,7 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 			$projected = $projection->project( $name, $args, $native );
 			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Static shape, empty value and unavailable field remain distinct.' );
 			$assert( ! str_contains( wp_json_encode( $projected, JSON_UNESCAPED_SLASHES ), 'example.invalid' ) && ! str_contains( wp_json_encode( $projected ), 'DEMO_PRIVATE' ), 'Never send original URL or rejected text.' );
-			if ( $lead . $gallery . $tail === $source ) {
+			if ( null !== $expected && str_starts_with( $source, $lead ) ) {
 				$assert( $projected['truncated'] && ! isset( $projected['text_chars'] ) && ! isset( $projected['next_offset'] ), 'Omitted media is partial, not a byte continuation.' );
 				$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => '清箱' ), $window );
 				$assert( $matches['scan_truncated'], 'Partial evidence cannot silently complete a local search.' );

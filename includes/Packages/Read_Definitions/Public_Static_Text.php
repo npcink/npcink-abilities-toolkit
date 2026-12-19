@@ -24,28 +24,43 @@ final class Public_Static_Text {
 	}
 
 	/** Retry only canonical block documents. Never render, resolve references or unwrap a subtree. */
-	public static function prose_blocks( string $source ): ?string {
+	public static function prose_blocks( string $source, callable $readable ): ?string {
 		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) || ! class_exists( '\WP_HTML_Processor' ) || ! str_contains( $source, '<!-- wp:' )
 			|| strlen( $source ) > self::MAX_BYTES || substr_count( $source, '<!--' ) > 1000
-			|| ! self::literal_brackets( $source )
 			|| 0 !== preg_match( '~<(?:script|style|template|iframe|object|embed|noscript)\b|\b(?:hidden|aria-hidden|on[a-z]+|style)\s*=~i', $source ) ) {
 			return null;
 		}
 		$blocks = parse_blocks( $source );
+		if ( ! self::separate_blocks( $source ) || serialize_blocks( $blocks ) !== $source ) {
+			return null;
+		}
 		$keep = array();
 		foreach ( $blocks as $block ) {
 			$name = $block['blockName'];
 			if ( null === $name && '' !== trim( $block['innerHTML'] ) ) {
 				return null; // No classic wrapper may span the omitted section.
 			}
-			if ( ! in_array( $name, array( 'core/image', 'core/gallery', 'core/video', 'core/audio', 'core/embed', 'core/code', 'core/block', 'core/file' ), true ) ) {
+			// Only omit a shortcode as a unit when it closes inside this block.
+			if ( 'core/shortcode' === $name && self::closed_shortcode( trim( $block['innerHTML'] ) ) && ! $block['innerBlocks'] ) {
+				continue;
+			}
+			$html = serialize_block( $block );
+			if ( ! self::literal_brackets( $html ) ) {
+				return null; // Never pair delimiters across blocks.
+			}
+			if ( 'core/code' !== $name && $readable( $html ) ) {
 				$keep[] = $block;
 			}
 		}
-		if ( count( $keep ) === count( $blocks ) || ! self::separate_blocks( $source ) || serialize_blocks( $blocks ) !== $source ) {
-			return null;
-		}
-		return serialize_blocks( $keep );
+		return count( $keep ) === count( $blocks ) ? null : serialize_blocks( $keep );
+	}
+
+	/** Match one self-contained shortcode without invoking its handler or reading its payload. */
+	private static function closed_shortcode( string $html ): bool {
+		return function_exists( 'get_shortcode_regex' ) && preg_match( '/^\[([a-zA-Z_][a-zA-Z0-9_-]*)\b/', $html, $tag )
+			&& preg_match( '/^' . get_shortcode_regex( array( $tag[1] ) ) . '$/D', $html, $match )
+			&& '' === $match[6] && ! str_contains( $match[3], '[' )
+			&& ( '/' === $match[4] || ( str_ends_with( $html, '[/' . $tag[1] . ']' ) && false === strpbrk( $match[5], '[]' ) ) );
 	}
 
 	/** The block parser alone cannot tell whether an HTML wrapper spans siblings. */
