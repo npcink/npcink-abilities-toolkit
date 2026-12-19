@@ -83,12 +83,13 @@ final class Workspace_Public_Read_Policy {
 				$item['link'] = (string) get_permalink( $post );
 				$this->seen[ $id ] = true;
 			} else {
-				$text = self::static_text( $post->post_content );
+				$partial = false;
+				$text = self::static_text( $post->post_content, $partial );
 				if ( null === $text ) {
 					continue;
 				}
 				$item['content'] = mb_substr( $text, 0, 3000, 'UTF-8' );
-				$item['truncated'] = mb_strlen( $text, 'UTF-8' ) > 3000;
+				$item['truncated'] = $partial || mb_strlen( $text, 'UTF-8' ) > 3000;
 			}
 			$rows[ $id ] = $item;
 			if ( count( $rows ) >= ( $search ? 5 : 2 ) ) {
@@ -98,10 +99,12 @@ final class Workspace_Public_Read_Policy {
 		return array( $key => array_values( $rows ) );
 	}
 
-	private static function static_text( string $source ): ?string {
+	private static function static_text( string $source, bool &$partial ): ?string {
 		if ( strlen( $source ) > 120000 || ! function_exists( 'mb_strlen' ) || ! function_exists( 'mb_substr' ) || ! function_exists( 'parse_blocks' ) ) {
 			return null;
 		}
+		// Join public pages before applying one shared character limit.
+		$source = str_replace( '<!--nextpage-->', ' ', $source );
 		// Do not flatten executable, hidden, or conditional markup into visible prose.
 		if ( preg_match( '~<(?:script|style|template|iframe|object|embed|noscript)\b|\b(?:hidden|aria-hidden|on[a-z]+|style)\s*=|<!\[if|<\?(?:php|=)?|<!--(?!\s*/?wp:)~i', $source ) ) {
 			return null;
@@ -109,7 +112,12 @@ final class Workspace_Public_Read_Policy {
 		if ( strpbrk( $source, '[]' ) !== false ) {
 			return null;
 		}
-		$html = self::static_blocks( parse_blocks( $source ) );
+		$html = self::static_blocks( parse_blocks( $source ), $partial );
+		// Keep anchor text only. Reject arbitrary attributes and malformed tags below.
+		$html = preg_replace( '~<a(?:\s+(?:href|rel|target|title|data-type|data-id)\s*=\s*(?:"[^"<>]*"|\'[^\'<>]*\'))*\s*>|</a\s*>~i', '', $html );
+		if ( null === $html ) {
+			return null;
+		}
 		// Accept only plain formatting, without arbitrary visibility, styling or event attributes.
 		$text = preg_replace( '~</?(?:p|strong|b|em|i|u|s|code|pre|blockquote|h[1-6]|ol|ul|li|br|hr|div)(?: class="wp-block-(?:heading|list|quote|group|columns?|preformatted)")?\s*/?>~i', ' ', $html );
 		if ( null === $text || str_contains( $text, '<' ) ) {
@@ -124,17 +132,27 @@ final class Workspace_Public_Read_Policy {
 	}
 
 	/** Drop entire dynamic/unknown subtrees, including fallback HTML and bound placeholders. */
-	private static function static_blocks( array $blocks, int $depth = 0 ): string {
+	private static function static_blocks( array $blocks, bool &$partial, int $depth = 0 ): string {
 		$html = '';
 		foreach ( $blocks as $block ) {
 			if ( ! is_array( $block ) || ! is_array( $block['innerContent'] ?? null ) || ! is_array( $block['innerBlocks'] ?? array() ) ) {
+				$partial = true;
 				continue;
 			}
 			$name = $block['blockName'] ?? null;
-			if ( $depth > 20 || ! empty( $block['attrs'] ) || ! in_array( $name, array( null, 'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/group', 'core/columns', 'core/column', 'core/preformatted' ), true ) ) {
+			$attrs = $block['attrs'] ?? array();
+			if ( 'core/heading' === $name && in_array( $attrs['level'] ?? null, array( 1, 2, 3, 4, 5, 6 ), true ) ) {
+				unset( $attrs['level'] );
+			}
+			if ( $depth > 20 || ! empty( $attrs ) || ! in_array( $name, array( null, 'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/group', 'core/columns', 'core/column', 'core/preformatted' ), true ) ) {
+				$partial = true;
 				continue;
 			}
-			if ( $name && \WP_Block_Type_Registry::get_instance()->get_registered( $name )?->is_dynamic() ) {
+			// These two core callbacks only add a CSS class. Read stored text; never invoke them.
+			$type = $name ? \WP_Block_Type_Registry::get_instance()->get_registered( $name ) : null;
+			$formatters = array( 'core/heading' => 'block_core_heading_render', 'core/list' => 'block_core_list_render' );
+			if ( $type?->is_dynamic() && ( ! isset( $formatters[ $name ] ) || $type->render_callback !== $formatters[ $name ] ) ) {
+				$partial = true;
 				continue;
 			}
 			$index = 0;
@@ -142,7 +160,7 @@ final class Workspace_Public_Read_Policy {
 				if ( is_string( $part ) ) {
 					$html .= ' ' . $part;
 				} elseif ( null === $part && isset( $block['innerBlocks'][ $index ] ) ) {
-					$html .= ' ' . self::static_blocks( array( $block['innerBlocks'][ $index++ ] ), $depth + 1 );
+					$html .= ' ' . self::static_blocks( array( $block['innerBlocks'][ $index++ ] ), $partial, $depth + 1 );
 				}
 			}
 		}

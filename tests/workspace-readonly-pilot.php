@@ -36,7 +36,13 @@ require dirname( __DIR__ ) . '/includes/Integration/Workspace_Public_Read_Policy
 class WP_Post {}
 class WP_Block_Type_Registry {
 	static function get_instance() { return new self(); }
-	function get_registered( $name ) { return null; }
+	function get_registered( $name ) {
+		if ( 'core/heading' !== $name ) return null;
+		return new class {
+			public $render_callback = 'block_core_heading_render';
+			public function is_dynamic() { return true; }
+		};
+	}
 }
 if ( $parser = getenv( 'WORKSPACE_PARSER' ) ) {
 	foreach ( array( 'html-api/class-wp-html-span', 'class-wp-block-processor', 'class-wp-block-parser' ) as $file ) require "$parser/$file.php";
@@ -134,6 +140,21 @@ foreach ( array( '[unknown]secret[/unknown]', '<script>secret</script>', '<style
 	$posts[1]->post_content = $unsafe;
 	verify_read( array() === $policy->project( $body, $native )['posts'], 'unsafe markup omitted' );
 }
+verify_read( $body_projection['posts'][0]['truncated'], 'omitted dynamic block marks partial text' );
+foreach ( array( '<a hidden href="/">secret</a>', '<a href="/" class="private">secret</a>', '<a onclick="x">secret</a>' ) as $unsafe ) {
+	$posts[1]->post_content = $unsafe;
+	verify_read( array() === $policy->project( $body, $native )['posts'], 'reject unsafe links' );
+}
+$posts[1]->post_content = '<p>见<a href="/private" rel="nofollow">首页</a></p><!--nextpage-->第二页';
+$linked = $policy->project( $body, $native )['posts'][0];
+verify_read( '见首页 第二页' === $linked['content'] && ! $linked['truncated'], 'visible anchor label and public page text only' );
+if ( class_exists( 'WP_Block_Parser' ) ) {
+	$posts[1]->post_content = '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">标题</h3><!-- /wp:heading --><!-- wp:heading {"className":"private"} --><h2>SECRET</h2><!-- /wp:heading -->';
+	$heading = $policy->project( $body, $native )['posts'][0];
+	verify_read( '标题' === $heading['content'] && $heading['truncated'], 'retain plain heading but not custom attributes' );
+}
+$posts[1]->post_content = "<a>甲</a><a href = '/secret' title='hidden metadata'>乙</a>";
+verify_read( '甲乙' === $policy->project( $body, $native )['posts'][0]['content'], 'plain and single-quoted anchor labels' );
 $posts[1]->post_content = str_repeat( '好', 3001 );
 $long = $policy->project( $body, $native )['posts'][0];
 verify_read( $long['truncated'] && str_repeat( '好', 3000 ) === $long['content'], 'character limit' );
