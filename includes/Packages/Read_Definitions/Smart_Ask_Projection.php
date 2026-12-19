@@ -1045,12 +1045,13 @@ final class Smart_Ask_Projection {
 		}
 		$id = get_queried_object_id();
 		$post = get_post( $id );
-		if ( ! $post || 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) || str_contains( $post->post_content, '<!--nextpage-->' ) ) {
+		if ( ! $post || 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
 			return;
 		}
 		nocache_headers();
 		add_filter( 'the_content', static function ( $html ) use ( $id, $token ) {
-			if ( ! is_main_query() || ! in_the_loop() || get_the_ID() !== $id || is_user_logged_in() ) {
+			// Core computes the actual page count after content_pagination filters.
+			if ( 1 !== ( $GLOBALS['numpages'] ?? 0 ) || ! is_main_query() || ! in_the_loop() || get_the_ID() !== $id || is_user_logged_in() ) {
 				return $html;
 			}
 			return "<!--npcink:$id:$token-->" . $html . "<!--/npcink:$id:$token-->";

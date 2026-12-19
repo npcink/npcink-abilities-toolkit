@@ -199,6 +199,22 @@ foreach ( array( 'content' => 120, 'content_depth' => 320 ) as $field => $minimu
 
 // Opting in exposes no arbitrary post IDs, raw HTML or generated excerpts.
 function comments_open( $id ) { return false; }
+function is_main_query() { return true; }
+function is_singular( $types ) { return true; }
+function is_user_logged_in() { return false; }
+function is_preview() { return false; }
+function is_feed() { return false; }
+function in_the_loop() { return true; }
+function get_the_ID() { return 1; }
+function get_queried_object_id() { return 1; }
+function nocache_headers() {}
+$_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'] = str_repeat( 'a', 32 );
+Smart_Ask_Projection::mark_public_content();
+$GLOBALS['numpages'] = 2;
+expect_projection( 'first' === apply_filters( 'the_content', 'first' ), 'Dynamic multi-page content is not a complete body' );
+$GLOBALS['numpages'] = 1;
+expect_projection( str_contains( apply_filters( 'the_content', 'one' ), '<!--npcink:1:' ), 'Single-page front-end body is marked' );
+unset( $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'], $GLOBALS['numpages'], $GLOBALS['npcink_abilities_toolkit_unit_filters']['the_content'] );
 function rest_url( $path ) { return ( $GLOBALS['origin'] ?? 'https://site.invalid' ) . '/wp-json/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_strip_all_tags( $html ) { return trim( strip_tags( $html ) ); }
