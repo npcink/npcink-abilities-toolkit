@@ -21,6 +21,7 @@ final class Smart_Ask_Projection {
 	);
 
 	private const POST_FIELDS  = array( 'title', 'published', 'modified', 'categories', 'comment_count' );
+	private const REST_BYTES = 1048576;
 	private const MAX_STATIC_BYTES = Public_Static_Text::MAX_BYTES;
 	private const DETAIL_FIELDS = array( 'body', 'text_chars', 'manual_excerpt', 'comments_open', 'tags', 'link' );
 	private const TERM_FIELDS  = array( 'name', 'count' );
@@ -87,7 +88,7 @@ final class Smart_Ask_Projection {
 					'Read one selected public post/page. Continue only with a returned next_offset. Missing sections cannot be recovered by repeating the read. WordPress shows the requested link locally. Never print a reference.',
 					$reference + array(
 						'fields' => 'CSV: ' . implode( ',', self::DETAIL_FIELDS ) . '. Default body; text_chars counts visible prose, not formatting or omitted URLs. manual_excerpt is author supplied, tags for posts only. For body continuation only, pass the exact returned next_offset as offset for the same reference.',
-						'offset' => self::MAX_STATIC_BYTES,
+						'offset' => self::REST_BYTES,
 					),
 					'reference'
 				) : null;
@@ -370,7 +371,7 @@ final class Smart_Ask_Projection {
 				}
 				return array(
 					'post_id'         => $id,
-					'include_content' => (bool) array_intersect( $fields, array( 'body', 'text_chars' ) ),
+					'include_content' => false,
 				);
 			}
 			unset( $args['reference'] );
@@ -475,10 +476,10 @@ final class Smart_Ask_Projection {
 	 */
 	public static function meaning( string $name, array $args, array $data ): array {
 		if ( 'npcink-abilities-toolkit/get-post' === $name ) {
-			$meaning = array( 'kind' => 'static_text_not_rendered_page', 'body' => 'normalized_static_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
+			$meaning = array( 'kind' => 'anonymous_rest_content', 'body' => 'normalized_public_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
 			if ( isset( $data['body'] ) && ! empty( $data['truncated'] ) ) {
 				// The host may add a continuation cursor after computing this meaning.
-				$meaning['body'] = 'Partial static text. Continue only if next_offset is returned; otherwise do not retry. Disclose possible gaps anywhere; never infer missing content.';
+				$meaning['body'] = 'Partial public text. Continue only if next_offset is returned; otherwise do not retry. Disclose possible gaps anywhere; never infer missing content.';
 			}
 			return $meaning;
 		}
@@ -1018,41 +1019,53 @@ final class Smart_Ask_Projection {
 		return null !== $flat && ( $this->text_guard )( $flat ) ? $text : null;
 	}
 
-	private function plain( string $source, bool $preserve_lines = false, ?int &$text_chars = null, bool &$partial = false ): ?string {
+	private function plain( string $source ): ?string {
 		if ( ! $this->text_guard || strlen( $source ) > self::MAX_STATIC_BYTES || ! function_exists( 'mb_strlen' ) || ! preg_match( '//u', $source ) ) {
 			return null;
 		}
+		$partial = false;
 		$source = Public_Static_Text::without_cards( $source, $partial );
-		if ( null === $source || ( $partial && ! $preserve_lines ) ) {
+		if ( null === $source || $partial ) {
 			return null; // Never count partial evidence as an exhaustive search or excerpt.
 		}
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
-		if ( null === $markup && $preserve_lines ) {
-			$prose_blocks = Public_Static_Text::prose_blocks( $source, static fn( string $block ): bool => null !== self::static_markup( $block ) );
-			if ( null !== $prose_blocks ) {
-				$partial = true;
-				$markup = self::static_markup( $prose_blocks );
-			}
-		}
 		$raw = null === $markup ? null : $this->static_safe_text( $markup['raw'], ' ' );
 		if ( null === $raw ) {
 			return null;
 		}
-		$prose = trim( (string) preg_replace( '/\s+/u', ' ', $raw ) );
-		if ( $partial && '' === $prose ) {
+		return trim( (string) preg_replace( '/\s+/u', ' ', $raw ) );
+	}
+
+	/** Read only Core's anonymous view. Never render in the operator's session or fall back to source. */
+	private function public_body( int $id ): ?string {
+		$route = 'wp/v2/' . ( 'page' === get_post_type( $id ) ? 'pages/' : 'posts/' ) . $id;
+		$url = add_query_arg( array( 'context' => 'view', '_fields' => 'id,content.rendered,content.protected' ), rest_url( $route ) );
+		if ( ! str_starts_with( $url, home_url( '/' ) ) || ! function_exists( 'mb_strlen' ) ) {
 			return null;
 		}
-		$text_chars = mb_strlen( $prose );
-		if ( ! $preserve_lines ) {
-			return $prose;
-		}
-		$text = $this->static_safe_text( $markup['text'], '(URL omitted)' );
-		if ( null === $text ) {
+		$response = wp_safe_remote_get( $url, array(
+			'timeout' => 5,
+			'redirection' => 0,
+			'cookies' => array(),
+			'headers' => array( 'Accept' => 'application/json' ),
+			'limit_response_size' => self::REST_BYTES + 1,
+		) );
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 			return null;
 		}
-		$lines = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );
-		return null !== $lines && strlen( $lines ) <= self::MAX_STATIC_BYTES && ( $this->text_guard )( $lines ) ? trim( $lines ) : null;
+		$json = wp_remote_retrieve_body( $response );
+		$data = strlen( $json ) <= self::REST_BYTES ? json_decode( $json, true ) : null;
+		$html = $data['content']['rendered'] ?? null;
+		if ( ( $data['id'] ?? null ) !== $id || false !== ( $data['content']['protected'] ?? null ) || ! is_string( $html ) || ! self::visible( $id ) ) {
+			return null;
+		}
+		$html = preg_replace( '~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|tr|td|th|blockquote|pre|section))>~i', "$0\n", $html );
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		// The host presents links locally, not in model evidence.
+		$text = preg_replace( '~https?://[^\s<>"\'，。；、！？「」『』]+~iu', ' ', $text );
+		$text = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );
+		return null !== $text && ( $this->text_guard )( $text ) ? trim( $text ) : null;
 	}
 
 	/** Local only. WordPress resolves the public destination, not the model. */
@@ -1074,14 +1087,12 @@ final class Smart_Ask_Projection {
 		}
 		$post   = get_post( $id );
 		$fields = self::selection( $args + array( 'fields' => 'body' ) );
-		$text_chars = null;
-		$partial = false;
-		$body   = array_intersect( $fields, array( 'body', 'text_chars' ) ) && ( $raw['content'] ?? null ) === $post->post_content ? $this->plain( $post->post_content, true, $text_chars, $partial ) : null;
+		$body   = array_intersect( $fields, array( 'body', 'text_chars' ) ) ? $this->public_body( $id ) : null;
 		$data   = array();
 		foreach ( $fields as $field ) {
 			$value = match ( $field ) {
 				'body' => $body,
-				'text_chars' => null !== $body && ! $partial ? $text_chars : null,
+				'text_chars' => null !== $body ? mb_strlen( (string) preg_replace( '/\s+/u', ' ', $body ) ) : null,
 				'manual_excerpt' => $this->plain( $post->post_excerpt ),
 				'comments_open' => comments_open( $id ),
 				'tags' => 'post' === $post->post_type ? self::categories( $id, 'post_tag' ) : null,
@@ -1116,10 +1127,7 @@ final class Smart_Ask_Projection {
 				default => $value,
 			};
 		}
-		if ( $partial && isset( $data['body'] ) ) {
-			$data['truncated'] = true;
-		}
-		return isset( $data['body'] ) ? self::limit_body( $data, self::MAX_STATIC_BYTES ) : $data;
+		return isset( $data['body'] ) ? self::limit_body( $data, self::REST_BYTES ) : $data;
 	}
 
 	/** Shorten already-authorized text without changing its cursor or splitting UTF-8. */

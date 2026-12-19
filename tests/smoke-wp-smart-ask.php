@@ -42,76 +42,86 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 	$input      = $projection->prepare( $name, $args );
 	$raw        = wp_get_ability( $name )->execute( $input );
 	$assert( is_array( $raw ), 'Page read succeeded.' );
-	$data = $projection->project( $name, $args, $raw );
+	$url = add_query_arg( array( 'context' => 'view', '_fields' => 'id,content.rendered,content.protected' ), rest_url( 'wp/v2/pages/' . $id ) );
+	$rendered = '<h2>公开钢琴</h2><p>合<strong>奏</strong><br>登记</p><p><a href="https://example.invalid/">签名</a></p>';
+	$mock = static function ( $pre, $request, $target ) use ( $assert, $id, $url, &$rendered ) {
+		$headers = array_change_key_case( $request['headers'], CASE_LOWER );
+		$assert( $url === $target && 'GET' === $request['method'] && $request['reject_unsafe_urls'] && 0 === $request['redirection'], 'Only the safe page view request is allowed.' );
+		$assert( empty( $request['cookies'] ) && ! array_intersect( array_keys( $headers ), array( 'authorization', 'cookie', 'x-wp-nonce' ) ), 'The page view must be anonymous.' );
+		return array(
+			'response' => array( 'code' => 200, 'message' => 'OK' ),
+			'body'     => wp_json_encode( array( 'id' => $id, 'content' => array( 'protected' => false, 'rendered' => $rendered ) ) ),
+		);
+	};
+	$detail = static function ( $fields ) use ( $mock, $projection, $name, $raw ) {
+		add_filter( 'pre_http_request', $mock, 10, 3 );
+		try {
+			return $projection->project( $name, $fields, $raw );
+		} finally {
+			remove_filter( 'pre_http_request', $mock, 10 );
+		}
+	};
+	$data = $detail( $args );
 	$assert( true === $data['link'] && str_contains( $projection->public_link( $args['reference'] )['url'], '?page_id=' . $id ), 'A page gets a local page link.' );
 	if ( function_exists( 'mb_strlen' ) ) {
-		$assert( "## 钢琴\n\n分声部\n\n| 松树 | 海边 |" === $data['body'] && '手填' === $data['manual_excerpt'] && ! str_contains( wp_json_encode( $data, JSON_UNESCAPED_SLASHES ), 'https://example.invalid/' ), 'WordPress projection preserves block order and line breaks without exposing link targets.' );
+		$expected = "公开钢琴\n合奏\n登记\n签名";
+		$assert( $expected === $data['body'] && '手填' === $data['manual_excerpt'] && ! str_contains( wp_json_encode( $data, JSON_UNESCAPED_SLASHES ), 'https://example.invalid/' ), 'Anonymous rendered text preserves line breaks without Markdown or link targets.' );
+		$assert( mb_strlen( '公开钢琴 合奏 登记 签名' ) === $data['text_chars'], 'Count visible text without generated markers.' );
+		$prefix = Smart_Ask_Projection::limit_body( $data, 10 );
+		$suffix = $detail( $args + array( 'offset' => $prefix['next_offset'] ) );
+		$assert( $prefix['body'] . $suffix['body'] === $expected && strlen( $expected ) === $suffix['body_bytes'], 'Rendered text stitches on the exact UTF-8 byte cursor.' );
+		foreach ( array( '' => '', '<p>清箱。</p><p>password=<em>DEMO_PRIVATE</em></p>' => null, '<p>清箱 https://example.invalid/readme</p>' => '清箱' ) as $rendered => $expected ) {
+			$projected = $detail( $args );
+			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Empty, redacted and unavailable rendered text remain distinct.' );
+			$assert( ! str_contains( wp_json_encode( $projected, JSON_UNESCAPED_SLASHES ), 'example.invalid' ) && ! str_contains( wp_json_encode( $projected ), 'DEMO_PRIVATE' ), 'Never send original URL or rejected text.' );
+		}
 		$match = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => '分声部' ), $window );
-		$assert( 1 === $match['matches'] && ! $match['scan_truncated'], 'Page search uses the same text as page details.' );
+		$assert( 1 === $match['matches'] && ! $match['scan_truncated'], 'Page search uses stored static text independently of the rendered detail.' );
 		global $wpdb;
 		$table = '<table><caption>排班</caption><tr><th>时间</th><th>值班甲</th><th>值班乙</th></tr>';
 		$lead = '<!-- wp:paragraph --><p>清箱</p><!-- /wp:paragraph -->';
 		$tail = '<!-- wp:paragraph --><p>登记</p><!-- /wp:paragraph -->';
 		$gallery = '<!-- wp:gallery --><figure class="wp-block-gallery">DEMO_PRIVATE</figure><!-- /wp:gallery -->';
+		// Null means the static search must not count this page as checked.
 		$cases = array(
-			$lead . $gallery . $tail => "清箱\n\n登记",
+			$lead . $gallery . $tail => null,
 			$gallery => null,
 			$lead . '<!-- wp:gallery --><div hidden><!-- /wp:gallery -->' . $tail => null,
 			$lead . '<!-- wp:gallery --><div class="private"><!-- /wp:gallery -->' . $tail => null,
 			$lead . $gallery . '<!-- wp:paragraph --><p>password=DEMO_PRIVATE</p><!-- /wp:paragraph -->' => null,
-			'<ul><li><a href="https://example.invalid/" aria-label="DEMO_PRIVATE">清箱</a></li></ul>' => '- 清箱',
+			'<ul><li><a href="https://example.invalid/" aria-label="DEMO_PRIVATE">清箱</a></li></ul>' => '清箱',
 			'<p aria-hidden="true" aria-label="清箱">DEMO_PRIVATE</p>' => null,
-			$lead . '<!-- wp:buttons --><div class="wp-block-buttons">DEMO_PRIVATE</div><!-- /wp:buttons -->' . $tail => "清箱\n\n登记",
-			$lead . $gallery . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' . $tail => "清箱\n\n登记",
-			$lead . '<!-- wp:shortcode -->[private /]<!-- /wp:shortcode -->' . $tail => "清箱\n\n登记",
+			$lead . '<!-- wp:buttons --><div class="wp-block-buttons">DEMO_PRIVATE</div><!-- /wp:buttons -->' . $tail => null,
+			$lead . $gallery . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' . $tail => null,
+			$lead . '<!-- wp:shortcode -->[private /]<!-- /wp:shortcode -->' . $tail => null,
 			$lead . '<!-- wp:shortcode -->[private]<!-- /wp:shortcode -->' . $tail . '<!-- wp:shortcode -->[/private]<!-- /wp:shortcode -->' => null,
 			$lead . '<!-- wp:shortcode -->[private][other]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' . $tail => null,
 			$lead . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/wrong]<!-- /wp:shortcode -->' . $tail => null,
-			$table . '<tr><td>周日</td><td>清箱</td><td></td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | 清箱 | |",
-			$table . '<tr><td>周日</td><td></td><td>清箱</td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | | 清箱 |",
-			'<h3>交接</h3><ol start="3"><li>清箱</li><li value="8">登记</li><li>签名</li></ol>' => "### 交接\n\n3. 清箱\n\n8. 登记\n\n9. 签名",
-			'<p>清箱[1]。详见 https://example.invalid/readme 。</p>' => '清箱[1]。详见 (URL omitted) 。',
+			$table . '<tr><td>周日</td><td>清箱</td><td></td></tr></table>' => '清箱',
+			$table . '<tr><td>周日</td><td></td><td>清箱</td></tr></table>' => '清箱',
+			'<h3>交接</h3><ol start="3"><li>清箱</li><li value="8">登记</li><li>签名</li></ol>' => '清箱',
+			'<p>清箱[1]。详见 https://example.invalid/readme 。</p>' => '清箱',
 			'' => '',
 			'<table><tr><td rowspan="2">不能猜归属</td><td>清箱</td></tr><tr><td>登记</td></tr></table>' => null,
 			'<table><tr><td>甲</td><td>乙</td></tr><tr><td>丙</td></tr></table>' => null,
 			'<ol reversed><li>清箱</li></ol>' => null,
-			'<ul><li>清箱<ul><li>登记</li></ul></li></ul>' => "- 清箱\n↳ - 登记",
-			'<ol><li><p>清箱</p><p>登记<br>签名</p></li></ol>' => '1. 清箱 ⏎ 登记 ⏎ 签名',
-			'<table><tr><td><p>松树</p><p>海边</p></td><td>时间<br>日期</td></tr></table>' => '| 松树 ⏎ 海边 | 时间 ⏎ 日期 |',
+			'<ul><li>清箱<ul><li>登记</li></ul></li></ul>' => '清箱',
+			'<ol><li><p>清箱</p><p>登记<br>签名</p></li></ol>' => '清箱',
+			'<table><tr><td><p>松树</p><p>海边</p></td><td>时间<br>日期</td></tr></table>' => '松树',
 			'<ul><li>清箱<ul><li>登记</li></ul>尾注</li></ul>' => null,
-			'https://example.invalid/readme' => '(URL omitted)',
-			'<table><tr><th>https://example.invalid/readme</th><td>说明</td></tr></table>' => '| **(URL omitted)** | 说明 |',
+			'https://example.invalid/readme' => '',
+			'<table><tr><th>https://example.invalid/readme</th><td>说明</td></tr></table>' => '说明',
 			'<p>清箱。</p>[gallery]' => null,
 			'<p>清箱。</p><p>password=<em>DEMO_PRIVATE</em></p>' => null,
 			'<p>清箱 https://example.invalid/read?token=DEMO_PRIVATE</p>' => null,
 			'<p>清箱 http://127.0.0.1/readme</p>' => null,
 			'<p>清箱。</p><!-- wp:shortcode --><p>不外发</p><!-- /wp:shortcode -->' => null,
 		);
-		foreach ( $cases as $source => $expected ) {
+		foreach ( $cases as $source => $needle ) {
 			$assert( false !== $wpdb->update( $wpdb->posts, array( 'post_content' => $source ), array( 'ID' => $id ) ), 'Stored structural fixture.' );
 			clean_post_cache( $id );
-			$native = wp_get_ability( $name )->execute( $input );
-			$projected = $projection->project( $name, $args, $native );
-			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Static shape, empty value and unavailable field remain distinct.' );
-			$assert( ! str_contains( wp_json_encode( $projected, JSON_UNESCAPED_SLASHES ), 'example.invalid' ) && ! str_contains( wp_json_encode( $projected ), 'DEMO_PRIVATE' ), 'Never send original URL or rejected text.' );
-			if ( null !== $expected && str_starts_with( $source, $lead ) ) {
-				$assert( $projected['truncated'] && ! isset( $projected['text_chars'] ) && ! isset( $projected['next_offset'] ), 'Omitted media is partial, not a byte continuation.' );
-				$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => '清箱' ), $window );
-				$assert( $matches['scan_truncated'], 'Partial evidence cannot silently complete a local search.' );
-			}
-			if ( 'https://example.invalid/readme' === $source ) {
-				$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => 'URL omitted' ), $window );
-				$assert( 0 === $projected['text_chars'] && 0 === $matches['matches'], 'URL placeholder is not searchable or counted as prose.' );
-			}
-			if ( '1. 清箱 ⏎ 登记 ⏎ 签名' === $expected ) {
-				$assert( mb_strlen( '清箱 登记 签名' ) === $projected['text_chars'], 'Generated numbering and line markers do not contribute to text_chars.' );
-			}
-
-			if ( is_string( $expected ) && strlen( $expected ) > 10 ) {
-				$prefix = Smart_Ask_Projection::limit_body( $projected, 10 );
-				$suffix = $projection->project( $name, $args + array( 'offset' => $prefix['next_offset'] ), $native );
-				$assert( $prefix['body'] . $suffix['body'] === $expected && strlen( $expected ) === $suffix['body_bytes'], 'Structured projection stitches on the exact UTF-8 byte cursor.' );
-			}
+			$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => $needle ?: 'URL omitted' ), $window );
+			$assert( ( null === $needle ) === $matches['scan_truncated'] && (int) (bool) $needle === $matches['matches'], 'Static search excludes unsafe or partial text and never indexes URL placeholders.' );
 		}
 
 	}

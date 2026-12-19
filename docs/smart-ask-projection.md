@@ -42,22 +42,14 @@
 
 默认构造和 `policy($name)` 仍不允许 `get-post` 或正文检索。仅授权出站的宿主同时选择 `policy($name, true)` 和 `with_public_text($whole_field_guard)`。先以 `effective_scope()` 展开收窄范围的缺省值，再比较类型；`prepare()` 独立执行同一规则。宿主仍须逐次验证后台权限、注册、能力输入、能力权限和原始输出。这里不接受任意 ID 或 URL，不执行短代码、区块渲染、`the_content` 或索引。公开状态无法验证第三方会员插件的前台显示规则，禁止据此直接接通真实站点。
 
-- 只在此模式用随机的本次引用关联 `get-post`。按需选择 `body`（默认）、`text_chars`、`manual_excerpt`、`comments_open`、`tags` 或 `link`。重新验证可见性和能力结果 id、类型、状态；正文还须与当前值一致。`manual_excerpt` 用 `post_excerpt`，不使用能力的自动截断 `excerpt`。`comments_open` 是 WordPress 当前判断，不保证特定访客能提交。`public_link()` 只供宿主在本地展示。
-- 静态正文整理空白并保留换行，允许有限的段落、标题、列表及图片等标记，丢弃 HTML 注释、图片属性和地址。除下述独立区块省略外，遇到不认识的块、短代码、隐藏或复杂标签、超过 120,000 字节的源字段、缺少多字节支持、整字段安全检查失败均不提供文本。手填摘要上限 600 字符。`text_chars` 不是字数或阅读时长。不再固定每 1,200 字分段。默认取完整正文；只有宿主出站预算不足才在 UTF-8 边界裁切。`body_offset` 和 `body_bytes` 为规范化静态文本的字节位置和全文长度，`truncated=true` 表示结果不是全文（即使已经是最后的后缀）。仅当宿主还能续读时，用同一引用的实际 `next_offset` 作为 `offset`；不可猜值、跨对象或跨请求续读。宿主核验实际发出的偏移；同一投影实例按引用记录起始正文的规范化文本摘要，后续非零偏移缺少起始快照或内容变化时不返回正文。摘要不出站、不持久化。
+- 只在此模式用随机的本次引用关联 `get-post`。按需选择 `body`（默认）、`text_chars`、`manual_excerpt`、`comments_open`、`tags` 或 `link`。重新验证可见性和能力结果 id、类型、状态。`manual_excerpt` 用 `post_excerpt`，不使用能力的自动截断 `excerpt`。`comments_open` 是 WordPress 当前判断，不保证特定访客能提交。`public_link()` 只供宿主在本地展示。
+- `body`、`text_chars` 只从同站 Core `wp/v2/posts/{id}` 或 `pages/{id}` 匿名 GET 的 `context=view`、`content.rendered` 获取。不传用户凭据、不跟随跳转；只接受 200、同一 ID、明确未受保护的正文。5 秒、1 MiB 是请求预算，不是字数截断。去 HTML、整理空白并移除网址，保留链接文字。出站检查或请求失败时只标记相关字段不可用。传输按 UTF-8 字节分段，按返回的 `next_offset` 续读并复核正文摘要。
 - `list-posts.body_contains` 复用公开窗口，不直接对原始 HTML 做 SQL 搜索。按原排序、日期、分类等先取最多 500 个候选，再在本地检查至多 4,000,000 源字节，按同一静态文本规则不分大小写匹配字面串，再分页。`scan_truncated` 表示候选是否全部检查，`truncated` 独立表示本页是否未列全已知命中（包括超过末页的空页；零命中则为 false）。`checked/matches/scan_truncated` 不等于 `total`，无分组，不能由样本零匹配推断全站零匹配。`search` 仍只筛选标题。宿主缓存键须区分正文条件、页号、页长及正文续读位置。
 - `list-comments` 在此模式可选 `hold`（待审）或默认 `approve`（已批准），仍需评论审核权限，只给合计。`list-media` 在此模式缺 ALT 缺省限定图片，显式非图片拒绝；`false` 是不筛选，并非相反条件。**共用 v1 纠错**：`has_empty_caption=true` 按附件 `post_excerpt` 去除两端普通空格后是否为空判断，不再误用 `_wp_attachment_metadata`。共享 raw 分页与 Smart Ask 专用授权窗是两套计数语义；见 [媒体能力合同](media-ability-contract-evolution-standard-v1.md#media-list-empty-caption-v1)。
 
-### 独立区块的部分正文 · 2026-12-19
+### 移除记录 · 2026-12-19
 
-`aria-label` 只作为属性忽略，不将值当正文；`aria-hidden` 不是标签说明。仅 `get-post` 详情在常规结构解析失败时尝试部分正文。要求 Core 区块解析与序列化往返一致、HTML 顶层边界独立，无跨块包装、非空经典正文及被禁止的隐藏或执行标记。整块省略无法投影的顶层子树（包括不支持的排版、动态绑定）、回退路径的代码块，以及独立 `core/shortcode` 内可由 Core 正则确认的单个自闭合或成对短代码。绝不执行处理器，不读取被省略的子树内容。跨块、嵌套或不明确的短代码不据此放行。
-
-保留部分重新通过完整结构、文本及宿主出站检查，空白不算正文。标记 `truncated=true`，不提供 `text_chars`，没有 `next_offset` 就不能续读；缺口可能在任意位置。手填摘要和正文搜索不用本回退，搜索保留 `scan_truncated`。见 [WordPress 真实能力测试](../tests/smoke-wp-smart-ask.php)。
-
-### 同文不同排版对照 · 2026-12-15
-
-有 HTML 的字段只通过 Core `WP_HTML_Tag_Processor` 的文本节点读取。允许常见段落、带锚点标题、对齐、链接、引用、列表、图注、表格、列和组等有限静态标记，行内链接不打断检索词，表格单元格分隔。简单表格以等宽行列保留表头和空格位；保留标题层级，以及数字列表的 `start` / 项目 `value`。常见列表和单元格的 `br` / `p` 用单元内换行标记表示；四层以内的常见嵌套列表以 `↳` 标示深度。合并单元格、列不齐、逆序或字母编号、超深嵌套、子列表后交错正文等不能可靠表达的布局不提供正文；不会压成仍被误认为完整的文字。链接目标、属性、注释等不是正文。数字脚注（未注册为短代码）作为文字保留；简单静态 HTTP(S) 明文网址删除目标，在正文留下 `(URL omitted)`，不访问地址。含查询、凭据式路径、本地地址等可疑形式保守拒绝整字段。`text_chars` 计脱密后、空白归一化的可读正文字符，不含投影加的标记或网址占位；`body_contains` 搜同一份可读文本，不命中占位。正文游标则仍按完整投影的 UTF-8 字节（包括结构标记）推进。空正文可核实为 `body=''`；拒绝授权不会给正文或局部字段；无法投影但仍可读的对象用 `unavailable_fields` 表明缺项，不等于查无资料。无法安全隔离的不支持结构、缺少解析器、不完整 token 或整字段安全检查失败，不提供该字段，不改用渲染、摘要或原始 HTML。识别静态标记不等于能推断主题、会员插件和浏览器实际呈现。超出规范化正文的偏移或落在 UTF-8 字符内部只将 `body` 记入 `unavailable_fields`，保留同一请求的独立字段。正文内容改变时不从旧快照拼接。
-
-`tests/smart-ask.php` 检查无 Core 时安全拒绝，可预加载 Core HTML API 再检查安全及受限排版矩阵。已有 WordPress smoke 的 `tests/smoke-wp-smart-ask.php` 使用一次性页面和真实 `get-post` 交叉验证正文、手填摘要、来源与搜索。独立 Eval Lab 使用同种子基础/区块排版计划复核端到端链路。
+详情不再解析原始区块、猜测主题短代码、隔离子树或回退原文。匿名 REST 决定公开范围，不保证与前端 CSS 排版相同；遗留内容由站长管理。不要在后台重跑 `the_content`。回退点 `6b48b25`。静态投影只留给手填摘要和批量检索，不对候选逐篇发 HTTP。官方 AI 工作区不变。
 
 ### 受控媒体与评论窗口 · 2026-12-15（仅隔离开发候选）
 

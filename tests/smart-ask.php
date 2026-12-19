@@ -199,6 +199,16 @@ foreach ( array( 'content' => 120, 'content_depth' => 320 ) as $field => $minimu
 
 // Opting in exposes no arbitrary post IDs, raw HTML or generated excerpts.
 function comments_open( $id ) { return false; }
+function rest_url( $path ) { return ( $GLOBALS['origin'] ?? 'https://site.invalid' ) . '/wp-json/' . $path; }
+function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
+function wp_strip_all_tags( $html ) { return trim( strip_tags( $html ) ); }
+function is_wp_error( $response ) { return false; }
+function wp_remote_retrieve_response_code( $response ) { return $GLOBALS['code'] ?? 200; }
+function wp_remote_retrieve_body( $response ) { return $response; }
+function wp_safe_remote_get( $url, $args ) {
+	expect_projection( str_starts_with( $url, 'https://site.invalid/wp-json/wp/v2/posts/1?context=view&' ) && 0 === $args['redirection'] && ! $args['cookies'] && array( 'Accept' => 'application/json' ) === $args['headers'], 'Anonymous fixed REST route only' );
+	return $GLOBALS['fixture'] ?? json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => get_post( 1 )->post_content ) ), JSON_UNESCAPED_UNICODE );
+}
 function home_url( $path ) { return 'https://site.invalid' . $path; }
 $detail = $prefix . 'get-post';
 $text = Smart_Ask_Projection::with_public_text( static fn( $value ) => ! str_contains( $value, '@' ) );
@@ -210,9 +220,9 @@ expect_projection( null === $text->prepare( $detail, $ref ), 'A prior sequential
 $first = array( 'reference' => $results['items'][0]['reference'] );
 $second = array( 'reference' => $results['items'][1]['reference'] );
 expect_projection( $first['reference'] === $text->project( $list, $args, $sample )['items'][0]['reference'], 'Relisting the same object preserves its request-local detail identity' );
-expect_projection( array( 'post_id' => 1, 'include_content' => true ) === $text->prepare( $detail, $first ), 'Body requested on demand' );
+expect_projection( array( 'post_id' => 1, 'include_content' => false ) === $text->prepare( $detail, $first ), 'Raw body never requested' );
 expect_projection( array( 'post_id' => 5, 'include_content' => false ) === $text->prepare( $detail, $second + array( 'fields' => 'manual_excerpt,tags' ) ), 'Second reference, no implicit body' );
-foreach ( array( array( 'offset' => 0 ), array( 'offset' => 120001 ), array( 'offset' => 2, 'fields' => 'comments_open' ), array( 'fields' => 'excerpt' ), array( 'fields' => 'author' ), array( 'fields' => 'link,edit_link' ), array( 'include_content' => true ) ) as $invalid ) {
+foreach ( array( array( 'offset' => 0 ), array( 'offset' => 1048577 ), array( 'offset' => 2, 'fields' => 'comments_open' ), array( 'fields' => 'excerpt' ), array( 'fields' => 'author' ), array( 'fields' => 'link,edit_link' ), array( 'include_content' => false ) ) as $invalid ) {
 	expect_projection( null === $text->prepare( $detail, $first + $invalid ), 'Reject invalid detail shape' );
 }
 $input = $text->prepare( $list, $lookup + array( 'page' => 2, 'per_page' => 1 ), $issue, $post_window );
@@ -242,10 +252,20 @@ if ( $mb ) {
 	$other->post_content = '松树旁';
 	$match = $text->project( $list, $lookup + array( 'page' => 2, 'per_page' => 1 ), $sample );
 	expect_projection( 2 === $match['matches'] && 5 === $text->prepare( $detail, array( 'reference' => $match['items'][0]['reference'] ) )['post_id'], 'Page after filtering, not before' );
-	$post->post_content = '<h2 class="wp-block-heading">标题</h2><!-- wp:image --><figure class="wp-block-image size-large"><img src="https://private.invalid" alt="PRIVATE"/><figcaption class="wp-element-caption">配图</figcaption></figure><!-- /wp:image -->';
-	$image = $text->project( $detail, $first, $local + array( 'content' => $post->post_content ) );
+	$post->post_content = 'PRIVATE SOURCE';
+	$fixture = json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<article><p>[legacy] 公开</p><p>正文</p></article>' ) ) );
+	expect_projection( "[legacy] 公开\n正文" === $text->project( $detail, $first, $local )['body'], 'Use rendered public text, not raw source or shortcode rules' );
+	$origin = 'https://site.invalid.evil';
+	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Foreign endpoint rejected before HTTP' );
+	unset( $origin );
+	$code = 403;
+	expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'REST denial cannot fall back to raw' );
+	unset( $code );
+	foreach ( array( 'invalid', str_repeat( ' ', 1048577 ) . $fixture, str_replace( 'false', 'true', $fixture ), str_replace( '"id":1', '"id":5', $fixture ), str_replace( '[legacy]', 'x@example.org', $fixture ) ) as $fixture ) {
+		expect_projection( ! isset( $text->project( $detail, $first, $local )['body'] ), 'Invalid or guarded REST response' );
+	}
+	unset( $fixture );
 	if ( $has_html ) {
-		expect_projection( '## 标题 配图' === preg_replace( '/\s+/u', ' ', $image['body'] ) && str_contains( $image['body'], "\n" ), 'Common image and heading blocks do not leak attributes or imply image understanding' );
 		foreach ( array(
 			'<!-- wp:paragraph {"align":"center","backgroundColor":"pale-pink"} --><p class="has-text-align-center has-pale-pink-background-color has-background">松树</p><!-- /wp:paragraph -->' => '松树',
 			'<p>松树</p><p class="has-background has-vivid-purple-background-color">海边</p>' => '松树 海边',
@@ -260,12 +280,10 @@ if ( $mb ) {
 			$post->post_excerpt = $source;
 			$rich = $text->project( $detail, $detail_args, $local + array( 'content' => $source ) );
 			list( $excerpt, $projected ) = is_array( $expected ) ? $expected : array( $expected, $expected );
-			expect_projection( $projected === preg_replace( '/\s+/u', ' ', $rich['body'] ) && $excerpt === $rich['manual_excerpt'] && mb_strlen( $excerpt ) === $rich['text_chars'], 'Formatting must not change evidence or disclose attributes' );
+			expect_projection( $excerpt === $rich['manual_excerpt'], 'Manual excerpt remains static' );
 			expect_projection( 2 === $text->project( $list, $lookup, $sample )['matches'], 'Full-field search must use the same visible text' );
 		}
 		$post->post_excerpt = '作者原摘';
-	} else {
-		expect_projection( ! isset( $image['body'] ), 'No fallback to untrusted markup without the Core HTML API' );
 	}
 	$post->post_content = str_repeat( '雨', 10000 ) . "\n\n末尾唯一事实。";
 	$body = $local + array( 'content' => $post->post_content );
@@ -279,31 +297,21 @@ if ( $mb ) {
 		$partial = $text->project( $detail, $first + array( 'offset' => 99999, 'fields' => $fields ), $body );
 		expect_projection( array( 'body' ) === $partial['unavailable_fields'] && true === $partial['link'] && false === $partial['comments_open'] && '作者原摘' === $partial['manual_excerpt'], 'Missing text never erases sibling fields in either order' );
 	}
-	expect_projection( ! isset( $text->project( $detail, $first + array( 'offset' => 12000 ), $local + array( 'content' => 'old snapshot' ) )['body'] ), 'Continuation cannot splice different article snapshots' );
 	$post->post_content = str_repeat( '雪', 10000 ) . "\n\n末尾唯一事实。";
 	$fresh = $local + array( 'content' => $post->post_content );
 	$changed = $text->project( $detail, $first + array( 'offset' => $a['next_offset'], 'fields' => 'body,comments_open' ), $fresh );
 	expect_projection( ! isset( $changed['body'] ) && array( 'body' ) === $changed['unavailable_fields'] && false === $changed['comments_open'], 'A fresh matching raw response cannot continue a different snapshot of the same byte length' );
-	$post->post_content = '松树 [1, 2] [zrz_insert_post id=123] 海边';
-	$card = $text->project( $detail, $first + array( 'fields' => 'body,text_chars' ), $local + array( 'content' => $post->post_content ) );
-	expect_projection( '松树 [1, 2] 海边' === $card['body'] && $card['truncated'] && ! isset( $card['text_chars'] ) && ! isset( $card['next_offset'] ), 'Omitted embed is not a full body or a recoverable tail' );
-	$before_pack = Smart_Ask_Projection::meaning( $detail, $first, $card )['body'];
-	expect_projection( str_contains( $before_pack, 'otherwise do not retry' ), 'An omitted block cannot be recovered by repeating a read' );
-	$packed = Smart_Ask_Projection::limit_body( $card, 4 );
-	expect_projection( isset( $packed['next_offset'] ) && str_contains( $before_pack, 'Continue only if next_offset is returned' ) && $before_pack === Smart_Ask_Projection::meaning( $detail, $first, $packed )['body'], 'Guidance computed before host packing still permits a later byte cursor' );
-	expect_projection( Smart_Ask_Projection::limit_body( $card, 1000 )['truncated'] && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Partial evidence stays partial after transport budgeting and searches' );
-	$post->post_content = str_repeat( '雨', 40000 );
+	$post->post_content = str_repeat( '雨', 42000 );
 	$limit = $text->project( $detail, $first, $local + array( 'content' => $post->post_content ) );
-	expect_projection( 120000 === $limit['body_bytes'] && $limit['body'] === $post->post_content && ! $limit['truncated'], 'The full safe static size ceiling is available to host budgeting' );
+	expect_projection( 126000 === $limit['body_bytes'] && $limit['body'] === $post->post_content && ! $limit['truncated'], 'Public text may exceed the old static source ceiling' );
 	$post->post_content = '';
-	expect_projection( '' === $text->project( $detail, $first, $local + array( 'content' => '' ) )['body'], 'Empty static body is observable' );
+	expect_projection( '' === $text->project( $detail, $first, $local + array( 'content' => '' ) )['body'], 'Empty public body is observable' );
 } else {
 	expect_projection( ! isset( $value['body'] ), 'No byte-sliced body when multibyte support is unavailable' );
 }
 foreach ( array( '[b2_insert_post id=2]&nbsp;', '<p>[b2_insert_post id=2]</p>', '<p class="has-background has-private-background-color">松树</p>', '<p class="has-background hidden">松树</p>', '<p class="has-pale-pink-background-color has-background" hidden>松树</p>', '<script>松树</script>', '<a hidden href="#">松树</a>', '<div class="wp-block-group hidden">松树</div>', '<p style="display:none">松树</p>', '<div aria-hidden="true">松树</div>', '<!-- wp:paragraph {"metadata":{"bindings":{}}} --><p>松树</p>', '<!-- wp:block {"ref":42} /--><p>松树</p>', '<p>松树</p><div', '<p>松树&#91;private&#93;</p>', '<p>松树a<sup>&#64;</sup>b.invalid</p>', '[private]松树[/private]', '<p hidden>松树</p>', '<!-- wp:private -->松树<!-- /wp:private -->', str_repeat( 'x', 50000 ) . 'a&#64;b.invalid 松树', str_repeat( 'x', 120001 ) ) as $unsafe ) {
 	$post->post_content = $unsafe;
-	$blocked = $text->project( $detail, $first, $local + array( 'content' => $unsafe ) );
-	expect_projection( ! isset( $blocked['body'] ) && $text->project( $list, $lookup, $sample )['scan_truncated'], 'Same whole-field privacy checks for detail and search' );
+	expect_projection( $text->project( $list, $lookup, $sample )['scan_truncated'], 'Static scan rejects ambiguous source' );
 }
 expect_projection( array() === $text->project( $detail, $first, array( 'id' => 5 ) + $local ), 'Reject mismatched ability output' );
 $post->post_password = 'changed';
