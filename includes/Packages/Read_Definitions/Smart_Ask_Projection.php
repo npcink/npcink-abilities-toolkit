@@ -1023,6 +1023,13 @@ final class Smart_Ask_Projection {
 		}
 		$decoded = html_entity_decode( $source, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$markup = str_contains( $source, '<' ) ? self::static_markup( $source ) : array( 'raw' => $decoded, 'text' => $decoded );
+		if ( null === $markup && $preserve_lines ) {
+			$prose_blocks = Public_Static_Text::prose_blocks( $source );
+			if ( null !== $prose_blocks ) {
+				$partial = true;
+				$markup = self::static_markup( $prose_blocks );
+			}
+		}
 		$raw = null === $markup ? null : $this->static_safe_text( $markup['raw'], ' ' );
 		if ( null === $raw ) {
 			return null;

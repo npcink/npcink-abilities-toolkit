@@ -50,7 +50,16 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 		$assert( 1 === $match['matches'] && ! $match['scan_truncated'], 'Page search uses the same text as page details.' );
 		global $wpdb;
 		$table = '<table><caption>排班</caption><tr><th>时间</th><th>值班甲</th><th>值班乙</th></tr>';
+		$lead = '<!-- wp:paragraph --><p>清箱</p><!-- /wp:paragraph -->';
+		$tail = '<!-- wp:paragraph --><p>登记</p><!-- /wp:paragraph -->';
+		$gallery = '<!-- wp:gallery --><figure class="wp-block-gallery">DEMO_PRIVATE</figure><!-- /wp:gallery -->';
 		$cases = array(
+			$lead . $gallery . $tail => "清箱\n\n登记",
+			$gallery => null,
+			$lead . '<!-- wp:gallery --><div hidden><!-- /wp:gallery -->' . $tail => null,
+			$lead . '<!-- wp:gallery --><div class="private"><!-- /wp:gallery -->' . $tail => null,
+			$lead . $gallery . '<!-- wp:paragraph --><p>password=DEMO_PRIVATE</p><!-- /wp:paragraph -->' => null,
+			$lead . $gallery . '<!-- wp:shortcode -->[private]DEMO_PRIVATE[/private]<!-- /wp:shortcode -->' => null,
 			$table . '<tr><td>周日</td><td>清箱</td><td></td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | 清箱 | |",
 			$table . '<tr><td>周日</td><td></td><td>清箱</td></tr></table>' => "排班\n\n| **时间** | **值班甲** | **值班乙** |\n\n| 周日 | | 清箱 |",
 			'<h3>交接</h3><ol start="3"><li>清箱</li><li value="8">登记</li><li>签名</li></ol>' => "### 交接\n\n3. 清箱\n\n8. 登记\n\n9. 签名",
@@ -78,6 +87,11 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'npcink_abilities_toolkit_smok
 			$projected = $projection->project( $name, $args, $native );
 			$assert( $expected === ( $projected['body'] ?? null ) && true === $projected['link'] && ( ( null === $expected ) === in_array( 'body', $projected['unavailable_fields'] ?? array(), true ) ), 'Static shape, empty value and unavailable field remain distinct.' );
 			$assert( ! str_contains( wp_json_encode( $projected, JSON_UNESCAPED_SLASHES ), 'example.invalid' ) && ! str_contains( wp_json_encode( $projected ), 'DEMO_PRIVATE' ), 'Never send original URL or rejected text.' );
+			if ( $lead . $gallery . $tail === $source ) {
+				$assert( $projected['truncated'] && ! isset( $projected['text_chars'] ) && ! isset( $projected['next_offset'] ), 'Omitted media is partial, not a byte continuation.' );
+				$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => '清箱' ), $window );
+				$assert( $matches['scan_truncated'], 'Partial evidence cannot silently complete a local search.' );
+			}
 			if ( 'https://example.invalid/readme' === $source ) {
 				$matches = $projection->project( $list, array( 'post_type' => 'page', 'body_contains' => 'URL omitted' ), $window );
 				$assert( 0 === $projected['text_chars'] && 0 === $matches['matches'], 'URL placeholder is not searchable or counted as prose.' );
