@@ -476,8 +476,9 @@ final class Smart_Ask_Projection {
 	public static function meaning( string $name, array $args, array $data ): array {
 		if ( 'npcink-abilities-toolkit/get-post' === $name ) {
 			$meaning = array( 'kind' => 'static_text_not_rendered_page', 'body' => 'normalized_static_text; do not infer unread text or image content', 'comments_open' => 'setting_not_permission', 'link' => 'shown_locally_only' );
-			if ( isset( $data['body'] ) && ! empty( $data['truncated'] ) && ! isset( $data['next_offset'] ) ) {
-				$meaning['body'] = 'Partial static text. No more readable text follows. Gaps may be anywhere. Answer from this evidence, disclose gaps and do not retry.';
+			if ( isset( $data['body'] ) && ! empty( $data['truncated'] ) ) {
+				// The host may add a continuation cursor after computing this meaning.
+				$meaning['body'] = 'Partial static text. Continue only if next_offset is returned; otherwise do not retry. Disclose possible gaps anywhere; never infer missing content.';
 			}
 			return $meaning;
 		}
