@@ -839,6 +839,10 @@ final class Smart_Ask_Projection {
 					return null;
 				}
 				foreach ( $html->class_list() as $class ) {
+					// Core paragraph background presets are formatting, not arbitrary theme classes.
+					if ( 'P' === $tag && ( 'has-background' === $class || preg_match( '~^has-(?:black|cyan-bluish-gray|white|pale-pink|vivid-red|luminous-vivid-orange|luminous-vivid-amber|light-green-cyan|vivid-green-cyan|pale-cyan-blue|vivid-cyan-blue|vivid-purple)-background-color$~D', $class ) ) ) {
+						continue;
+					}
 					if ( ! preg_match( '~^(?:wp-block-(?:heading|list|quote|image|preformatted|verse|table|group|columns?|code|separator)|wp-element-caption|has-text-align-(?:center|right|left)|has-fixed-layout|is-style-(?:stripes|plain)|align(?:left|center|right|wide|full|none)|size-[a-z0-9_-]+)$~D', $class ) ) {
 						return null;
 					}
