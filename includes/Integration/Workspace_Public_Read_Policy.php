@@ -150,8 +150,8 @@ final class Workspace_Public_Read_Policy {
 			}
 			// These two core callbacks only add a CSS class. Read stored text; never invoke them.
 			$type = $name ? \WP_Block_Type_Registry::get_instance()->get_registered( $name ) : null;
-			$formatters = array( 'core/heading' => 'block_core_heading_render', 'core/list' => 'block_core_list_render' );
-			if ( $type?->is_dynamic() && ( ! isset( $formatters[ $name ] ) || $type->render_callback !== $formatters[ $name ] ) ) {
+			$formatters = array( 'core/heading' => array( 'block_core_heading_render', 'render_block_core_heading' ), 'core/list' => array( 'block_core_list_render', 'render_block_core_list' ) );
+			if ( $type?->is_dynamic() && ( ! isset( $formatters[ $name ] ) || ! in_array( $type->render_callback, $formatters[ $name ], true ) ) ) {
 				$partial = true;
 				continue;
 			}
