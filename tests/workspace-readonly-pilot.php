@@ -155,9 +155,22 @@ if ( class_exists( 'WP_Block_Parser' ) ) {
 }
 $posts[1]->post_content = "<a>甲</a><a href = '/secret' title='hidden metadata'>乙</a>";
 verify_read( '甲乙' === $policy->project( $body, $native )['posts'][0]['content'], 'plain and single-quoted anchor labels' );
-$posts[1]->post_content = str_repeat( '好', 3001 );
+$posts[1]->post_content = str_repeat( '好', 17000 ) . '尾部';
 $long = $policy->project( $body, $native )['posts'][0];
-verify_read( $long['truncated'] && str_repeat( '好', 3000 ) === $long['content'], 'character limit' );
+verify_read( ! $long['truncated'] && $posts[1]->post_content === $long['content'], 'Long body keeps the last fact' );
+$batch = array();
+foreach ( range( 51, 56 ) as $id ) {
+	$posts[ $id ] = clone $posts[1];
+	$posts[ $id ]->ID = $id;
+	$batch[] = array( 'id' => $id );
+}
+$policy->project( 'ai/search-content', array( 'results' => array_slice( $batch, 0, 5 ) ) );
+$policy->project( 'ai/search-content', array( 'results' => array_slice( $batch, 5 ) ) );
+verify_read( $policy->allows( $body, array( 'ids' => range( 51, 55 ) ) ), 'Five public search hits allowed' );
+verify_read( ! $policy->allows( $body, array( 'ids' => range( 51, 56 ) ) ), 'Six known IDs rejected' );
+verify_read( ! $policy->allows( $body, array( 'ids' => array( 51, 52, 53, 54, 52 ) ) ), 'Reject nonadjacent duplicates' );
+verify_read( range( 51, 55 ) === array_column( $policy->project( $body, array( 'posts' => $batch ) )['posts'], 'id' ), 'Projection also bounds result count' );
+foreach ( range( 51, 56 ) as $id ) unset( $posts[ $id ] );
 $posts[1]->post_content = 'PRIVATE';
 $posts[1]->post_password = '0';
 verify_read( ! $policy->allows( $body, $one ) && array( 'posts' => array() ) === $policy->project( $body, $native ), 'recheck protection' );
