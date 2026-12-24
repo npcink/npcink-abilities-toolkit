@@ -138,3 +138,9 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 用户确认将能力目录改为“页面保留搜索、筛选、分页，单项详情使用原生 `<dialog>` 弹窗”，并指定默认每页 5 条。实现边界：不把 165 项目录整体搬进弹窗，不新增 AJAX/REST 请求，不执行能力，不恢复调试器；弹窗只读取当前页面已注册数据，保留 ID 复制、回调、Schema、REST/MCP 声明和授权说明。关闭后恢复触发按钮焦点，移动端限制弹窗宽度和事实表格为单列。`per_page` 无效或缺省时统一回到 5；显式 10/25/50/100 仍可用。
 
 本地实现尚未同步 119。已通过 PHP/JS 语法、`tests/run.php`（17,284 assertions）、中文 1,036 条校验和 diff 空白检查；待隔离副本补跑完整源码门禁、弹窗 390px 夹具及翻译构建后，再按旧现场摘要执行 `wp119-sync`，不覆盖其他会话文件。
+
+### 弹窗版本 119 同步与验收（2026-12-24）
+
+本地提交 `b72a073` 通过隔离副本 `composer test:core`、`composer test:all`、`composer analyse:phpstan`、中文 1,036 条校验、JS/PHP 语法和 `git diff --check`。共享工作区结构门禁仍只报告另一会话的 `Workflow_Definition_Provider.php` 超过既有上限，未改动该文件。
+
+按 119 旧摘要逐文件计划并确认无漂移后，同步了 `assets/admin.css`、`assets/admin.js`、`includes/Admin/Catalog_Sections.php` 和 `languages/npcink-abilities-toolkit-zh_CN.mo`，未同步文档、其他翻译文件或其他会话文件。真实后台临时管理员验收：390px 下每页默认 5 行，生成 5 个原生 dialog；打开第一项显示能力 ID、REST/MCP 状态和复制按钮，关闭后弹窗消失，页面文档宽度仍为 390px。临时账号已自动清理；未改只读设置、未执行能力、未调用模型、未发布内容。最终 119 验收通过。
