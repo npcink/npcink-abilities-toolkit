@@ -136,6 +136,27 @@ $calls = array();
 $search_projection = $policy->project( 'ai/search-content', array( 'results' => array( array( 'id' => 1, 'title' => 'untrusted', 'excerpt' => 'do not use' ), array( 'id' => 2, 'title' => 'hidden' ), array( 'id' => 3, 'title' => 'draft' ) ) ) );
 verify_read( array( array( 'id' => 1, 'title' => 'Public', 'link' => 'https://example.test/?p=1' ) ) === $search_projection['results'], 'public search projection' );
 verify_read( $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'searched body id' );
+function home_url( $path ) { return 'https://example.test' . $path; }
+function rest_url( $path ) { return home_url( '/' . $path ); }
+function add_query_arg( $args, $url ) { return $url; }
+function wp_safe_remote_get( $url, $opts ) {
+	verify_read( empty( $opts['cookies'] ) && 0 === $opts['redirection'], 'no credentials or redirect' );
+	if ( ! empty( $GLOBALS['revoke'] ) ) $GLOBALS['denied'] = 'read_post';
+	return $GLOBALS['code'];
+}
+function wp_remote_retrieve_response_code( $r ) { return $r; }
+function wp_remote_retrieve_body( $r ) { return json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<p>Visitor only</p>' ) ) ); }
+$code = 200;
+$project = fn() => $policy->project( 'ai/read-content-bodies', array( 'posts' => array( array( 'id' => 1, 'content' => 'untrusted' ) ) ) );
+verify_read( 'Visitor only' === $project()['posts'][0]['content'], 'development uses anonymous text only' );
+$code = 503;
+verify_read( null === $project(), 'no stored fallback' );
+$code = 200;
+$revoke = true;
+verify_read( null === $project() && ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'read revoked during projection' );
+$revoke = false;
+$denied = '';
+$env = 'local';
 $body_projection = $policy->project( 'ai/read-content-bodies', array( 'posts' => array( array( 'id' => 1, 'content' => 'untrusted', 'truncated' => false ), array( 'id' => 2, 'content' => 'hidden', 'truncated' => false ) ) ) );
 verify_read( 1 === count( $body_projection['posts'] ) && 'Hello public Keep' === $body_projection['posts'][0]['content'], 'static body projection' );
 $body = 'ai/read-content-bodies';

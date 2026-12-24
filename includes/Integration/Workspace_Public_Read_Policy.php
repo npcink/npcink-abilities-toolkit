@@ -2,6 +2,7 @@
 /** Request-local projection of native Workspace results. Never execute or render content. */
 namespace Npcink_Abilities_Toolkit\Integration;
 
+use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Smart_Ask_Projection;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Public_Static_Text;
 
 defined( 'ABSPATH' ) || exit;
@@ -20,7 +21,7 @@ final class Workspace_Public_Read_Policy {
 	}
 
 	public static function enabled(): bool {
-		return Workspace_Readonly::enabled()
+		return is_callable( array( Workspace_Readonly::class, 'enabled' ) ) && Workspace_Readonly::enabled()
 			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS
 			&& current_user_can( 'manage_options' );
 	}
@@ -68,7 +69,8 @@ final class Workspace_Public_Read_Policy {
 	private static function public_post( int $id ): ?\WP_Post {
 		$post = $id > 0 ? get_post( $id ) : null;
 		return $post && $post->ID === $id && in_array( $post->post_type, array( 'post', 'page' ), true )
-			&& 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post ) ? $post : null;
+			&& 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post )
+			&& current_user_can( 'read_post', $id ) && current_user_can( 'edit_post', $id ) ? $post : null;
 	}
 
 	public function project( string $ability, array $data ): ?array {
@@ -93,7 +95,18 @@ final class Workspace_Public_Read_Policy {
 				$this->seen[ $id ] = true;
 			} else {
 				$partial = false;
-				$text = self::static_text( $post->post_content, $partial );
+				if ( 'local' === wp_get_environment_type() ) {
+					// Preserve the offline static-block probe only. Never fall back to it on development.
+					$text = self::static_text( $post->post_content, $partial );
+				} else {
+					if ( ! is_callable( array( Smart_Ask_Projection::class, 'public_article_text' ) ) ) {
+						return null;
+					}
+					$text = Smart_Ask_Projection::public_article_text( $id );
+					if ( null === $text || '' === $text || strlen( $text ) > Public_Static_Text::MAX_BYTES || ! $this->active() || ! isset( $this->seen[ $id ] ) || ! self::public_post( $id ) ) {
+						return null;
+					}
+				}
 				if ( null === $text ) {
 					continue;
 				}
