@@ -869,11 +869,7 @@ $diagnostics_run_request->set_query_params( array( 'input' => array() ) );
 		npcink_abilities_toolkit_smoke_assert( is_array( $ops_diagnostics_first_source ) && array_key_exists( 'message_fingerprint', $ops_diagnostics_first_source ), 'Ops diagnostics source summary includes message fingerprints when entries exist.' );
 	}
 
-	/*
-	 * Standalone admin surface consistency: the overview host tile must reflect
-	 * the real host-menu state in both directions. The assertion uses the
-	 * is-inactive state class so it stays locale-independent.
-	 */
+	// Both menu placements use the same settings and developer disclosure.
 	if ( class_exists( 'Npcink_Abilities_Toolkit\Admin\Test_Page' ) ) {
 		$admin_page_instance = new Npcink_Abilities_Toolkit\Admin\Test_Page(
 			Npcink_Abilities_Toolkit\Plugin::instance()->abilities(),
@@ -899,19 +895,17 @@ $diagnostics_run_request->set_query_params( array( 'input' => array() ) );
 		ob_start();
 		$admin_page_instance->render();
 		$standalone_html = (string) ob_get_clean();
-		npcink_abilities_toolkit_smoke_assert( false !== strpos( $standalone_html, 'is-inactive' ), 'Standalone admin overview marks the host tile inactive when no Npcink AI menu exists.' );
-		npcink_abilities_toolkit_smoke_assert( false !== strpos( $standalone_html, 'npcink-abilities-toolkit-capability-summary' ), 'Standalone admin overview renders the plain-language capability summary.' );
-		npcink_abilities_toolkit_smoke_assert( false === strpos( $standalone_html, 'id="npcink-abilities-toolkit-ability-catalog"' ), 'Standalone admin overview keeps the technical ability catalog out of the default view.' );
-		npcink_abilities_toolkit_smoke_assert( false !== strpos( $standalone_html, 'npcink_abilities_toolkit_sub=scenarios' ), 'Standalone admin overview links the workflow scenarios entry in the action row.' );
-		npcink_abilities_toolkit_smoke_assert( false === strpos( $standalone_html, 'npcink-abilities-toolkit-scenarios__grid' ), 'Standalone admin overview keeps the full scenario grid out of the default view.' );
-		npcink_abilities_toolkit_smoke_assert( false !== strpos( $standalone_html, 'npcink_abilities_toolkit_sub=connection' ), 'Standalone admin overview keeps the connection entry whose sub-section carries the Host Approval Contract guide.' );
+		npcink_abilities_toolkit_smoke_assert( 1 === substr_count( $standalone_html, 'id="npcink-abilities-toolkit-ability-catalog"' ), 'One catalog on the default page.' );
+		npcink_abilities_toolkit_smoke_assert( false !== strpos( $standalone_html, 'name="read_only_mode"' ) && strpos( $standalone_html, 'name="read_only_mode"' ) < strpos( $standalone_html, 'name="npcink_abilities_toolkit_query"' ), 'Safety setting precedes search.' );
+		npcink_abilities_toolkit_smoke_assert( false === strpos( $standalone_html, 'npcink-abilities-toolkit-packages__list' ) && false === strpos( $standalone_html, 'npcink-abilities-toolkit-scenarios__grid' ), 'No runtime or scenario dashboard.' );
 
 		$GLOBALS['menu'][] = array( 'Npcink AI', 'manage_options', 'npcink-ai', '', 'menu-top' );
 		ob_start();
 		$admin_page_instance->render();
 		$host_html = (string) ob_get_clean();
-		npcink_abilities_toolkit_smoke_assert( false === strpos( $host_html, 'is-inactive' ), 'Admin overview drops the inactive host state when a Npcink AI menu exists.' );
-		npcink_abilities_toolkit_smoke_assert( false === strpos( $host_html, 'npcink-abilities-toolkit-scenarios__grid' ), 'Admin overview keeps the full scenario grid out of the default view with a host menu present.' );
+		npcink_abilities_toolkit_smoke_assert( false !== strpos( $host_html, 'npcink-abilities-toolkit-ability-table' ), 'Host placement keeps the same ability list.' );
+		npcink_abilities_toolkit_smoke_assert( false === strpos( $host_html, 'nav-tab-wrapper' ) && false !== strpos( $host_html, '<details class="npcink-abilities-toolkit-developer"' ), 'One settings page with developer disclosure.' );
+		npcink_abilities_toolkit_smoke_assert( 2 === substr_count( $host_html, 'class="npcink-abilities-toolkit-endpoint"' ) && 1 === substr_count( $host_html, 'id="npcink-abilities-toolkit-rest-check"' ) && 1 === substr_count( $host_html, 'id="npcink-abilities-toolkit-diagnose"' ), 'Two copyable endpoints, one REST probe and one diagnostic action.' );
 
 		if ( null === $menu_backup ) {
 			unset( $GLOBALS['menu'] );

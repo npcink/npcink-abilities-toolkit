@@ -65,6 +65,10 @@ jobs:
         with:
           php-version: "8.0"
           coverage: none
+          tools: wp-cli
+
+      - name: Install translation checker dependency
+        run: python3 -m pip install polib==1.2.0
 
       - name: Validate composer metadata
         run: composer validate --no-check-publish

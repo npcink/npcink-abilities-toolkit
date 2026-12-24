@@ -87,10 +87,6 @@ msgid "Copied"
 msgstr "コピーしました"
 
 #: includes/Admin/Test_Page.php:179
-msgid "Requesting"
-msgstr "リクエスト中"
-
-#: includes/Admin/Test_Page.php:179
 msgid "Running"
 msgstr "実行中"
 
@@ -127,43 +123,17 @@ msgstr "ホスト承認が必要"
 msgid "host approval"
 msgstr "ホスト承認"
 
-#: includes/Admin/Test_Page.php:331
-msgid "Connection"
-msgstr "接続"
-
 #: includes/Admin/Test_Page.php:332
 msgid "Ability Catalog"
 msgstr "能力カタログ"
-
-#: includes/Admin/Test_Page.php:333
-msgid "Checks"
-msgstr "チェック"
-
-#: includes/Admin/Test_Page.php:334 includes/Admin/Test_Page.php:522
-#: includes/Admin/Test_Page.php:530
-msgid "Workflow scenarios"
-msgstr "ワークフローシナリオ"
 
 #: includes/Admin/Test_Page.php:394
 msgid "Overview"
 msgstr "概要"
 
-#: includes/Admin/Test_Page.php:395
-msgid "Developer Tools"
-msgstr "開発者ツール"
-
-#: includes/Admin/Test_Page.php:407
-msgid "Abilities page sections"
-msgstr "能力ページのセクション"
-
 #: includes/Admin/Test_Page.php:470
 msgid "Site ability status"
 msgstr "サイトの能力ステータス"
-
-#: includes/Admin/Test_Page.php:472 includes/Admin/Test_Page.php:1205
-#: includes/Admin/Test_Page.php:1330
-msgid "Status"
-msgstr "ステータス"
 
 #: includes/Admin/Test_Page.php:472
 msgid "working"
@@ -226,18 +196,9 @@ msgstr "スタンドアロン"
 
 #. translators: %d: write or destructive ability count.
 #: includes/Admin/Test_Page.php:475
-msgid "A Npcink AI host menu is available."
-msgstr "Npcink AI ホストメニューを利用できます。"
-
-#. translators: %d: write or destructive ability count.
-#: includes/Admin/Test_Page.php:475
 msgid ""
 "This package provides abilities; use a host product to run AI workflows."
 msgstr "このパッケージは能力を提供します。AI ワークフローの実行にはホスト製品を使用してください。"
-
-#: includes/Admin/Test_Page.php:476 includes/Admin/Test_Page.php:1208
-msgid "WordPress"
-msgstr "WordPress"
 
 #: includes/Admin/Test_Page.php:476
 msgid "Runtime version detected."
@@ -266,56 +227,6 @@ msgstr[0] "ワークフローシナリオ %d 件を表示"
 msgid "View Connection Info"
 msgstr "接続情報を表示"
 
-#: includes/Admin/Test_Page.php:523
-msgid ""
-"No workflow scenarios are published on this site yet. Scenarios appear here "
-"when the bundled recipe catalog provides them."
-msgstr "このサイトにはまだワークフローシナリオが公開されていません。シナリオは、同梱レシピカタログが提供するときにここに表示されます。"
-
-#: includes/Admin/Test_Page.php:532
-msgid ""
-"Recommended ability chains a host product can run for common site tasks. "
-"This page lists them for review only; hosts own execution, approvals, and "
-"final writes."
-msgstr ""
-"一般的なサイト作業のためにホスト製品が実行できる、推奨される能力チェーンです。このページはレビュー用に一覧表示するだけで、実行、承認、最終書き込みはホストが管理します。"
-
-#: includes/Admin/Test_Page.php:545
-msgid "Entry ability:"
-msgstr "エントリー能力："
-
-#: includes/Admin/Test_Page.php:570
-msgid "Read abilities"
-msgstr "読み取り能力"
-
-#: includes/Admin/Test_Page.php:571
-msgid "Write abilities"
-msgstr "書き込み能力"
-
-#: includes/Admin/Test_Page.php:572
-msgid "Destructive abilities"
-msgstr "破壊的能力"
-
-#: includes/Admin/Test_Page.php:573
-msgid "Comment helpers"
-msgstr "コメントヘルパー"
-
-#: includes/Admin/Test_Page.php:574
-msgid "Npcink catalog bridge"
-msgstr "Npcink カタログブリッジ"
-
-#: includes/Admin/Test_Page.php:575
-msgid "Admin status page"
-msgstr "管理ステータスページ"
-
-#: includes/Admin/Test_Page.php:576
-msgid "Read cache refresh"
-msgstr "読み取りキャッシュの更新"
-
-#: includes/Admin/Test_Page.php:591
-msgid "Ability packages"
-msgstr "能力パッケージ"
-
 #: includes/Admin/Test_Page.php:592
 msgid ""
 "Built-in ability bundles currently registered by this plugin. A host product"
@@ -336,10 +247,6 @@ msgid ""
 " and only change content after a host product approves the commit."
 msgstr ""
 "書き込み能力と破壊的能力が登録されています。これらはデフォルトでドライランのまま維持され、ホスト製品がコミットを承認した後にのみコンテンツを変更します。"
-
-#: includes/Admin/Test_Page.php:605
-msgid "Read the host approval contract"
-msgstr "ホスト承認コントラクトを読む"
 
 #: includes/Admin/Test_Page.php:698
 msgid "Abilities API registration functions are unavailable."
@@ -472,69 +379,6 @@ msgstr "説明は提供されていません。"
 msgid "available"
 msgstr "利用可能"
 
-#: includes/Admin/Test_Page.php:1086
-msgid "Site Checks"
-msgstr "サイトチェック"
-
-#: includes/Admin/Test_Page.php:1088
-msgid ""
-"Run safe checks to confirm the site can return basic ability information. "
-"These checks do not write content, call models, or contact external "
-"services."
-msgstr ""
-"サイトが基本的な能力情報を返せることを確認するための、安全なチェックを実行します。これらのチェックは、コンテンツの書き込み、モデルの呼び出し、外部サービスへの接続を行いません。"
-
-#: includes/Admin/Test_Page.php:1092
-msgid "Safe checks"
-msgstr "安全なチェック"
-
-#: includes/Admin/Test_Page.php:1094
-msgid ""
-"Use these checks when a host product or AI client cannot see site abilities."
-msgstr "ホスト製品や AI クライアントがサイトの能力を認識できないときに、これらのチェックを使用してください。"
-
-#: includes/Admin/Test_Page.php:1099 includes/Admin/Test_Page.php:1178
-msgid "Check"
-msgstr "チェック"
-
-#: includes/Admin/Test_Page.php:1100
-msgid "What it proves"
-msgstr "証明されること"
-
-#: includes/Admin/Test_Page.php:1101
-msgid "What it does not prove"
-msgstr "証明されないこと"
-
-#: includes/Admin/Test_Page.php:1106
-msgid "Site info"
-msgstr "サイト情報"
-
-#: includes/Admin/Test_Page.php:1107
-msgid ""
-"The site can safely return basic WordPress information to an authorized "
-"ability client."
-msgstr "このサイトは、認証済みの能力クライアントに基本的な WordPress 情報を安全に返せます。"
-
-#: includes/Admin/Test_Page.php:1108
-msgid "It does not call an AI model, generate content, or change the site."
-msgstr "AI モデルの呼び出し、コンテンツの生成、サイトの変更は行いません。"
-
-#: includes/Admin/Test_Page.php:1111
-msgid "Redacted diagnostics"
-msgstr "機密除去済み診断"
-
-#: includes/Admin/Test_Page.php:1112
-msgid ""
-"The site can return a support-friendly environment summary with sensitive "
-"fields omitted."
-msgstr "このサイトは、機密フィールドを省略したサポート向けの環境概要を返せます。"
-
-#: includes/Admin/Test_Page.php:1113
-msgid ""
-"It does not expose secrets, inspect private files, or fix configuration by "
-"itself."
-msgstr "シークレットの公開、非公開ファイルの検査、設定の自動修正は行いません。"
-
 #: includes/Admin/Test_Page.php:1118
 msgid ""
 "Together, these checks confirm that this ability package is reachable and "
@@ -544,171 +388,13 @@ msgstr ""
 "これらのチェックを合わせると、この能力パッケージが到達可能で安全に検査できることが確認できます。サイトが公開する内容の確認には「利用可能な AI "
 "能力」を、ホストやクライアントが接続値を必要とする場合は「開発者アクセス」を使用してください。"
 
-#: includes/Admin/Test_Page.php:1122
-msgid "Run Site Info"
-msgstr "サイト情報を実行"
-
 #: includes/Admin/Test_Page.php:1125
 msgid "Run Redacted Diagnostics"
 msgstr "機密除去済み診断を実行"
 
-#: includes/Admin/Test_Page.php:1131
-msgid "Check results"
-msgstr "チェック結果"
-
-#: includes/Admin/Test_Page.php:1133
-msgid ""
-"Results appear as a plain summary table after a check runs. Raw response "
-"details are still available for support."
-msgstr "チェックの実行後、結果は平易な概要テーブルとして表示されます。生の応答詳細はサポート用に引き続き利用できます。"
-
-#: includes/Admin/Test_Page.php:1136
-msgid "No check has run yet."
-msgstr "まだチェックが実行されていません。"
-
-#: includes/Admin/Test_Page.php:1142 includes/Admin/Test_Page.php:1187
-msgid "Item"
-msgstr "項目"
-
-#: includes/Admin/Test_Page.php:1143 includes/Admin/Test_Page.php:1198
-msgid "Result"
-msgstr "結果"
-
-#: includes/Admin/Test_Page.php:1144 includes/Admin/Test_Page.php:1181
-msgid "Details"
-msgstr "詳細"
-
 #: includes/Admin/Test_Page.php:1152 includes/Admin/Test_Page.php:1197
 msgid "Raw response for support"
 msgstr "サポート用の生の応答"
-
-#: includes/Admin/Test_Page.php:1154
-msgid "Full JSON is kept here for support and developer troubleshooting."
-msgstr "完全な JSON は、サポートおよび開発者のトラブルシューティング用にここに保持されます。"
-
-#: includes/Admin/Test_Page.php:1173
-msgid "Abilities API"
-msgstr "Abilities API"
-
-#: includes/Admin/Test_Page.php:1174
-msgid "Abilities routes found"
-msgstr "Abilities ルートが見つかりました"
-
-#: includes/Admin/Test_Page.php:1175
-msgid "Available"
-msgstr "利用可能"
-
-#: includes/Admin/Test_Page.php:1176
-msgid "Block theme"
-msgstr "ブロックテーマ"
-
-#: includes/Admin/Test_Page.php:1177
-msgid "Category registration"
-msgstr "カテゴリ登録"
-
-#: includes/Admin/Test_Page.php:1179
-msgid "Configured"
-msgstr "設定済み"
-
-#: includes/Admin/Test_Page.php:1180
-msgid "Debug logging"
-msgstr "デバッグログ"
-
-#: includes/Admin/Test_Page.php:1182
-msgid "Disabled"
-msgstr "無効"
-
-#: includes/Admin/Test_Page.php:1183
-msgid "Enabled"
-msgstr "有効"
-
-#: includes/Admin/Test_Page.php:1184
-msgid "External cache active"
-msgstr "外部キャッシュが有効"
-
-#: includes/Admin/Test_Page.php:1185
-msgid "Diagnostics check"
-msgstr "診断チェック"
-
-#: includes/Admin/Test_Page.php:1186
-msgid "HTTPS"
-msgstr "HTTPS"
-
-#: includes/Admin/Test_Page.php:1188
-msgid "Language and timezone"
-msgstr "言語とタイムゾーン"
-
-#: includes/Admin/Test_Page.php:1189
-msgid "Needs attention"
-msgstr "注意が必要"
-
-#: includes/Admin/Test_Page.php:1190
-msgid "No"
-msgstr "いいえ"
-
-#: includes/Admin/Test_Page.php:1191
-msgid "Not configured"
-msgstr "未設定"
-
-#: includes/Admin/Test_Page.php:1192
-msgid "Object cache"
-msgstr "オブジェクトキャッシュ"
-
-#: includes/Admin/Test_Page.php:1193
-msgid "Sensitive data"
-msgstr "機密データ"
-
-#: includes/Admin/Test_Page.php:1194
-msgid "Sensitive fields are omitted from this check."
-msgstr "このチェックでは機密フィールドは省略されます。"
-
-#: includes/Admin/Test_Page.php:1195
-msgid "Passed"
-msgstr "合格"
-
-#: includes/Admin/Test_Page.php:1196
-msgid "Permalinks"
-msgstr "パーマリンク"
-
-#: includes/Admin/Test_Page.php:1199
-msgid "REST API"
-msgstr "REST API"
-
-#: includes/Admin/Test_Page.php:1200
-msgid "Routes"
-msgstr "ルート"
-
-#: includes/Admin/Test_Page.php:1201
-msgid "Runtime cache only"
-msgstr "ランタイムキャッシュのみ"
-
-#: includes/Admin/Test_Page.php:1202
-msgid "Site host"
-msgstr "サイトホスト"
-
-#: includes/Admin/Test_Page.php:1203
-msgid "Site name"
-msgstr "サイト名"
-
-#: includes/Admin/Test_Page.php:1204
-msgid "Site URL"
-msgstr "サイト URL"
-
-#: includes/Admin/Test_Page.php:1206
-msgid "Theme"
-msgstr "テーマ"
-
-#: includes/Admin/Test_Page.php:1207
-msgid "Unavailable"
-msgstr "利用不可"
-
-#: includes/Admin/Test_Page.php:1209
-msgid "WordPress HTTPS"
-msgstr "WordPress HTTPS"
-
-#: includes/Admin/Test_Page.php:1210
-msgid "Yes"
-msgstr "はい"
 
 #: includes/Admin/Test_Page.php:1225
 msgid "Developer Access"
@@ -722,10 +408,6 @@ msgstr ""
 "REST エンドポイントのコピー、生のディスカバリー応答の検査、技術的能力 ID "
 "のエクスポートを行います。ほとんどのサイトユーザーにこのタブは不要です。"
 
-#: includes/Admin/Test_Page.php:1229
-msgid "Connection values"
-msgstr "接続値"
-
 #: includes/Admin/Test_Page.php:1233
 msgid "Abilities Endpoint"
 msgstr "能力エンドポイント"
@@ -733,14 +415,6 @@ msgstr "能力エンドポイント"
 #: includes/Admin/Test_Page.php:1237
 msgid "Copy Abilities Endpoint"
 msgstr "能力エンドポイントをコピー"
-
-#: includes/Admin/Test_Page.php:1242
-msgid "Categories Endpoint"
-msgstr "カテゴリエンドポイント"
-
-#: includes/Admin/Test_Page.php:1246
-msgid "Copy Categories Endpoint"
-msgstr "カテゴリエンドポイントをコピー"
 
 #: includes/Admin/Test_Page.php:1251
 msgid "Contract Endpoint"
@@ -758,45 +432,9 @@ msgstr "統合ガイド："
 msgid "REST client quickstart"
 msgstr "REST クライアントクイックスタート"
 
-#: includes/Admin/Test_Page.php:1267
-msgid "Host Approval Contract"
-msgstr "ホスト承認コントラクト"
-
-#: includes/Admin/Test_Page.php:1271
-msgid "Raw discovery fetches"
-msgstr "生のディスカバリー取得"
-
-#: includes/Admin/Test_Page.php:1272
-msgid ""
-"These buttons use the current wp-admin session with an X-WP-Nonce header. "
-"External clients should use WordPress REST authentication."
-msgstr ""
-"これらのボタンは、現在の wp-admin セッションと X-WP-Nonce ヘッダーを使用します。外部クライアントは WordPress REST "
-"認証を使用してください。"
-
-#: includes/Admin/Test_Page.php:1275
-msgid "Fetch Abilities"
-msgstr "フェッチ能力"
-
-#: includes/Admin/Test_Page.php:1278
-msgid "Fetch Categories"
-msgstr "カテゴリの取得"
-
 #: includes/Admin/Test_Page.php:1298
 msgid "Catalog export"
 msgstr "カタログのエクスポート"
-
-#: includes/Admin/Test_Page.php:1302
-msgid "Ability ID export"
-msgstr "アビリティ IDのエクスポート"
-
-#: includes/Admin/Test_Page.php:1303
-msgid "Copyable ID list for host and catalog audits."
-msgstr "ホストおよびカタログ監査用のコピー可能な ID リスト。"
-
-#: includes/Admin/Test_Page.php:1308
-msgid "Copy IDs"
-msgstr "IDをコピーする"
 
 #: includes/Admin/Test_Page.php:1317
 msgid "Ability technical catalog"
@@ -5289,226 +4927,6 @@ msgstr "派生処理の警告が無効です。"
 #~ msgid "Copy Client Values"
 #~ msgstr "クライアント値をコピー"
 
-#: includes/Admin/Scenario_Cards.php
-msgid "Article draft handoff"
-msgstr "記事下書きのハンドオフ"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article publish preflight"
-msgstr "記事公開のプレフライト"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Existing article optimization"
-msgstr "既存記事の最適化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Governed media optimization"
-msgstr "ガバナンス下のメディア最適化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article media handoff"
-msgstr "記事メディアのハンドオフ"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Old article refresh discovery"
-msgstr "古い記事のリフレッシュ発見"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article production mainline"
-msgstr "記事制作のメインライン"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media alt and SEO enrichment"
-msgstr "メディアの代替テキストと SEO 強化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Comment compliance handoff"
-msgstr "コメントコンプライアンスのハンドオフ"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media governance scan"
-msgstr "メディアガバナンススキャン"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Site operations scan"
-msgstr "サイト運用スキャン"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Diagnostics triage"
-msgstr "診断トリアージ"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed article draft plan."
-msgstr "レビュー済みの記事下書き計画を準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Compose article metadata, links, media SEO, and review signals before "
-"creating a draft."
-msgstr "下書きを作成する前に、記事のメタデータ、リンク、メディア SEO、レビューシグナルを構成する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a local article draft handoff without using cloud writing."
-msgstr "クラウド執筆を使わずに、ローカルな記事下書きハンドオフを構築する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Check whether this draft is ready to publish."
-msgstr "この下書きが公開可能かどうかを確認する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review the article before scheduling it."
-msgstr "公開予約の前に記事をレビューする。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find publication risks and calendar pressure for this post."
-msgstr "この投稿の公開リスクとカレンダーの逼迫状況を把握する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review this existing article for optimization opportunities."
-msgstr "この既存記事を最適化の機会についてレビューする。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare SEO, GEO, excerpt, and slug suggestions for a post."
-msgstr "投稿のために SEO、GEO、抜粋、スラッグの提案を準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a safe apply plan before asking a host to patch article content."
-msgstr "ホストに記事コンテンツの修正を依頼する前に、安全な適用計画を作成する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed media optimization plan for one attachment."
-msgstr "1 つの添付ファイルに対してレビュー済みのメディア最適化計画を準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build metadata and derivative adoption actions before asking Core for "
-"approval."
-msgstr "Core に承認を求める前に、メタデータと派生ファイル採用のアクションを構築する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Preview media replacement and content reference repairs without "
-"changing WordPress."
-msgstr "WordPress を変更せずに、メディア置き換えとコンテンツ参照の修復をプレビューする。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare media SEO assets for this article."
-msgstr "この記事のためにメディア SEO アセットを準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build inline image blocks and placement guidance before importing "
-"media."
-msgstr "メディアを取り込む前に、インライン画像ブロックと配置ガイダンスを構築する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Create a media handoff that a host can review before any upload or "
-"metadata write."
-msgstr "アップロードやメタデータ書き込みの前に、ホストがレビューできるメディアハンドオフを作成する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find old articles that need refreshing."
-msgstr "リフレッシュが必要な古い記事を見つける。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Discover SEO and GEO gaps across existing posts."
-msgstr "既存投稿全体の SEO と GEO のギャップを発見する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Choose candidate posts for an article refresh plan."
-msgstr "記事リフレッシュ計画の候補投稿を選定する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run the article production mainline with duplicate guard and quality "
-"review."
-msgstr "重複ガードと品質レビュー付きの記事制作メインラインを実行する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build the production fingerprint and check duplicate candidates before "
-"drafting continues."
-msgstr "下書きを続ける前に制作フィンガープリントを構築し、重複候補を確認する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Resolve the publication decision and stop before any host governed "
-"publish write."
-msgstr "公開判断を確定し、ホスト管理下の公開書き込みの前に停止する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find attachments with missing alt text in the media library."
-msgstr "メディアライブラリ内で代替テキストがない添付ファイルを見つける。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize media inventory health gaps for alt and caption enrichment."
-msgstr "代替テキストとキャプションの強化に向けたメディアインベントリの健康ギャップを要約する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Prepare deterministic title, alt, and caption suggestions for "
-"attachment metadata."
-msgstr "添付メタデータのために、決定論的なタイトル・代替テキスト・キャプションの提案を準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Triage comments waiting for moderation."
-msgstr "承認待ちのコメントをトリアージする。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare moderation suggestions without approving anything."
-msgstr "何も承認せずにモデレーション提案を準備する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a reply or moderation handoff for a selected comment."
-msgstr "選択したコメントに対して返信またはモデレーションのハンドオフを構築する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Find media library cleanup opportunities such as unused attachments and "
-"orphans."
-msgstr "未使用の添付ファイルや孤立ファイルなど、メディアライブラリのクリーンアップ機会を見つける。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Plan inventory fixes, renames, and derivative batch cleanup for "
-"governed media files."
-msgstr "ガバナンス下のメディアファイルについて、インベントリ修正、リネーム、派生ファイルの一括クリーンアップを計画する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Draft a media governance review without deleting or renaming anything "
-"yet."
-msgstr "まだ何も削除もリネームもせずに、メディアガバナンスレビューの草案を作成する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run a site operations scan across content, taxonomy, and page "
-"structure."
-msgstr "コンテンツ、タクソノミー、ページ構造にわたるサイト運用スキャンを実行する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Show site-wide attention areas from the operations dashboard."
-msgstr "運用ダッシュボードからサイト全体の要注意領域を表示する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Check operations readiness for content, taxonomy, and pages in one "
-"pass."
-msgstr "コンテンツ、タクソノミー、ページの運用準備を一括して確認する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Collect redacted WordPress diagnostics for a support ticket."
-msgstr "サポートチケットのために機密を除いた WordPress 診断情報を収集する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Run an environment triage before deeper agent work."
-msgstr "より深いエージェント作業の前に環境トリアージを実行する。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize runtime, plugin, and cache diagnostics for support triage."
-msgstr "サポートトリアージのためにランタイム、プラグイン、キャッシュの診断を要約する。"
-
 #: includes/Admin/Welcome_Notice.php
 msgid "Open AI Ability Set"
 msgstr "AI 能力セットを開く"
@@ -5547,10 +4965,6 @@ msgstr "無効なチェックは、その能力がこのサイトに登録され
 #: includes/Admin/Test_Page.php:1233
 msgid "Copy response"
 msgstr "応答をコピーする"
-
-#: includes/Admin/Test_Page.php:529
-msgid "See how to turn ability packages on or off"
-msgstr "能力パッケージのオンとオフの方法を見る"
 
 #: includes/Admin/Read_Only_Mode.php:82
 msgid "Read-only mode"
@@ -5629,28 +5043,14 @@ msgstr ""
 msgid "More filters"
 msgstr "その他のフィルター"
 
-#: includes/Admin/Test_Page.php:953
-msgid "Check details"
-msgstr "チェックの詳細"
-
 #: includes/Admin/Test_Page.php:1101 includes/Admin/Test_Page.php:1110
 #: includes/Admin/Test_Page.php:1119
 msgid "Copy"
 msgstr "コピー"
 
-#: includes/Admin/Test_Page.php:1150
-msgid "Discovery response"
-msgstr "検出レスポンス"
-
 #: includes/Admin/Test_Page.php:1175
 msgid "Copy filtered ability metadata for reviews, tickets, or client wiring."
 msgstr "レビュー、チケット、クライアント接続用に、フィルター済みの能力メタデータをコピーします。"
-
-#: includes/Admin/Test_Page.php:1186
-#, php-format
-msgid "%d ID"
-msgid_plural "%d IDs"
-msgstr[0] "%d 件の ID"
 
 #: includes/Admin/Test_Page.php:1210
 #, php-format
@@ -5691,3 +5091,138 @@ msgstr "処理済み画像を新しいメディアとして保存できません
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "取り込み失敗後に新しいメディアを削除できませんでした。この添付ファイルを確認してから再試行してください。"
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "タスクグループ"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "提供元"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "技術情報"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "組み込み"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr "呼び出せる処理がない機能があります。印の付いた行を確認してください。"
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr "登録済みの機能は %d 件です。登録だけではクライアントにアクセス権は付与されません。"
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "書き込みと破壊的操作のパッケージを無効にする"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"次のリクエストから適用され、ホストはこの制限を解除できません。読み取りとコメント補助は引き続き利用できます。読み取り専用モードを解除してもホストの承認は必要です。"
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: includes/Admin/Test_Page.php
+msgid "Developer information"
+msgstr "開発者情報"
+
+#: includes/Admin/Test_Page.php
+msgid "Ability list received."
+msgstr "能力一覧を取得しました。"
+
+#: includes/Admin/Test_Page.php
+msgid "Check REST API"
+msgstr "REST API を確認"
+
+#: includes/Admin/Test_Page.php
+msgid "Check your session and REST permissions."
+msgstr "ログイン状態と REST 権限を確認してください。"
+
+#: includes/Admin/Test_Page.php
+msgid "Expected a JSON list of abilities."
+msgstr "能力一覧の JSON ではありません。"
+
+#: includes/Admin/Test_Page.php
+msgid "No response. Check the site address and network."
+msgstr "応答がありません。サイトのアドレスとネットワークを確認してください。"
+
+#: includes/Admin/Test_Page.php
+msgid "The REST check uses your admin session. It does not verify external client or MCP access."
+msgstr "現在の管理者セッションで確認します。外部クライアントや MCP のアクセス権は確認できません。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr "ID をコピー"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr "REST API 公開の宣言"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr "MCP 公開の宣言"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr "宣言だけではユーザーやクライアントにアクセス権は付与されません。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr "読み取り専用モードは無効ですが、書き込みや破壊的な機能は未登録です。ホストまたは登録設定で制限されている可能性があります。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr "コールバックのない機能を表示"
+
+#: includes/Admin/Test_Page.php
+msgid "Could not save read-only mode. Reload and try again."
+msgstr "読み取り専用モードを保存できませんでした。再読み込みして再試行してください。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr "読み取り専用モードを有効にしました。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr "読み取り専用モードを無効にしました。"
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr "検出した Toolkit 機能数:"
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
+msgstr "Toolkit の機能が見つかりません。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "詳細を表示"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "機能の詳細"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "閉じる"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "コールバック"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "詳細"

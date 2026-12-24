@@ -56,39 +56,21 @@ WP_PATH=/path/to/wordpress composer release:verify
 
 Refresh the SVN screenshot assets before the next WordPress.org release
 whenever the admin page layout changes, and keep the `readme.txt` Screenshots
-descriptions aligned with the current Overview + Developer Tools structure.
+descriptions aligned with the single page and its developer disclosure.
 The packaged `readme.txt` itself must stay operator-facing; maintainer
 process notes belong in this runbook, not in the storefront text.
 
-The post-0.8.0 Quiet admin refresh uses the same four 1366x920 views. A
+Capture settings, the catalog and expanded Developer information. A
 session-scoped fixture may narrow active plugins for the throwaway capture
 user so the standalone Tools placement is visible without persisting changes
 to the site's active-plugin option. Verify both bundled locale rendering and
 the final capture assets, then remove the fixture user, sessions and MU loader.
 
-### Screenshot Capture Procedure (used for 0.5.12)
-
 The publishable screenshots live in `marketing/exports/wordpress-org/` and
 `composer release:prepare-wporg` carries them into the SVN `assets/`
-directory. The 0.5.12 refresh procedure, reusable next time:
-
-1. Deploy the release-candidate source over the local verification site's
-   plugin directory (`rsync -a --delete --exclude-from=.distignore ./ <site
-   plugin dir>/`); the `magick-ai` Local site (WordPress 7.1.1) is the
-   established target and its MySQL socket is passed with
-   `php -d mysqli.default_socket=<socket> /opt/homebrew/bin/wp --path=...`.
-2. Create a throwaway administrator (`wp user create ... --user_pass=<rand>`),
-   set `--locale=en_US` and `show_admin_bar_front` to `off`, deactivate the
-   Npcink host plugins so the page renders on the standalone
-   `Tools -> AI Ability Set` placement, and log in through the browser at
-   1366x920.
-3. Capture from DOM-verified positions: measure the y-coordinates of the
-   section you want in frame (purpose table, result rows, disclosure, copy
-   buttons) and scroll so every caption claim is inside the viewport before
-   screenshotting. Run a safe check and a raw discovery fetch first so the
-   result table and response area show real content.
-4. Restore the site: reactivate the host plugins and delete the throwaway
-   admin user.
+directory. Use an authorized isolated verification site and verify each
+caption against the current UI. Do not reproduce the historical 0.5.12
+check table or discovery console; see the [removal decisions](archive/2026-12-24-ability-settings.md#single-page-removals).
 
 `composer release:prepare-wporg` verifies the SVN working copy against the
 remote with `scripts/check-wporg-svn-freshness.sh` and fails closed when any

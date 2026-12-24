@@ -52,9 +52,7 @@ final class Read_Only_Mode {
 		return $enabled;
 	}
 
-	/**
-	 * @return void
-	 */
+	/** @return void */
 	public static function boot() {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'admin_post_' . self::TOGGLE_ACTION, array( self::class, 'handle_toggle' ) );
@@ -73,8 +71,8 @@ final class Read_Only_Mode {
 	 * @return void
 	 */
 	public static function handle_toggle() {
-		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( '' === $nonce || ( isset( $_POST['read_only_mode'] ) && ! is_string( $_POST['read_only_mode'] ) ) || ! function_exists( 'wp_verify_nonce' ) || ! wp_verify_nonce( $nonce, self::TOGGLE_ACTION ) ) {
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( '' === $nonce || ( isset( $_POST['read_only_mode'] ) && '1' !== $_POST['read_only_mode'] ) || ! function_exists( 'wp_verify_nonce' ) || ! wp_verify_nonce( $nonce, self::TOGGLE_ACTION ) ) {
 			self::redirect_back();
 			return;
 		}
@@ -86,7 +84,7 @@ final class Read_Only_Mode {
 			return;
 		}
 
-		$turn_on = isset( $_POST['read_only_mode'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['read_only_mode'] ) );
+		$turn_on = isset( $_POST['read_only_mode'] );
 		if ( $turn_on && function_exists( 'update_option' ) ) {
 			update_option( self::OPTION_KEY, '1', false );
 		} elseif ( ! $turn_on && function_exists( 'delete_option' ) ) {
@@ -98,23 +96,25 @@ final class Read_Only_Mode {
 			// Same-site admin URLs only; anything else falls back to the referer.
 			$target = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ), '' );
 		}
-		self::redirect_back( $target );
+		$result = $turn_on === self::is_enabled() ? ( $turn_on ? 'on' : 'off' ) : 'failed';
+		self::redirect_back( $target, $result );
 	}
 
 	/**
 	 * Returns the admin to the ability status page.
 	 *
+	 * @param string $result Read-back result.
 	 * @param string $target Validated redirect target from the form, if any.
 	 * @return void
 	 */
-	private static function redirect_back( $target = '' ) {
+	private static function redirect_back( $target = '', $result = 'failed' ) {
 		if ( ! function_exists( 'wp_safe_redirect' ) ) {
 			return;
 		}
 
 		$referer = function_exists( 'wp_get_referer' ) ? (string) wp_get_referer() : '';
 		$url     = '' !== $target ? $target : ( '' !== $referer ? $referer : admin_url( 'tools.php?page=' . Test_Page::MENU_SLUG ) );
-		wp_safe_redirect( $url );
+		wp_safe_redirect( add_query_arg( 'atk_saved', $result, $url ) );
 		exit;
 	}
 }

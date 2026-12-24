@@ -18,6 +18,7 @@
   "scripts": {
     "validate:composer": "composer validate --no-check-publish",
     "audit:composer": "composer audit --locked --no-interaction",
+    "check:zh-cn": "python3 scripts/check-zh-cn.py",
     "check:boundary": "@php scripts/check-project-boundary.php",
     "check:contracts": "@php scripts/check-ability-contracts.php",
     "check:shapes": "@php scripts/check-ability-response-shapes.php",
@@ -93,6 +94,7 @@
       "@validate:composer",
       "@audit:composer",
       "@check:boundary",
+      "@check:zh-cn",
       "@check:contracts",
       "@check:shapes",
       "@check:structure-ratchet",
@@ -107,6 +109,7 @@
       "@validate:composer",
       "@audit:composer",
       "@check:boundary",
+      "@check:zh-cn",
       "@check:contracts",
       "@check:shapes",
       "@check:core-convergence",
