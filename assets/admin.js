@@ -17,6 +17,24 @@
 		history.replaceState(history.state, '', current);
 	}
 
+	const dialogTriggers = document.querySelectorAll('.npcink-abilities-toolkit-detail-trigger');
+	dialogTriggers.forEach((trigger) => {
+		const dialog = document.getElementById(trigger.dataset.npcinkAbilitiesToolkitDialog);
+		if (!dialog || typeof dialog.showModal !== 'function') {
+			return;
+		}
+		trigger.addEventListener('click', () => {
+			dialog.__npcinkReturnFocus = trigger;
+			dialog.showModal();
+		});
+		dialog.addEventListener('close', () => {
+			dialog.__npcinkReturnFocus?.focus();
+		});
+		dialog.querySelectorAll('[data-npcink-abilities-toolkit-dialog-close]').forEach((close) => {
+			close.addEventListener('click', () => dialog.close());
+		});
+	});
+
 	const panel = document.querySelector('.npcink-abilities-toolkit-developer');
 	if (!panel) {
 		return;

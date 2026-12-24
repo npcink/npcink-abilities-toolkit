@@ -5330,3 +5330,19 @@ msgstr "发现的 Toolkit 能力数："
 #: includes/Admin/Test_Page.php
 msgid "No Toolkit abilities found."
 msgstr "未发现 Toolkit 能力。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "查看详情"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "能力详情"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "关闭"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "回调"

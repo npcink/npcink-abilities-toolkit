@@ -10,7 +10,7 @@ These steps use only wp-admin and are the right first pass for site operators:
 1. Open Tools -> AI Ability Set (or Npcink AI -> AI Ability Set when a host
    menu is present).
 2. Read any warnings above Read-only mode. Search the ability list and
-   expand Technical details to copy one ID or inspect callback, schema and
+   select View details to open one ability dialog, copy its ID, or inspect callback, schema and
    REST/MCP declarations. These declarations do not grant access. Use Show
    missing callbacks to isolate issues, then Reset to return to all abilities.
    If writes are missing with read-only mode off, check host registration settings.

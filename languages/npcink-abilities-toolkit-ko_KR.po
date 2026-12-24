@@ -5199,3 +5199,19 @@ msgstr "발견된 Toolkit 기능 수:"
 #: includes/Admin/Test_Page.php
 msgid "No Toolkit abilities found."
 msgstr "Toolkit 기능을 찾지 못했습니다."
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "세부 정보 보기"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "기능 세부 정보"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "닫기"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "콜백"

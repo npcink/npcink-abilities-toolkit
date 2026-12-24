@@ -5907,3 +5907,19 @@ msgstr "Habilidades do Toolkit encontradas:"
 #: includes/Admin/Test_Page.php
 msgid "No Toolkit abilities found."
 msgstr "Nenhuma habilidade do Toolkit encontrada."
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "Ver detalhes"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "Detalhes da habilidade"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "Fechar"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "Callback"

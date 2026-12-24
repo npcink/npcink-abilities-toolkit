@@ -5206,3 +5206,19 @@ msgstr "検出した Toolkit 機能数:"
 #: includes/Admin/Test_Page.php
 msgid "No Toolkit abilities found."
 msgstr "Toolkit の機能が見つかりません。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "詳細を表示"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "機能の詳細"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "閉じる"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "コールバック"

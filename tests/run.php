@@ -399,11 +399,15 @@ foreach (
 		'Ability name, description, category, or technical ID',
 		'Requires host approval',
 		'$allowed_per_page = array( 5, 10, 25, 50, 100 )',
-		'$legacy_audit ? 10 : 25',
+		'$per_page     = in_array( $per_page, $allowed_per_page, true ) ? $per_page : 5;',
 		'Run Redacted Diagnostics',
 		'Raw response for support',
 		'Task group',
-		'Technical details',
+		'Ability details',
+		'View details',
+		'Ability ID',
+		'Close',
+		'npcink-abilities-toolkit-ability-dialog',
 		'Entrypoint_Status::describe',
 		'Copy ID',
 		'atk_callback',
@@ -437,6 +441,8 @@ npcink_abilities_toolkit_assert_true(
 	&& false !== strpos( $admin_js, "mode: 'same-origin'" )
 	&& false !== strpos( $admin_js, "redirect: 'error'" )
 	&& false !== strpos( $admin_js, "url.searchParams.set('namespace', namespace)" )
+	&& false !== strpos( $admin_js, 'dialog.showModal()' )
+	&& false !== strpos( $admin_js, 'dialog.__npcinkReturnFocus' )
 	&& false !== strpos( $admin_js, "response.headers.get('X-WP-Total')" )
 	&& false !== strpos( $admin_js, "url.searchParams.set('per_page', '1')" )
 	&& false !== strpos( $admin_js, "url.searchParams.set('_fields', 'name')" ),
@@ -628,7 +634,6 @@ foreach (
 		'AI Ability Set',
 		'Ability Catalog',
 		'Task group',
-		'Technical details',
 		'Run Redacted Diagnostics',
 		'Developer information',
 		'Contract Endpoint',

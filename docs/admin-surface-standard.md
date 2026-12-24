@@ -15,7 +15,7 @@ write-safeguard posture visible in the read-only form above search. Require
 manage_options, explicit Save Changes, admin-post nonce and narrowing only.
 Read back the option before reporting success. Show possible host restrictions
 only when reads remain, neither write nor destructive abilities are registered
-and the site toggle is off. Keep stable, shareable admin URLs for filters. Old tab parameters have no
+and the site toggle is off. Keep stable, shareable admin URLs for filters. Show five abilities per page by default; let operators choose a larger page size when needed. Old tab parameters have no
 effect. Neither navigation nor opening a disclosure executes an ability.
 
 ## Developer information
@@ -47,7 +47,7 @@ Link troubleshooting only from warnings.
 
 The old **Audit table** and grouped browse URLs use the same paginated list.
 Show name, description, task group, risk and provider namespace. Keep missing
-callbacks visible. Row details provide ID, internal category, schema availability
+callbacks visible. Row actions open a native dialog for one ability. The dialog provides ID, internal category, schema availability
 and callback status. Allow copying one ID. REST and MCP declarations are not
 authorization. Link callback warnings to the same filtered catalog; preserve
 the filter when paging and drop it on reset. Search includes technical IDs; group and risk are primary

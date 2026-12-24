@@ -6019,3 +6019,19 @@ msgstr "Capacités Toolkit trouvées :"
 #: includes/Admin/Test_Page.php
 msgid "No Toolkit abilities found."
 msgstr "Aucune capacité Toolkit trouvée."
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "Voir les détails"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "Détails de la capacité"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "Fermer"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "Rappel"

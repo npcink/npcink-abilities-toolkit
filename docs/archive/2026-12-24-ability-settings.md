@@ -132,3 +132,9 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 用户确认后，先运行 `wp119 option get home`（`http://127.0.0.1:18020`）和 `npcink119-check`，再逐文件执行 `wp119-sync` 计划。远端基线按旧现场文件分别核对：Test_Page `e32d9490`、Overview `ec982e3d`、Catalog `5d02d627`、Task_Groups `70a0f727`、Read_Only_Mode `6bb77bd3`、Docs_Links `af2bb392`、CSS `dd8b0237`、JS `79cae5ef`、中文 MO `9bda9f3f`；EntryPoint_Status 与 Read_Only_Mode_View 已与本地目标一致。摘要无漂移后，仅同步本次必要运行文件；Test_Page 先用兼容桥接完成安全切换，再收敛到提交 `6e72b2d` 的精确版本，最终远端摘要与本地一致。未同步文档、POT/PO 或其他会话文件，未覆盖共享 dirty work。
 
 真实 `wp119-browser --admin` 临时管理员验证：页面标题“AI 能力集”、25 行目录、无旧 TAB、只读开关默认关闭；技术详情显示 REST/MCP 声明和授权边界，单项 ID 复制成功；REST 请求实际为当前站点同源 GET，`namespace=npcink-abilities-toolkit`、`per_page=1`、`_fields=name`，HTTP 200，`X-WP-Total: 165`；脱敏诊断成功；搜索/重置、390px 宽度（文档流宽度 390）无报错、无横向溢出；全程 `admin-post.php` 写入请求为 0。临时管理员已自动移除。未修改只读设置，未执行能力、未调用模型、未发布内容、未验证外部客户端/MCP 授权或生产环境。
+
+### 单项能力详情弹窗与默认分页（用户批准，待同步）
+
+用户确认将能力目录改为“页面保留搜索、筛选、分页，单项详情使用原生 `<dialog>` 弹窗”，并指定默认每页 5 条。实现边界：不把 165 项目录整体搬进弹窗，不新增 AJAX/REST 请求，不执行能力，不恢复调试器；弹窗只读取当前页面已注册数据，保留 ID 复制、回调、Schema、REST/MCP 声明和授权说明。关闭后恢复触发按钮焦点，移动端限制弹窗宽度和事实表格为单列。`per_page` 无效或缺省时统一回到 5；显式 10/25/50/100 仍可用。
+
+本地实现尚未同步 119。已通过 PHP/JS 语法、`tests/run.php`（17,284 assertions）、中文 1,036 条校验和 diff 空白检查；待隔离副本补跑完整源码门禁、弹窗 390px 夹具及翻译构建后，再按旧现场摘要执行 `wp119-sync`，不覆盖其他会话文件。
