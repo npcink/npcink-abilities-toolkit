@@ -193,11 +193,7 @@ final class Test_Page {
 	 */
 	private function get_admin_query_arg( $key ) {
 		$value = filter_input( INPUT_GET, $key, FILTER_UNSAFE_RAW );
-		if ( ! is_string( $value ) ) {
-			return '';
-		}
-
-		return sanitize_text_field( $value );
+		return is_string( $value ) ? sanitize_text_field( $value ) : '';
 	}
 
 	/**
@@ -238,6 +234,8 @@ final class Test_Page {
 		);
 		?>
 		<details class="npcink-abilities-toolkit-developer"
+			data-running="<?php echo esc_attr__( 'Running', 'npcink-abilities-toolkit' ); ?>"
+			data-failed="<?php echo esc_attr__( 'Request failed', 'npcink-abilities-toolkit' ); ?>"
 			data-copied-label="<?php echo esc_attr__( 'Copied', 'npcink-abilities-toolkit' ); ?>"
 			data-copy-failed-label="<?php echo esc_attr__( 'Copy failed', 'npcink-abilities-toolkit' ); ?>">
 			<summary><?php echo esc_html__( 'Developer information', 'npcink-abilities-toolkit' ); ?></summary>
@@ -257,15 +255,25 @@ final class Test_Page {
 				</tbody>
 			</table>
 			<p class="description">
-				<?php echo esc_html__( 'External clients need WordPress REST authentication.', 'npcink-abilities-toolkit' ); ?>
+				<?php echo esc_html__( 'The REST check uses your admin session. It does not verify external client or MCP access.', 'npcink-abilities-toolkit' ); ?>
 				<a href="<?php echo esc_url( Docs_Links::quickstart() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'REST client quickstart', 'npcink-abilities-toolkit' ); ?></a>
+			</p>
+			<p>
+				<button type="button" class="button" id="npcink-abilities-toolkit-rest-check"
+					data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
+					data-unreachable="<?php echo esc_attr__( 'No response. Check the site address and network.', 'npcink-abilities-toolkit' ); ?>"
+					data-ok="<?php echo esc_attr__( 'Ability list received.', 'npcink-abilities-toolkit' ); ?>"
+					data-empty="<?php echo esc_attr__( 'The ability list is empty.', 'npcink-abilities-toolkit' ); ?>"
+					data-invalid="<?php echo esc_attr__( 'Expected a JSON list of abilities.', 'npcink-abilities-toolkit' ); ?>"
+					data-denied="<?php echo esc_attr__( 'Check your session and REST permissions.', 'npcink-abilities-toolkit' ); ?>">
+					<?php echo esc_html__( 'Check REST API', 'npcink-abilities-toolkit' ); ?>
+				</button>
+				<span role="status"></span>
 			</p>
 			<p>
 				<button type="button" class="button" id="npcink-abilities-toolkit-diagnose" <?php disabled( ! $available ); ?>
 					data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
-					data-nonce="<?php echo esc_attr( wp_create_nonce( self::ADMIN_REQUEST_ACTION ) ); ?>"
-					data-running="<?php echo esc_attr__( 'Running', 'npcink-abilities-toolkit' ); ?>"
-					data-failed="<?php echo esc_attr__( 'Request failed', 'npcink-abilities-toolkit' ); ?>">
+					data-nonce="<?php echo esc_attr( wp_create_nonce( self::ADMIN_REQUEST_ACTION ) ); ?>">
 					<?php echo esc_html__( 'Run Redacted Diagnostics', 'npcink-abilities-toolkit' ); ?>
 				</button>
 				<span role="status"></span>
@@ -296,7 +304,17 @@ final class Test_Page {
 		}
 
 		$request = new \WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . self::DIAGNOSTICS_ID . '/run' );
-		$request->set_query_params( array( 'input' => $this->get_readonly_check_input() ) );
+		$input = array(
+			'include_plugins'      => false,
+			'include_theme'        => true,
+			'include_cron'         => false,
+			'include_updates'      => false,
+			'include_current_user' => false,
+			'include_object_cache' => true,
+			'include_rewrite'      => true,
+			'include_https'        => true,
+		);
+		$request->set_query_params( array( 'input' => $input ) );
 		$response = rest_do_request( $request );
 
 		$status = is_object( $response ) && method_exists( $response, 'get_status' ) ? (int) $response->get_status() : 500;
@@ -309,24 +327,6 @@ final class Test_Page {
 				'body'       => $body,
 			),
 			$status >= 400 ? $status : 200
-		);
-	}
-
-	/**
-	 * Returns bounded input for one admin read-only check.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function get_readonly_check_input() {
-		return array(
-			'include_plugins'      => false,
-			'include_theme'        => true,
-			'include_cron'         => false,
-			'include_updates'      => false,
-			'include_current_user' => false,
-			'include_object_cache' => true,
-			'include_rewrite'      => true,
-			'include_https'        => true,
 		);
 	}
 

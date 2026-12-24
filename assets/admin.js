@@ -18,11 +18,46 @@
 
 	const diagnose = panel.querySelector('#npcink-abilities-toolkit-diagnose');
 	const output = panel.querySelector('textarea');
-	const status = panel.querySelector('[role="status"]');
+	const status = diagnose.nextElementSibling;
+	const check = panel.querySelector('#npcink-abilities-toolkit-rest-check');
+	const endpoint = panel.querySelector('#npcink-abilities-toolkit-abilities-endpoint');
+	check.addEventListener('click', async () => {
+		const feedback = check.nextElementSibling;
+		check.disabled = true;
+		check.setAttribute('aria-busy', 'true');
+		feedback.textContent = panel.dataset.running;
+		try {
+			const url = new URL(endpoint.defaultValue, location.href);
+			url.searchParams.set('per_page', '1');
+			url.searchParams.set('_fields', 'name');
+			const response = await fetch(url, {
+				mode: 'same-origin', redirect: 'error', cache: 'no-store',
+				headers: { 'X-WP-Nonce': check.dataset.nonce, Accept: 'application/json' }
+			});
+			const prefix = 'HTTP ' + response.status + ' — ';
+			if (!response.ok) {
+				const denied = response.status === 401 || response.status === 403;
+				feedback.textContent = prefix + (denied ? check.dataset.denied : panel.dataset.failed);
+				return;
+			}
+			const list = await response.json().catch(() => null);
+			const valid = Array.isArray(list) && list.every(item =>
+				item && typeof item.name === 'string' && item.name.trim() !== ''
+			);
+			feedback.textContent = prefix + (!valid ? check.dataset.invalid :
+				(list.length ? check.dataset.ok : check.dataset.empty));
+		} catch (error) {
+			feedback.textContent = check.dataset.unreachable;
+		} finally {
+			check.disabled = false;
+			check.removeAttribute('aria-busy');
+		}
+	});
+
 	diagnose.addEventListener('click', async () => {
 		diagnose.disabled = true;
 		diagnose.setAttribute('aria-busy', 'true');
-		status.textContent = diagnose.dataset.running;
+		status.textContent = panel.dataset.running;
 		output.parentElement.hidden = true;
 		output.value = '';
 		try {
@@ -37,7 +72,7 @@
 			const result = await response.json();
 			if (!response.ok || !result || result.status !== 200 || !result.body) {
 				const error = result && (result.data || result.body);
-				status.textContent = diagnose.dataset.failed + ' (HTTP ' + response.status + ')' +
+				status.textContent = panel.dataset.failed + ' (HTTP ' + response.status + ')' +
 					(error && error.message ? ': ' + error.message : '');
 				return;
 			}
@@ -45,7 +80,7 @@
 			output.value = JSON.stringify(result.body, null, 2);
 			output.parentElement.hidden = false;
 		} catch (error) {
-			status.textContent = diagnose.dataset.failed;
+			status.textContent = panel.dataset.failed;
 		} finally {
 			diagnose.disabled = false;
 			diagnose.removeAttribute('aria-busy');

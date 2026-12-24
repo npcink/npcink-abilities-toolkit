@@ -20,7 +20,10 @@ effect. Neither navigation nor opening a disclosure executes an ability.
 
 After the catalog, use one native details element, closed by default. Include
 copyable ability and contract URLs, REST authentication guidance, a client
-guide and one manual, bounded redacted diagnostic. Verify nonce, admin and
+guide and two manual actions. Check REST API samples one ability name via a
+same-origin REST GET with the current admin nonce, without redirects or raw
+output. Report empty, invalid and denied responses separately. Never infer
+MCP access. Keep the bounded redacted diagnostic separate. Verify nonce, admin and
 ability permissions. Disable unavailable diagnostics with an explanation.
 Only show copyable JSON after success. A local result cannot prove external
 client access. No package dashboard, workflow cards or REST test console.

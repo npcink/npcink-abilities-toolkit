@@ -5924,5 +5924,29 @@ msgid "Developer information"
 msgstr "Información para desarrolladores"
 
 #: includes/Admin/Test_Page.php
-msgid "External clients need WordPress REST authentication."
-msgstr "Los clientes externos necesitan autenticación REST de WordPress."
+msgid "Ability list received."
+msgstr "Lista de capacidades recibida."
+
+#: includes/Admin/Test_Page.php
+msgid "Check REST API"
+msgstr "Comprobar la API REST"
+
+#: includes/Admin/Test_Page.php
+msgid "Check your session and REST permissions."
+msgstr "Comprueba la sesión y los permisos REST."
+
+#: includes/Admin/Test_Page.php
+msgid "Expected a JSON list of abilities."
+msgstr "Se esperaba una lista JSON de capacidades."
+
+#: includes/Admin/Test_Page.php
+msgid "No response. Check the site address and network."
+msgstr "Sin respuesta. Comprueba la dirección del sitio y la red."
+
+#: includes/Admin/Test_Page.php
+msgid "The REST check uses your admin session. It does not verify external client or MCP access."
+msgstr "La prueba usa tu sesión de administrador. No verifica el acceso de clientes externos ni de MCP."
+
+#: includes/Admin/Test_Page.php
+msgid "The ability list is empty."
+msgstr "La lista de capacidades está vacía."

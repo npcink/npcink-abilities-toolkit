@@ -428,7 +428,16 @@ foreach (
 foreach ( array( 'nav-tab-wrapper', 'render_technical_tab', 'render_package_status', 'Scenario_Cards', 'npcink-abilities-toolkit/site-info', 'data-npcink-abilities-toolkit-fetch', 'npcink-abilities-toolkit-raw-ids', 'summarizeReadonlyPayload' ) as $removed ) {
 	npcink_abilities_toolkit_assert_true( false === strpos( $admin_test_page . $admin_js . $admin_css, $removed ), 'single page excludes retired UI: ' . $removed );
 }
-npcink_abilities_toolkit_assert_true( 1 === substr_count( $admin_js, 'fetch(' ) && false === strpos( $admin_js, 'innerHTML' ) && false !== strpos( $admin_js, 'aria-busy' ), 'one explicit diagnostic request; no HTML injection.' );
+npcink_abilities_toolkit_assert_true(
+	false !== strpos( $admin_test_page, "wp_create_nonce( 'wp_rest' )" )
+	&& false !== strpos( $admin_js, "'X-WP-Nonce': check.dataset.nonce" )
+	&& false !== strpos( $admin_js, "mode: 'same-origin'" )
+	&& false !== strpos( $admin_js, "redirect: 'error'" )
+	&& false !== strpos( $admin_js, "url.searchParams.set('per_page', '1')" )
+	&& false !== strpos( $admin_js, "url.searchParams.set('_fields', 'name')" ),
+	'REST probe uses the admin session only for a same-origin, bounded discovery sample.'
+);
+npcink_abilities_toolkit_assert_true( 2 === substr_count( $admin_js, 'fetch(' ) && false === strpos( $admin_js, 'innerHTML' ) && false !== strpos( $admin_js, 'aria-busy' ), 'only the discovery check and redacted diagnostic may request data; no HTML injection.' );
 $admin_docs_links = file_get_contents( __DIR__ . '/../includes/Support/Docs_Links.php' );
 foreach (
 	array(

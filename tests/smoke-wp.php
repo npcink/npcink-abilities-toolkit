@@ -905,7 +905,7 @@ $diagnostics_run_request->set_query_params( array( 'input' => array() ) );
 		$host_html = (string) ob_get_clean();
 		npcink_abilities_toolkit_smoke_assert( false !== strpos( $host_html, 'npcink-abilities-toolkit-ability-table' ), 'Host placement keeps the same ability list.' );
 		npcink_abilities_toolkit_smoke_assert( false === strpos( $host_html, 'nav-tab-wrapper' ) && false !== strpos( $host_html, '<details class="npcink-abilities-toolkit-developer"' ), 'One settings page with developer disclosure.' );
-		npcink_abilities_toolkit_smoke_assert( 2 === substr_count( $host_html, 'class="npcink-abilities-toolkit-endpoint"' ) && 1 === substr_count( $host_html, 'id="npcink-abilities-toolkit-diagnose"' ), 'Only two copyable endpoints and one diagnostic action.' );
+		npcink_abilities_toolkit_smoke_assert( 2 === substr_count( $host_html, 'class="npcink-abilities-toolkit-endpoint"' ) && 1 === substr_count( $host_html, 'id="npcink-abilities-toolkit-rest-check"' ) && 1 === substr_count( $host_html, 'id="npcink-abilities-toolkit-diagnose"' ), 'Two copyable endpoints, one REST probe and one diagnostic action.' );
 
 		if ( null === $menu_backup ) {
 			unset( $GLOBALS['menu'] );

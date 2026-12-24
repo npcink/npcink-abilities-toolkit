@@ -105,7 +105,7 @@ providers or clients.
 
 After activation with a Npcink AI host plugin, open Npcink AI -> AI Ability Set in wp-admin. When this standalone package is installed without a Npcink AI host menu, open Tools -> AI Ability Set instead.
 
-Review registration warnings, set read-only mode and search the ability catalog on one page. Expand Developer information below the list to copy the abilities and contract URLs or run redacted diagnostics. Registration does not grant client access.
+Review registration warnings, set read-only mode and search the ability catalog on one page. Expand Developer information below the list to copy the abilities and contract URLs, check REST access as the current administrator or run redacted diagnostics. Registration does not grant client access.
 
 == Frequently Asked Questions ==
 

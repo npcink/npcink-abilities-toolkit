@@ -90,7 +90,7 @@ Set** instead.
 The single page shows registration status, the operator read-only setting,
 and a searchable catalog with task group, risk, provider and technical details.
 Registration is not client authorization. Expand **Developer information** below
-the catalog to copy ability and contract URLs or run bounded redacted diagnostics.
+the catalog to copy ability and contract URLs, check REST access as the current administrator or run bounded redacted diagnostics.
 For external access, test with the actual client and its own credentials.
 See [admin decisions](docs/archive/2026-12-24-ability-settings.md) before adding UI.
 

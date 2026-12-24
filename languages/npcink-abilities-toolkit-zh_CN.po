@@ -5264,5 +5264,29 @@ msgid "Developer information"
 msgstr "开发者信息"
 
 #: includes/Admin/Test_Page.php
-msgid "External clients need WordPress REST authentication."
-msgstr "外部客户端需使用 WordPress REST 认证。"
+msgid "Ability list received."
+msgstr "已获取能力列表。"
+
+#: includes/Admin/Test_Page.php
+msgid "Check REST API"
+msgstr "检查 REST API"
+
+#: includes/Admin/Test_Page.php
+msgid "Check your session and REST permissions."
+msgstr "请检查登录状态和 REST 访问权限。"
+
+#: includes/Admin/Test_Page.php
+msgid "Expected a JSON list of abilities."
+msgstr "返回内容不是有效的能力列表，请检查 REST 路由。"
+
+#: includes/Admin/Test_Page.php
+msgid "No response. Check the site address and network."
+msgstr "未收到响应，请检查站点地址和网络连接。"
+
+#: includes/Admin/Test_Page.php
+msgid "The REST check uses your admin session. It does not verify external client or MCP access."
+msgstr "检查使用当前管理员的登录身份，不能验证外部客户端或 MCP 的访问权限。"
+
+#: includes/Admin/Test_Page.php
+msgid "The ability list is empty."
+msgstr "接口已响应，但能力列表为空。"
