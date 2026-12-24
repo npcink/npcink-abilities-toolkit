@@ -227,7 +227,10 @@
 	border-bottom: 1px solid var(--npcink-ui-border);
 	display: flex;
 	justify-content: space-between;
-	padding: 16px 20px;
+	padding: 6px 6px 6px 20px;
+	position: sticky;
+	top: 0;
+	background: var(--npcink-ui-surface);
 }
 
 .npcink-abilities-toolkit-ability-dialog__header h2 {
@@ -257,11 +260,35 @@
 	font-weight: 600;
 }
 
-.npcink-abilities-toolkit-ability-dialog form {
-	border-top: 1px solid var(--npcink-ui-border);
-	margin: 20px 0 0;
-	padding: 14px 20px;
-	text-align: right;
+.npcink-abilities-toolkit-ability-dialog > p:last-child {
+	margin-bottom: 20px;
+}
+
+.npcink-abilities-toolkit-dialog-close {
+	background: transparent;
+	border: 0;
+	color: var(--npcink-ui-subtle);
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+	height: 44px;
+	width: 44px;
+}
+
+.npcink-abilities-toolkit-dialog-close .dashicons {
+	font-size: 24px;
+	height: 24px;
+	width: 24px;
+}
+
+.npcink-abilities-toolkit-dialog-close:hover,
+.npcink-abilities-toolkit-dialog-close:focus-visible {
+	color: var(--npcink-ui-accent);
+}
+
+.npcink-abilities-toolkit-dialog-close:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
 }
 
 @media (max-width: 480px) {

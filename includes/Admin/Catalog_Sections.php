@@ -62,7 +62,6 @@ trait Catalog_Sections {
 				if ( $total > 0 ) {
 					$this->render_ability_table( $paged_results );
 					$this->render_ability_dialogs( $paged_results, $registered );
-					$this->render_catalog_pagination( $current_page, $total_pages, $filters );
 				}
 				?>
 			<?php endif; ?>
@@ -405,7 +404,7 @@ trait Catalog_Sections {
 			<dialog class="npcink-abilities-toolkit-ability-dialog" id="<?php echo esc_attr( $dialog_id ); ?>" aria-labelledby="<?php echo esc_attr( $dialog_id . '-title' ); ?>">
 				<div class="npcink-abilities-toolkit-ability-dialog__header">
 					<h2 id="<?php echo esc_attr( $dialog_id . '-title' ); ?>"><?php echo esc_html__( 'Ability details', 'npcink-abilities-toolkit' ); ?></h2>
-					<button type="button" class="button-link npcink-abilities-toolkit-dialog-close" data-npcink-abilities-toolkit-dialog-close aria-label="<?php echo esc_attr__( 'Close', 'npcink-abilities-toolkit' ); ?>">&times;</button>
+					<button type="button" class="npcink-abilities-toolkit-dialog-close" data-npcink-abilities-toolkit-dialog-close aria-label="<?php echo esc_attr__( 'Close', 'npcink-abilities-toolkit' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
 				</div>
 				<p><strong><?php echo esc_html( (string) ( $definition['label'] ?? $ability_id ) ); ?></strong></p>
 				<p class="description"><?php echo esc_html( (string) ( $definition['description'] ?? '' ) ); ?></p>
@@ -421,7 +420,6 @@ trait Catalog_Sections {
 					<p><?php echo esc_html( $title . ': ' . ( is_array( $definition[ $key ] ?? null ) ? __( 'yes', 'npcink-abilities-toolkit' ) : __( 'no', 'npcink-abilities-toolkit' ) ) ); ?></p>
 				<?php endforeach; ?>
 				<p class="description"><?php echo esc_html__( 'Declarations do not grant user or client access.', 'npcink-abilities-toolkit' ); ?></p>
-				<form method="dialog"><button type="submit" class="button button-primary"><?php echo esc_html__( 'Close', 'npcink-abilities-toolkit' ); ?></button></form>
 			</dialog>
 			<?php
 		}

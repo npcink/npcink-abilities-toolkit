@@ -53,8 +53,8 @@ and callback status. Allow copying one ID. REST and MCP declarations are not
 authorization. Link callback warnings to the same filtered catalog; preserve
 the filter when paging and drop it on reset. Search includes technical IDs; group and risk are primary
 filters. **More filters** holds internal category and page size. Preserve group,
-query, risk, category and page size across pagination. Default to five rows. Put the same pagination above and below the table;
-on narrow screens show previous, current/total and next. Do not use the catalog to configure MCP access.
+query, risk, category and page size across pagination. Default to five rows. Keep pagination above the table only;
+on narrow screens show previous, current/total and next. Use one labelled close icon in the dialog header and retain Escape and focus return. Do not use the catalog to configure MCP access.
 
 ## AI Ability Set
 
