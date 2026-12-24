@@ -10,7 +10,7 @@ repository owns Toolkit ability contracts and reusable static workflow
 definitions, but it should not become the platform coordination source of
 truth.
 
-Before adding admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](archive/2026-12-24-ability-settings.md#单页后台移除决策先归档基线-17eb3fe). Require a reproduced gap before rebuilding retired UI.
+Before adding admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](archive/2026-12-24-ability-settings.md#single-page-removals). Require a reproduced gap before rebuilding retired UI.
 
 ## Plugin Authors
 
@@ -65,8 +65,8 @@ WordPress REST API.
    [Ability Response Shapes](ability-response-shapes.md) before parsing
    responses; envelope, paginated, and raw families all exist on purpose.
 3. Use the admin page endpoint values from
-   `Tools -> AI Ability Set -> Developer Access` or
-   `Npcink AI -> AI Ability Set -> Developer Access`.
+   `Tools -> AI Ability Set -> Developer information` or
+   `Npcink AI -> AI Ability Set -> Developer information`.
 4. Use [Troubleshooting](troubleshooting.md) for common 401, 403, missing route,
    missing ability, and dry-run issues.
 

@@ -84,10 +84,6 @@ msgid "Copied"
 msgstr "已复制"
 
 #: includes/Admin/Test_Page.php:179
-msgid "Requesting"
-msgstr "正在请求"
-
-#: includes/Admin/Test_Page.php:179
 msgid "Running"
 msgstr "正在运行"
 
@@ -123,43 +119,17 @@ msgstr "需宿主审批"
 msgid "host approval"
 msgstr "host 审批"
 
-#: includes/Admin/Test_Page.php:331
-msgid "Connection"
-msgstr "连接"
-
 #: includes/Admin/Test_Page.php:332
 msgid "Ability Catalog"
 msgstr "能力目录"
-
-#: includes/Admin/Test_Page.php:333
-msgid "Checks"
-msgstr "检查"
-
-#: includes/Admin/Test_Page.php:334 includes/Admin/Test_Page.php:522
-#: includes/Admin/Test_Page.php:530
-msgid "Workflow scenarios"
-msgstr "工作流场景"
 
 #: includes/Admin/Test_Page.php:394
 msgid "Overview"
 msgstr "概览"
 
-#: includes/Admin/Test_Page.php:395
-msgid "Developer Tools"
-msgstr "开发者工具"
-
-#: includes/Admin/Test_Page.php:407
-msgid "Abilities page sections"
-msgstr "能力页面分区"
-
 #: includes/Admin/Test_Page.php:470
 msgid "Site ability status"
 msgstr "站点能力状态"
-
-#: includes/Admin/Test_Page.php:472 includes/Admin/Test_Page.php:1205
-#: includes/Admin/Test_Page.php:1330
-msgid "Status"
-msgstr "状态"
 
 #: includes/Admin/Test_Page.php:472
 msgid "working"
@@ -222,18 +192,9 @@ msgstr "独立运行"
 
 #. translators: %d: write or destructive ability count.
 #: includes/Admin/Test_Page.php:475
-msgid "A Npcink AI host menu is available."
-msgstr "已检测到 Npcink AI host 菜单。"
-
-#. translators: %d: write or destructive ability count.
-#: includes/Admin/Test_Page.php:475
 msgid ""
 "This package provides abilities; use a host product to run AI workflows."
 msgstr "此包提供能力；请使用 host 产品来运行 AI 工作流。"
-
-#: includes/Admin/Test_Page.php:476 includes/Admin/Test_Page.php:1208
-msgid "WordPress"
-msgstr "WordPress"
 
 #: includes/Admin/Test_Page.php:476
 msgid "Runtime version detected."
@@ -262,55 +223,6 @@ msgstr[0] "查看 %d 个工作流场景"
 msgid "View Connection Info"
 msgstr "查看接入信息"
 
-#: includes/Admin/Test_Page.php:523
-msgid ""
-"No workflow scenarios are published on this site yet. Scenarios appear here "
-"when the bundled recipe catalog provides them."
-msgstr "此站点尚未发布任何工作流场景。当内置方案目录提供场景后，它们会显示在这里。"
-
-#: includes/Admin/Test_Page.php:532
-msgid ""
-"Recommended ability chains a host product can run for common site tasks. "
-"This page lists them for review only; hosts own execution, approvals, and "
-"final writes."
-msgstr "宿主产品可为常见站点任务运行的能力链建议。此页面仅作展示；执行、审批与最终写入均由宿主负责。"
-
-#: includes/Admin/Test_Page.php:545
-msgid "Entry ability:"
-msgstr "入口能力："
-
-#: includes/Admin/Test_Page.php:570
-msgid "Read abilities"
-msgstr "读取能力"
-
-#: includes/Admin/Test_Page.php:571
-msgid "Write abilities"
-msgstr "写入能力"
-
-#: includes/Admin/Test_Page.php:572
-msgid "Destructive abilities"
-msgstr "破坏性能力"
-
-#: includes/Admin/Test_Page.php:573
-msgid "Comment helpers"
-msgstr "评论辅助"
-
-#: includes/Admin/Test_Page.php:574
-msgid "Npcink catalog bridge"
-msgstr "Npcink 目录桥接"
-
-#: includes/Admin/Test_Page.php:575
-msgid "Admin status page"
-msgstr "管理状态页面"
-
-#: includes/Admin/Test_Page.php:576
-msgid "Read cache refresh"
-msgstr "读取缓存刷新"
-
-#: includes/Admin/Test_Page.php:591
-msgid "Ability packages"
-msgstr "能力包"
-
 #: includes/Admin/Test_Page.php:592
 msgid ""
 "Built-in ability bundles currently registered by this plugin. A host product"
@@ -330,10 +242,6 @@ msgid ""
 "Write and destructive abilities are registered. They stay dry-run by default"
 " and only change content after a host product approves the commit."
 msgstr "写入与破坏性能力已注册。它们默认保持 dry-run，只有在 host 产品批准提交后才会真正改动内容。"
-
-#: includes/Admin/Test_Page.php:605
-msgid "Read the host approval contract"
-msgstr "阅读宿主审批契约"
 
 #: includes/Admin/Test_Page.php:698
 msgid "Abilities API registration functions are unavailable."
@@ -466,242 +374,13 @@ msgstr "未提供描述。"
 msgid "available"
 msgstr "可用"
 
-#: includes/Admin/Test_Page.php:1086
-msgid "Site Checks"
-msgstr "站点检查"
-
-#: includes/Admin/Test_Page.php:1088
-msgid ""
-"Run safe checks to confirm the site can return basic ability information. "
-"These checks do not write content, call models, or contact external "
-"services."
-msgstr "运行安全检查，确认站点可以返回基础能力信息。这些检查不会写入内容、调用模型或联系外部服务。"
-
-#: includes/Admin/Test_Page.php:1092
-msgid "Safe checks"
-msgstr "安全检查"
-
-#: includes/Admin/Test_Page.php:1094
-msgid ""
-"Use these checks when a host product or AI client cannot see site abilities."
-msgstr "当 host 产品或 AI 客户端看不到站点能力时，使用这些检查。"
-
-#: includes/Admin/Test_Page.php:1099 includes/Admin/Test_Page.php:1178
-msgid "Check"
-msgstr "检查"
-
-#: includes/Admin/Test_Page.php:1100
-msgid "What it proves"
-msgstr "能说明什么"
-
-#: includes/Admin/Test_Page.php:1101
-msgid "What it does not prove"
-msgstr "不能说明什么"
-
-#: includes/Admin/Test_Page.php:1106
-msgid "Site info"
-msgstr "站点信息"
-
-#: includes/Admin/Test_Page.php:1107
-msgid ""
-"The site can safely return basic WordPress information to an authorized "
-"ability client."
-msgstr "站点可以安全地向已授权的能力客户端返回基础 WordPress 信息。"
-
-#: includes/Admin/Test_Page.php:1108
-msgid "It does not call an AI model, generate content, or change the site."
-msgstr "它不会调用 AI 模型、生成内容或更改站点。"
-
-#: includes/Admin/Test_Page.php:1111
-msgid "Redacted diagnostics"
-msgstr "脱敏诊断"
-
-#: includes/Admin/Test_Page.php:1112
-msgid ""
-"The site can return a support-friendly environment summary with sensitive "
-"fields omitted."
-msgstr "站点可以返回已省略敏感字段、便于支持排查的环境摘要。"
-
-#: includes/Admin/Test_Page.php:1113
-msgid ""
-"It does not expose secrets, inspect private files, or fix configuration by "
-"itself."
-msgstr "它不会暴露密钥、检查私有文件，也不会自行修复配置。"
-
-#: includes/Admin/Test_Page.php:1118
-msgid ""
-"Together, these checks confirm that this ability package is reachable and "
-"safe to inspect. Use Ability Catalog to review what the site exposes, "
-"and Connection when a host or client needs connection values."
-msgstr ""
-"这两个检查一起说明：这个能力包可以被访问，并且可以安全检查。要查看站点暴露了什么，请使用“能力目录”；host "
-"或客户端需要连接信息时，请使用“连接信息”。"
-
-#: includes/Admin/Test_Page.php:1122
-msgid "Run Site Info"
-msgstr "运行站点信息"
-
 #: includes/Admin/Test_Page.php:1125
 msgid "Run Redacted Diagnostics"
 msgstr "运行脱敏诊断"
 
-#: includes/Admin/Test_Page.php:1131
-msgid "Check results"
-msgstr "检查结果"
-
-#: includes/Admin/Test_Page.php:1133
-msgid ""
-"Results appear as a plain summary table after a check runs. Raw response "
-"details are still available for support."
-msgstr "检查运行后，结果会以简明摘要表显示。原始响应细节仍可供支持排查使用。"
-
-#: includes/Admin/Test_Page.php:1136
-msgid "No check has run yet."
-msgstr "尚未运行检查。"
-
-#: includes/Admin/Test_Page.php:1142 includes/Admin/Test_Page.php:1187
-msgid "Item"
-msgstr "项目"
-
-#: includes/Admin/Test_Page.php:1143 includes/Admin/Test_Page.php:1198
-msgid "Result"
-msgstr "结果"
-
-#: includes/Admin/Test_Page.php:1144 includes/Admin/Test_Page.php:1181
-msgid "Details"
-msgstr "详情"
-
 #: includes/Admin/Test_Page.php:1152 includes/Admin/Test_Page.php:1197
 msgid "Raw response for support"
 msgstr "供支持排查使用的原始响应"
-
-#: includes/Admin/Test_Page.php:1154
-msgid "Full JSON is kept here for support and developer troubleshooting."
-msgstr "完整 JSON 会保留在这里，供支持人员和开发者排查使用。"
-
-#: includes/Admin/Test_Page.php:1173
-msgid "Abilities API"
-msgstr "Abilities API"
-
-#: includes/Admin/Test_Page.php:1174
-msgid "Abilities routes found"
-msgstr "已找到能力路由"
-
-#: includes/Admin/Test_Page.php:1175
-msgid "Available"
-msgstr "可用"
-
-#: includes/Admin/Test_Page.php:1176
-msgid "Block theme"
-msgstr "区块主题"
-
-#: includes/Admin/Test_Page.php:1177
-msgid "Category registration"
-msgstr "分类注册"
-
-#: includes/Admin/Test_Page.php:1179
-msgid "Configured"
-msgstr "已配置"
-
-#: includes/Admin/Test_Page.php:1180
-msgid "Debug logging"
-msgstr "调试日志"
-
-#: includes/Admin/Test_Page.php:1182
-msgid "Disabled"
-msgstr "已停用"
-
-#: includes/Admin/Test_Page.php:1183
-msgid "Enabled"
-msgstr "已启用"
-
-#: includes/Admin/Test_Page.php:1184
-msgid "External cache active"
-msgstr "外部缓存已启用"
-
-#: includes/Admin/Test_Page.php:1185
-msgid "Diagnostics check"
-msgstr "诊断检查"
-
-#: includes/Admin/Test_Page.php:1186
-msgid "HTTPS"
-msgstr "HTTPS"
-
-#: includes/Admin/Test_Page.php:1188
-msgid "Language and timezone"
-msgstr "语言和时区"
-
-#: includes/Admin/Test_Page.php:1189
-msgid "Needs attention"
-msgstr "需要处理"
-
-#: includes/Admin/Test_Page.php:1190
-msgid "No"
-msgstr "否"
-
-#: includes/Admin/Test_Page.php:1191
-msgid "Not configured"
-msgstr "未配置"
-
-#: includes/Admin/Test_Page.php:1192
-msgid "Object cache"
-msgstr "对象缓存"
-
-#: includes/Admin/Test_Page.php:1193
-msgid "Sensitive data"
-msgstr "敏感数据"
-
-#: includes/Admin/Test_Page.php:1194
-msgid "Sensitive fields are omitted from this check."
-msgstr "此检查已省略敏感字段。"
-
-#: includes/Admin/Test_Page.php:1195
-msgid "Passed"
-msgstr "通过"
-
-#: includes/Admin/Test_Page.php:1196
-msgid "Permalinks"
-msgstr "固定链接"
-
-#: includes/Admin/Test_Page.php:1199
-msgid "REST API"
-msgstr "REST API"
-
-#: includes/Admin/Test_Page.php:1200
-msgid "Routes"
-msgstr "路由"
-
-#: includes/Admin/Test_Page.php:1201
-msgid "Runtime cache only"
-msgstr "仅运行时缓存"
-
-#: includes/Admin/Test_Page.php:1202
-msgid "Site host"
-msgstr "站点主机"
-
-#: includes/Admin/Test_Page.php:1203
-msgid "Site name"
-msgstr "站点信息"
-
-#: includes/Admin/Test_Page.php:1204
-msgid "Site URL"
-msgstr "站点 URL"
-
-#: includes/Admin/Test_Page.php:1206
-msgid "Theme"
-msgstr "主题"
-
-#: includes/Admin/Test_Page.php:1207
-msgid "Unavailable"
-msgstr "不可用"
-
-#: includes/Admin/Test_Page.php:1209
-msgid "WordPress HTTPS"
-msgstr "WordPress HTTPS"
-
-#: includes/Admin/Test_Page.php:1210
-msgid "Yes"
-msgstr "是"
 
 #: includes/Admin/Test_Page.php:1225
 msgid "Browse by task"
@@ -713,10 +392,6 @@ msgid ""
 "ability IDs. Most site operators do not need Connection values."
 msgstr "复制 REST 端点、检查原始发现响应，并导出技术能力 ID。大多数站点管理员不需要连接信息。"
 
-#: includes/Admin/Test_Page.php:1229
-msgid "Connection values"
-msgstr "REST API 地址"
-
 #: includes/Admin/Test_Page.php:1233
 msgid "Abilities Endpoint"
 msgstr "能力列表"
@@ -724,14 +399,6 @@ msgstr "能力列表"
 #: includes/Admin/Test_Page.php:1237
 msgid "Copy Abilities Endpoint"
 msgstr "复制能力端点"
-
-#: includes/Admin/Test_Page.php:1242
-msgid "Categories Endpoint"
-msgstr "能力分类"
-
-#: includes/Admin/Test_Page.php:1246
-msgid "Copy Categories Endpoint"
-msgstr "复制分类端点"
 
 #: includes/Admin/Test_Page.php:1251
 msgid "Contract Endpoint"
@@ -749,49 +416,12 @@ msgstr "集成指南："
 msgid "REST client quickstart"
 msgstr "REST 客户端快速开始"
 
-#: includes/Admin/Test_Page.php:1267
-msgid "Host Approval Contract"
-msgstr "宿主批准契约"
-
-#: includes/Admin/Test_Page.php:1271
-msgid "Raw discovery fetches"
-msgstr "测试请求"
-
-#: includes/Admin/Test_Page.php:1272
-msgid ""
-"These buttons use the current wp-admin session with an X-WP-Nonce header. "
-"External clients should use WordPress REST authentication."
-msgstr "测试使用当前后台登录身份（X-WP-Nonce）。外部客户端需使用 WordPress REST 认证。"
-
-#: includes/Admin/Test_Page.php:1275
-msgid "Fetch Abilities"
-msgstr "获取能力列表"
-
-#: includes/Admin/Test_Page.php:1278
-msgid "Fetch Categories"
-msgstr "获取分类列表"
-
 #: includes/Admin/Test_Page.php:1298
 msgid "Catalog export"
 msgstr "导出"
 
-msgid "Discovery response"
-msgstr "查看响应"
-
 msgid "Copy filtered ability metadata for reviews, tickets, or client wiring."
 msgstr "复制筛选后的能力元数据，用于评审、工单或客户端接线。"
-
-#: includes/Admin/Test_Page.php:1302
-msgid "Ability ID export"
-msgstr "导出能力 ID"
-
-#: includes/Admin/Test_Page.php:1303
-msgid "Copyable ID list for host and catalog audits."
-msgstr "供 host 和目录审计复制使用的 ID 列表。"
-
-#: includes/Admin/Test_Page.php:1308
-msgid "Copy IDs"
-msgstr "复制 ID"
 
 #: includes/Admin/Test_Page.php:1317
 msgid "Ability technical catalog"
@@ -5140,226 +4770,6 @@ msgstr "派生处理警告无效。"
 #~ msgid "Media optimization plans require derivative_artifact evidence."
 #~ msgstr "媒体优化计划需要 derivative_artifact 证据。"
 
-#: includes/Admin/Scenario_Cards.php
-msgid "Article draft handoff"
-msgstr "文章草稿交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article publish preflight"
-msgstr "文章发布预检"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Existing article optimization"
-msgstr "现有文章优化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Governed media optimization"
-msgstr "受治理的媒体优化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article media handoff"
-msgstr "文章媒体交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Old article refresh discovery"
-msgstr "旧文章更新发现"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article production mainline"
-msgstr "文章生产主线"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media alt and SEO enrichment"
-msgstr "媒体替代文本与 SEO 增强"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Comment compliance handoff"
-msgstr "评论合规交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media governance scan"
-msgstr "媒体治理扫描"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Site operations scan"
-msgstr "站点运营扫描"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Diagnostics triage"
-msgstr "诊断分诊"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed article draft plan."
-msgstr "准备一份经过评审的文章草稿计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Compose article metadata, links, media SEO, and review signals before "
-"creating a draft."
-msgstr "在创建草稿前编排文章元数据、链接、媒体 SEO 与评审信号。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a local article draft handoff without using cloud writing."
-msgstr "不使用云端写作，构建本地的文章草稿交接。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Check whether this draft is ready to publish."
-msgstr "检查这份草稿是否已准备好发布。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review the article before scheduling it."
-msgstr "在排期发布前评审这篇文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find publication risks and calendar pressure for this post."
-msgstr "发现这篇文章的发布风险与日历排期压力。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review this existing article for optimization opportunities."
-msgstr "评审这篇现有文章的优化机会。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare SEO, GEO, excerpt, and slug suggestions for a post."
-msgstr "为文章准备 SEO、GEO、摘要与别名建议。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a safe apply plan before asking a host to patch article content."
-msgstr "在请求宿主修补文章内容之前，构建一份安全的应用计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed media optimization plan for one attachment."
-msgstr "为单个附件准备一份经过评审的媒体优化计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build metadata and derivative adoption actions before asking Core for "
-"approval."
-msgstr "在请求 Core 审批之前，构建元数据与衍生文件采用操作。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Preview media replacement and content reference repairs without "
-"changing WordPress."
-msgstr "预览媒体替换与内容引用修复，而不改动 WordPress。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare media SEO assets for this article."
-msgstr "为这篇文章准备媒体 SEO 资产。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build inline image blocks and placement guidance before importing "
-"media."
-msgstr "在导入媒体之前，构建内联图片区块与摆放指引。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Create a media handoff that a host can review before any upload or "
-"metadata write."
-msgstr "创建可由宿主评审的媒体交接，在任何上传或元数据写入之前。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find old articles that need refreshing."
-msgstr "找出需要更新的旧文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Discover SEO and GEO gaps across existing posts."
-msgstr "发现现有文章中的 SEO 与 GEO 间隙。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Choose candidate posts for an article refresh plan."
-msgstr "为文章更新计划挑选候选文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run the article production mainline with duplicate guard and quality "
-"review."
-msgstr "运行带查重防护与质量评审的文章生产主线。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build the production fingerprint and check duplicate candidates before "
-"drafting continues."
-msgstr "在继续起草之前，构建生产指纹并检查重复候选。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Resolve the publication decision and stop before any host governed "
-"publish write."
-msgstr "定夺发布决策，并在任何宿主管控的发布写入之前停下。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find attachments with missing alt text in the media library."
-msgstr "在媒体库中找出缺少替代文本的附件。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize media inventory health gaps for alt and caption enrichment."
-msgstr "汇总媒体库存健康间隙，用于替代文本与说明文字增强。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Prepare deterministic title, alt, and caption suggestions for "
-"attachment metadata."
-msgstr "为附件元数据准备确定性的标题、替代文本与说明文字建议。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Triage comments waiting for moderation."
-msgstr "分诊等待审核的评论。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare moderation suggestions without approving anything."
-msgstr "准备审核建议，但不批准任何内容。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a reply or moderation handoff for a selected comment."
-msgstr "为选定的评论构建回复或审核交接。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Find media library cleanup opportunities such as unused attachments and "
-"orphans."
-msgstr "找出媒体库的清理机会，例如未使用的附件与孤立文件。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Plan inventory fixes, renames, and derivative batch cleanup for "
-"governed media files."
-msgstr "为受治理的媒体文件规划库存修复、重命名与衍生文件批量清理。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Draft a media governance review without deleting or renaming anything "
-"yet."
-msgstr "起草媒体治理评审，暂不删除或重命名任何内容。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run a site operations scan across content, taxonomy, and page "
-"structure."
-msgstr "跨内容、分类法与页面结构运行站点运营扫描。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Show site-wide attention areas from the operations dashboard."
-msgstr "从运营仪表盘展示全站需要关注的区域。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Check operations readiness for content, taxonomy, and pages in one "
-"pass."
-msgstr "一次性检查内容、分类法与页面的运营就绪状态。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Collect redacted WordPress diagnostics for a support ticket."
-msgstr "为支持工单收集脱敏的 WordPress 诊断信息。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Run an environment triage before deeper agent work."
-msgstr "在更深入的 agent 工作之前运行环境分诊。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize runtime, plugin, and cache diagnostics for support triage."
-msgstr "汇总运行时、插件与缓存诊断，用于支持分诊。"
-
 #: includes/Admin/Welcome_Notice.php
 msgid "Open AI Ability Set"
 msgstr "打开 AI 能力集"
@@ -5398,10 +4808,6 @@ msgstr "被禁用的检查表示其能力未在此站点注册。宿主产品或
 #: includes/Admin/Test_Page.php:1233
 msgid "Copy response"
 msgstr "复制响应"
-
-#: includes/Admin/Test_Page.php:529
-msgid "See how to turn ability packages on or off"
-msgstr "了解如何开启或关闭能力包"
 
 #: includes/Admin/Read_Only_Mode.php:82
 msgid "Read-only mode"
@@ -5469,9 +4875,6 @@ msgid "%d scenario"
 msgid_plural "%d scenarios"
 msgstr[0] "%d 个场景"
 
-msgid "Check details"
-msgstr "检查说明"
-
 msgid "%d package enabled"
 msgid_plural "%d packages enabled"
 msgstr[0] "已启用 %d 个能力包"
@@ -5507,12 +4910,6 @@ msgstr "WordPress %s"
 #: includes/Admin/Test_Page.php:1119
 msgid "Copy"
 msgstr "复制"
-
-#: includes/Admin/Test_Page.php:1186
-#, php-format
-msgid "%d ID"
-msgid_plural "%d IDs"
-msgstr[0] "%d 个 ID"
 
 #: includes/Admin/Test_Page.php:1210
 #, php-format
@@ -5562,27 +4959,6 @@ msgstr "Toolkit 注册表"
 msgid "The Toolkit registry is ready for inspection."
 msgstr "可查看 Toolkit 注册表。"
 
-#: includes/Admin/Catalog_Presentation.php
-#, php-format
-msgid "%1$d bundled, %2$d from other providers. Exposure metadata: REST %3$d, MCP %4$d."
-msgstr "内置 %1$d 项，其他提供方 %2$d 项。标记为可发现：REST %3$d 项，MCP %4$d 项。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry not registered with the current configuration."
-msgstr "当前配置未注册此入口。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry marked for MCP discovery."
-msgstr "此入口已标记为可通过 MCP 发现。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry marked for REST, not default MCP."
-msgstr "此入口可通过 REST 发现，未标记为默认 MCP 入口。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry registered without REST or MCP exposure."
-msgstr "此入口已注册，未标记为通过 REST 或 MCP 公开。"
-
 #: includes/Support/Site_Settings.php
 #, php-format
 msgid "Homepage: %s"
@@ -5611,10 +4987,6 @@ msgstr "评论"
 msgid "This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows."
 msgstr "本插件提供 WordPress 能力。模型调用、审批提案和执行工作流由宿主产品负责。"
 
-#: includes/Admin/Test_Page.php
-msgid "Write and destructive abilities default to dry-run. Changes require host approval."
-msgstr "写入和破坏性能力默认只做预演。实际变更需经宿主审批。"
-
 #: includes/Admin/Read_Only_Mode_View.php
 msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work."
 msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。读取能力、评论辅助及本页面不受影响。"
@@ -5639,9 +5011,6 @@ msgstr "审计表"
 
 msgid "All groups"
 msgstr "全部任务分类"
-
-msgid "Runtime and developer packages"
-msgstr "运行时与开发者包"
 
 msgid "Grouped by the work they support. Open a group to review those abilities in the catalog."
 msgstr "按它们支持的工作分组。打开一组即可在目录中查看这些能力。"
@@ -5865,14 +5234,6 @@ msgstr "技术详情"
 msgid "Built-in"
 msgstr "内置"
 
-#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
-msgid "Runtime"
-msgstr "运行环境"
-
-#: includes/Admin/Overview_Sections.php:29
-msgid "Standalone"
-msgstr "独立运行"
-
 #: includes/Admin/Overview_Sections.php:54
 msgid "Some abilities have no callable handler. Check the marked rows below."
 msgstr "部分能力缺少可调用的处理函数，请检查列表中标记的项目。"
@@ -5898,10 +5259,10 @@ msgstr "保存后从下一次请求起生效，宿主无法覆盖此限制。读
 msgid "Save Changes"
 msgstr "保存更改"
 
-#: includes/Admin/Test_Page.php:268
-msgid "Workflow definitions"
-msgstr "工作流定义"
+#: includes/Admin/Test_Page.php
+msgid "Developer information"
+msgstr "开发者信息"
 
-#: includes/Admin/Test_Page.php:314
-msgid "Abilities"
-msgstr "能力"
+#: includes/Admin/Test_Page.php
+msgid "External clients need WordPress REST authentication."
+msgstr "外部客户端需使用 WordPress REST 认证。"

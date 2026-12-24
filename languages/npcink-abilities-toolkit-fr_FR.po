@@ -92,10 +92,6 @@ msgid "Copied"
 msgstr "Copié"
 
 #: includes/Admin/Test_Page.php:179
-msgid "Requesting"
-msgstr "Requête en cours"
-
-#: includes/Admin/Test_Page.php:179
 msgid "Running"
 msgstr "Exécution en cours"
 
@@ -137,43 +133,17 @@ msgstr "Nécessite l’approbation de l’hôte"
 msgid "host approval"
 msgstr "approbation de l’hôte"
 
-#: includes/Admin/Test_Page.php:331
-msgid "Connection"
-msgstr "Connexion"
-
 #: includes/Admin/Test_Page.php:332
 msgid "Ability Catalog"
 msgstr "Catalogue des capacités"
-
-#: includes/Admin/Test_Page.php:333
-msgid "Checks"
-msgstr "Vérifications"
-
-#: includes/Admin/Test_Page.php:334 includes/Admin/Test_Page.php:522
-#: includes/Admin/Test_Page.php:530
-msgid "Workflow scenarios"
-msgstr "Scénarios de workflow"
 
 #: includes/Admin/Test_Page.php:394
 msgid "Overview"
 msgstr "Vue d’ensemble"
 
-#: includes/Admin/Test_Page.php:395
-msgid "Developer Tools"
-msgstr "Outils de développement"
-
-#: includes/Admin/Test_Page.php:407
-msgid "Abilities page sections"
-msgstr "Sections de la page des capacités"
-
 #: includes/Admin/Test_Page.php:470
 msgid "Site ability status"
 msgstr "État des capacités du site"
-
-#: includes/Admin/Test_Page.php:472 includes/Admin/Test_Page.php:1205
-#: includes/Admin/Test_Page.php:1330
-msgid "Status"
-msgstr "État"
 
 #: includes/Admin/Test_Page.php:472
 msgid "working"
@@ -239,20 +209,11 @@ msgstr "autonome"
 
 #. translators: %d: write or destructive ability count.
 #: includes/Admin/Test_Page.php:475
-msgid "A Npcink AI host menu is available."
-msgstr "Un menu hôte Npcink AI est disponible."
-
-#. translators: %d: write or destructive ability count.
-#: includes/Admin/Test_Page.php:475
 msgid ""
 "This package provides abilities; use a host product to run AI workflows."
 msgstr ""
 "Ce package fournit des capacités ; utilisez un produit hôte pour exécuter "
 "des workflows IA."
-
-#: includes/Admin/Test_Page.php:476 includes/Admin/Test_Page.php:1208
-msgid "WordPress"
-msgstr "WordPress"
 
 #: includes/Admin/Test_Page.php:476
 msgid "Runtime version detected."
@@ -282,60 +243,6 @@ msgstr[1] "Voir %d scénarios de workflow"
 msgid "View Connection Info"
 msgstr "Voir les informations de connexion"
 
-#: includes/Admin/Test_Page.php:523
-msgid ""
-"No workflow scenarios are published on this site yet. Scenarios appear here "
-"when the bundled recipe catalog provides them."
-msgstr ""
-"Aucun scénario de workflow n’est encore publié sur ce site. Les scénarios "
-"apparaissent ici lorsque le catalogue de recettes intégré les fournit."
-
-#: includes/Admin/Test_Page.php:532
-msgid ""
-"Recommended ability chains a host product can run for common site tasks. "
-"This page lists them for review only; hosts own execution, approvals, and "
-"final writes."
-msgstr ""
-"Chaînes de capacités recommandées qu’un produit hôte peut exécuter pour des "
-"tâches courantes du site. Cette page ne les liste qu’à titre d’examen ; "
-"l’exécution, les approbations et les écritures finales relèvent de l’hôte."
-
-#: includes/Admin/Test_Page.php:545
-msgid "Entry ability:"
-msgstr "Capacité d’entrée :"
-
-#: includes/Admin/Test_Page.php:570
-msgid "Read abilities"
-msgstr "Capacités de lecture"
-
-#: includes/Admin/Test_Page.php:571
-msgid "Write abilities"
-msgstr "Capacités d’écriture"
-
-#: includes/Admin/Test_Page.php:572
-msgid "Destructive abilities"
-msgstr "Capacités destructives"
-
-#: includes/Admin/Test_Page.php:573
-msgid "Comment helpers"
-msgstr "Aides aux commentaires"
-
-#: includes/Admin/Test_Page.php:574
-msgid "Npcink catalog bridge"
-msgstr "Pont de catalogue Npcink"
-
-#: includes/Admin/Test_Page.php:575
-msgid "Admin status page"
-msgstr "Page d’état d’administration"
-
-#: includes/Admin/Test_Page.php:576
-msgid "Read cache refresh"
-msgstr "Actualisation du cache de lecture"
-
-#: includes/Admin/Test_Page.php:591
-msgid "Ability packages"
-msgstr "Packages de capacités"
-
 #: includes/Admin/Test_Page.php:592
 msgid ""
 "Built-in ability bundles currently registered by this plugin. A host product"
@@ -360,10 +267,6 @@ msgstr ""
 "Des capacités d’écriture et destructives sont enregistrées. Elles restent en"
 " mode simulation (dry-run) par défaut et ne modifient le contenu qu’après "
 "l’approbation de la validation par un produit hôte."
-
-#: includes/Admin/Test_Page.php:605
-msgid "Read the host approval contract"
-msgstr "Lire le contrat d’approbation de l’hôte"
 
 #: includes/Admin/Test_Page.php:698
 msgid "Abilities API registration functions are unavailable."
@@ -499,82 +402,6 @@ msgstr "Aucune description fournie."
 msgid "available"
 msgstr "disponible"
 
-#: includes/Admin/Test_Page.php:1086
-msgid "Site Checks"
-msgstr "Vérifications du site"
-
-#: includes/Admin/Test_Page.php:1088
-msgid ""
-"Run safe checks to confirm the site can return basic ability information. "
-"These checks do not write content, call models, or contact external "
-"services."
-msgstr ""
-"Exécutez des vérifications sûres pour confirmer que le site peut renvoyer "
-"des informations de base sur les capacités. Ces vérifications n’écrivent pas"
-" de contenu, n’appellent pas de modèles et ne contactent pas de services "
-"externes."
-
-#: includes/Admin/Test_Page.php:1092
-msgid "Safe checks"
-msgstr "Vérifications sûres"
-
-#: includes/Admin/Test_Page.php:1094
-msgid ""
-"Use these checks when a host product or AI client cannot see site abilities."
-msgstr ""
-"Utilisez ces vérifications lorsqu’un produit hôte ou un client IA ne peut "
-"pas voir les capacités du site."
-
-#: includes/Admin/Test_Page.php:1099 includes/Admin/Test_Page.php:1178
-msgid "Check"
-msgstr "Vérification"
-
-#: includes/Admin/Test_Page.php:1100
-msgid "What it proves"
-msgstr "Ce qu’elle prouve"
-
-#: includes/Admin/Test_Page.php:1101
-msgid "What it does not prove"
-msgstr "Ce qu’elle ne prouve pas"
-
-#: includes/Admin/Test_Page.php:1106
-msgid "Site info"
-msgstr "Infos du site"
-
-#: includes/Admin/Test_Page.php:1107
-msgid ""
-"The site can safely return basic WordPress information to an authorized "
-"ability client."
-msgstr ""
-"Le site peut renvoyer en toute sécurité des informations WordPress de base à"
-" un client de capacités autorisé."
-
-#: includes/Admin/Test_Page.php:1108
-msgid "It does not call an AI model, generate content, or change the site."
-msgstr ""
-"Elle n’appelle pas de modèle IA, ne génère pas de contenu et ne modifie pas "
-"le site."
-
-#: includes/Admin/Test_Page.php:1111
-msgid "Redacted diagnostics"
-msgstr "Diagnostics expurgés"
-
-#: includes/Admin/Test_Page.php:1112
-msgid ""
-"The site can return a support-friendly environment summary with sensitive "
-"fields omitted."
-msgstr ""
-"Le site peut renvoyer un résumé d’environnement adapté au support, où les "
-"champs sensibles sont omis."
-
-#: includes/Admin/Test_Page.php:1113
-msgid ""
-"It does not expose secrets, inspect private files, or fix configuration by "
-"itself."
-msgstr ""
-"Elle n’expose pas de secrets, n’inspecte pas de fichiers privés et ne "
-"corrige pas la configuration elle-même."
-
 #: includes/Admin/Test_Page.php:1118
 msgid ""
 "Together, these checks confirm that this ability package is reachable and "
@@ -586,176 +413,13 @@ msgstr ""
 "pour examiner ce que le site expose, et l’onglet Accès développeur lorsqu’un"
 " hôte ou un client a besoin des valeurs de connexion."
 
-#: includes/Admin/Test_Page.php:1122
-msgid "Run Site Info"
-msgstr "Exécuter les infos du site"
-
 #: includes/Admin/Test_Page.php:1125
 msgid "Run Redacted Diagnostics"
 msgstr "Exécuter les diagnostics expurgés"
 
-#: includes/Admin/Test_Page.php:1131
-msgid "Check results"
-msgstr "Résultats de vérification"
-
-#: includes/Admin/Test_Page.php:1133
-msgid ""
-"Results appear as a plain summary table after a check runs. Raw response "
-"details are still available for support."
-msgstr ""
-"Les résultats apparaissent sous forme de tableau de résumé simple après "
-"l’exécution d’une vérification. Les détails de la réponse brute restent "
-"disponibles pour le support."
-
-#: includes/Admin/Test_Page.php:1136
-msgid "No check has run yet."
-msgstr "Aucune vérification n’a encore été exécutée."
-
-#: includes/Admin/Test_Page.php:1142 includes/Admin/Test_Page.php:1187
-msgid "Item"
-msgstr "Élément"
-
-#: includes/Admin/Test_Page.php:1143 includes/Admin/Test_Page.php:1198
-msgid "Result"
-msgstr "Résultat"
-
-#: includes/Admin/Test_Page.php:1144 includes/Admin/Test_Page.php:1181
-msgid "Details"
-msgstr "Détails"
-
 #: includes/Admin/Test_Page.php:1152 includes/Admin/Test_Page.php:1197
 msgid "Raw response for support"
 msgstr "Réponse brute pour le support"
-
-#: includes/Admin/Test_Page.php:1154
-msgid "Full JSON is kept here for support and developer troubleshooting."
-msgstr ""
-"Le JSON complet est conservé ici pour le support et le dépannage par les "
-"développeurs."
-
-#: includes/Admin/Test_Page.php:1173
-msgid "Abilities API"
-msgstr "API Abilities"
-
-#: includes/Admin/Test_Page.php:1174
-msgid "Abilities routes found"
-msgstr "Routes Abilities trouvées"
-
-#: includes/Admin/Test_Page.php:1175
-msgid "Available"
-msgstr "Disponible"
-
-#: includes/Admin/Test_Page.php:1176
-msgid "Block theme"
-msgstr "Thème de blocs"
-
-#: includes/Admin/Test_Page.php:1177
-msgid "Category registration"
-msgstr "Enregistrement des catégories"
-
-#: includes/Admin/Test_Page.php:1179
-msgid "Configured"
-msgstr "Configuré"
-
-#: includes/Admin/Test_Page.php:1180
-msgid "Debug logging"
-msgstr "Journalisation de débogage"
-
-#: includes/Admin/Test_Page.php:1182
-msgid "Disabled"
-msgstr "Désactivé"
-
-#: includes/Admin/Test_Page.php:1183
-msgid "Enabled"
-msgstr "Activé"
-
-#: includes/Admin/Test_Page.php:1184
-msgid "External cache active"
-msgstr "Cache externe actif"
-
-#: includes/Admin/Test_Page.php:1185
-msgid "Diagnostics check"
-msgstr "Vérification des diagnostics"
-
-#: includes/Admin/Test_Page.php:1186
-msgid "HTTPS"
-msgstr "HTTPS"
-
-#: includes/Admin/Test_Page.php:1188
-msgid "Language and timezone"
-msgstr "Langue et fuseau horaire"
-
-#: includes/Admin/Test_Page.php:1189
-msgid "Needs attention"
-msgstr "Nécessite une attention"
-
-#: includes/Admin/Test_Page.php:1190
-msgid "No"
-msgstr "Non"
-
-#: includes/Admin/Test_Page.php:1191
-msgid "Not configured"
-msgstr "Non configuré"
-
-#: includes/Admin/Test_Page.php:1192
-msgid "Object cache"
-msgstr "Cache d’objets"
-
-#: includes/Admin/Test_Page.php:1193
-msgid "Sensitive data"
-msgstr "Données sensibles"
-
-#: includes/Admin/Test_Page.php:1194
-msgid "Sensitive fields are omitted from this check."
-msgstr "Les champs sensibles sont omis de cette vérification."
-
-#: includes/Admin/Test_Page.php:1195
-msgid "Passed"
-msgstr "Réussi"
-
-#: includes/Admin/Test_Page.php:1196
-msgid "Permalinks"
-msgstr "Permaliens"
-
-#: includes/Admin/Test_Page.php:1199
-msgid "REST API"
-msgstr "API REST"
-
-#: includes/Admin/Test_Page.php:1200
-msgid "Routes"
-msgstr "Routes"
-
-#: includes/Admin/Test_Page.php:1201
-msgid "Runtime cache only"
-msgstr "Cache d’exécution uniquement"
-
-#: includes/Admin/Test_Page.php:1202
-msgid "Site host"
-msgstr "Hébergeur du site"
-
-#: includes/Admin/Test_Page.php:1203
-msgid "Site name"
-msgstr "Nom du site"
-
-#: includes/Admin/Test_Page.php:1204
-msgid "Site URL"
-msgstr "URL du site"
-
-#: includes/Admin/Test_Page.php:1206
-msgid "Theme"
-msgstr "Thème"
-
-#: includes/Admin/Test_Page.php:1207
-msgid "Unavailable"
-msgstr "Indisponible"
-
-#: includes/Admin/Test_Page.php:1209
-msgid "WordPress HTTPS"
-msgstr "HTTPS WordPress"
-
-#: includes/Admin/Test_Page.php:1210
-msgid "Yes"
-msgstr "Oui"
 
 #: includes/Admin/Test_Page.php:1225
 msgid "Developer Access"
@@ -770,10 +434,6 @@ msgstr ""
 "découverte et exportez des ID techniques de capacités. La plupart des "
 "utilisateurs du site n’ont pas besoin de cet onglet."
 
-#: includes/Admin/Test_Page.php:1229
-msgid "Connection values"
-msgstr "Valeurs de connexion"
-
 #: includes/Admin/Test_Page.php:1233
 msgid "Abilities Endpoint"
 msgstr "Point de terminaison des capacités"
@@ -781,14 +441,6 @@ msgstr "Point de terminaison des capacités"
 #: includes/Admin/Test_Page.php:1237
 msgid "Copy Abilities Endpoint"
 msgstr "Copier le point des capacités"
-
-#: includes/Admin/Test_Page.php:1242
-msgid "Categories Endpoint"
-msgstr "Point de terminaison des catégories"
-
-#: includes/Admin/Test_Page.php:1246
-msgid "Copy Categories Endpoint"
-msgstr "Copier le point des catégories"
 
 #: includes/Admin/Test_Page.php:1251
 msgid "Contract Endpoint"
@@ -806,46 +458,9 @@ msgstr "Guides d’intégration :"
 msgid "REST client quickstart"
 msgstr "Démarrage rapide du client REST"
 
-#: includes/Admin/Test_Page.php:1267
-msgid "Host Approval Contract"
-msgstr "Contrat d’approbation de l’hôte"
-
-#: includes/Admin/Test_Page.php:1271
-msgid "Raw discovery fetches"
-msgstr "Récupérations brutes de découverte"
-
-#: includes/Admin/Test_Page.php:1272
-msgid ""
-"These buttons use the current wp-admin session with an X-WP-Nonce header. "
-"External clients should use WordPress REST authentication."
-msgstr ""
-"Ces boutons utilisent la session wp-admin actuelle avec un en-tête X-WP-"
-"Nonce. Les clients externes devraient utiliser l’authentification REST de "
-"WordPress."
-
-#: includes/Admin/Test_Page.php:1275
-msgid "Fetch Abilities"
-msgstr "Récupérer des capacités"
-
-#: includes/Admin/Test_Page.php:1278
-msgid "Fetch Categories"
-msgstr "Récupérer les catégories"
-
 #: includes/Admin/Test_Page.php:1298
 msgid "Catalog export"
 msgstr "Exportation du catalogue"
-
-#: includes/Admin/Test_Page.php:1302
-msgid "Ability ID export"
-msgstr "Exportation d'ID de capacité"
-
-#: includes/Admin/Test_Page.php:1303
-msgid "Copyable ID list for host and catalog audits."
-msgstr "Liste d'ID copiable pour les audits d'hôtes et de catalogues."
-
-#: includes/Admin/Test_Page.php:1308
-msgid "Copy IDs"
-msgstr "Copier les identifiants"
 
 #: includes/Admin/Test_Page.php:1317
 msgid "Ability technical catalog"
@@ -6097,278 +5712,6 @@ msgstr "Les avertissements de traitement du dérivé ne sont pas valides."
 #~ msgid "Copy Client Values"
 #~ msgstr "Copier les valeurs client"
 
-#: includes/Admin/Scenario_Cards.php
-msgid "Article draft handoff"
-msgstr "Transmission du brouillon d’article"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article publish preflight"
-msgstr "Prévol de publication d’article"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Existing article optimization"
-msgstr "Optimisation d’articles existants"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Governed media optimization"
-msgstr "Optimisation multimédia gouvernée"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article media handoff"
-msgstr "Transmission multimédia d’article"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Old article refresh discovery"
-msgstr "Détection d’anciens articles à actualiser"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article production mainline"
-msgstr "Ligne principale de production d’articles"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media alt and SEO enrichment"
-msgstr "Enrichissement multimédia (texte alternatif et SEO)"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Comment compliance handoff"
-msgstr "Transmission de conformité des commentaires"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media governance scan"
-msgstr "Analyse de gouvernance multimédia"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Site operations scan"
-msgstr "Analyse des opérations du site"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Diagnostics triage"
-msgstr "Triage de diagnostic"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed article draft plan."
-msgstr "Préparer un plan de brouillon d’article vérifié."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Compose article metadata, links, media SEO, and review signals before "
-"creating a draft."
-msgstr ""
-"Composer les métadonnées de l’article, les liens, le SEO multimédia et "
-"les signaux de relecture avant de créer un brouillon."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a local article draft handoff without using cloud writing."
-msgstr ""
-"Construire une transmission locale de brouillon d’article sans "
-"rédaction dans le cloud."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Check whether this draft is ready to publish."
-msgstr "Vérifier si ce brouillon est prêt à être publié."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review the article before scheduling it."
-msgstr "Relire l’article avant de le programmer."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find publication risks and calendar pressure for this post."
-msgstr ""
-"Détecter les risques de publication et la pression du calendrier pour "
-"cet article."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review this existing article for optimization opportunities."
-msgstr ""
-"Examiner cet article existant pour trouver des opportunités "
-"d’optimisation."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare SEO, GEO, excerpt, and slug suggestions for a post."
-msgstr ""
-"Préparer des suggestions de SEO, GEO, extrait et slug pour un article."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a safe apply plan before asking a host to patch article content."
-msgstr ""
-"Construire un plan d’application sécurisé avant de demander à un hôte "
-"de modifier le contenu de l’article."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed media optimization plan for one attachment."
-msgstr ""
-"Préparer un plan d’optimisation multimédia vérifié pour un fichier "
-"joint."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build metadata and derivative adoption actions before asking Core for "
-"approval."
-msgstr ""
-"Construire les actions de métadonnées et d’adoption de dérivés avant "
-"de demander l’approbation à Core."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Preview media replacement and content reference repairs without "
-"changing WordPress."
-msgstr ""
-"Prévisualiser le remplacement multimédia et les réparations de "
-"références de contenu sans modifier WordPress."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare media SEO assets for this article."
-msgstr "Préparer les ressources SEO multimédia pour cet article."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build inline image blocks and placement guidance before importing "
-"media."
-msgstr ""
-"Construire les blocs d’image en ligne et les conseils de placement "
-"avant d’importer les médias."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Create a media handoff that a host can review before any upload or "
-"metadata write."
-msgstr ""
-"Créer une transmission multimédia qu’un hôte peut examiner avant tout "
-"téléversement ou écriture de métadonnées."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find old articles that need refreshing."
-msgstr "Trouver les anciens articles qui ont besoin d’être actualisés."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Discover SEO and GEO gaps across existing posts."
-msgstr "Détecter les lacunes SEO et GEO dans les articles existants."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Choose candidate posts for an article refresh plan."
-msgstr "Choisir les articles candidats pour un plan d’actualisation."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run the article production mainline with duplicate guard and quality "
-"review."
-msgstr ""
-"Exécuter la ligne principale de production d’articles avec garde "
-"contre les doublons et relecture qualité."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build the production fingerprint and check duplicate candidates before "
-"drafting continues."
-msgstr ""
-"Construire l’empreinte de production et vérifier les candidats "
-"dupliqués avant de poursuivre la rédaction."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Resolve the publication decision and stop before any host governed "
-"publish write."
-msgstr ""
-"Trancher la décision de publication et s’arrêter avant toute écriture "
-"de publication gouvernée par l’hôte."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find attachments with missing alt text in the media library."
-msgstr ""
-"Trouver dans la médiathèque les fichiers joints sans texte alternatif."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize media inventory health gaps for alt and caption enrichment."
-msgstr ""
-"Résumer les lacunes de santé de l’inventaire multimédia pour "
-"l’enrichissement des textes alternatifs et légendes."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Prepare deterministic title, alt, and caption suggestions for "
-"attachment metadata."
-msgstr ""
-"Préparer des suggestions déterministes de titre, texte alternatif et "
-"légende pour les métadonnées du fichier joint."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Triage comments waiting for moderation."
-msgstr "Trier les commentaires en attente de modération."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare moderation suggestions without approving anything."
-msgstr "Préparer des suggestions de modération sans rien approuver."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a reply or moderation handoff for a selected comment."
-msgstr ""
-"Construire une transmission de réponse ou de modération pour un "
-"commentaire sélectionné."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Find media library cleanup opportunities such as unused attachments and "
-"orphans."
-msgstr ""
-"Trouver les opportunités de nettoyage de la médiathèque, comme les "
-"fichiers joints inutilisés et orphelins."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Plan inventory fixes, renames, and derivative batch cleanup for "
-"governed media files."
-msgstr ""
-"Planifier les correctifs d’inventaire, les renommages et le nettoyage "
-"par lots de dérivés pour les fichiers multimédias gouvernés."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Draft a media governance review without deleting or renaming anything "
-"yet."
-msgstr ""
-"Rédiger une revue de gouvernance multimédia sans rien supprimer ni "
-"renommer pour l’instant."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run a site operations scan across content, taxonomy, and page "
-"structure."
-msgstr ""
-"Exécuter une analyse des opérations du site couvrant le contenu, la "
-"taxonomie et la structure des pages."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Show site-wide attention areas from the operations dashboard."
-msgstr ""
-"Afficher les zones d’attention à l’échelle du site depuis le tableau "
-"de bord des opérations."
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Check operations readiness for content, taxonomy, and pages in one "
-"pass."
-msgstr ""
-"Vérifier en une seule passe la préparation opérationnelle du contenu, "
-"des taxonomies et des pages."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Collect redacted WordPress diagnostics for a support ticket."
-msgstr ""
-"Collecter des diagnostics WordPress expurgés pour un ticket "
-"d’assistance."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Run an environment triage before deeper agent work."
-msgstr ""
-"Effectuer un triage de l’environnement avant un travail d’agent plus "
-"approfondi."
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize runtime, plugin, and cache diagnostics for support triage."
-msgstr ""
-"Résumer les diagnostics d’exécution, d’extensions et de cache pour le "
-"triage du support."
-
 #: includes/Admin/Welcome_Notice.php
 msgid "Open AI Ability Set"
 msgstr "Ouvrir l’ensemble de capacités IA"
@@ -6415,10 +5758,6 @@ msgstr ""
 #: includes/Admin/Test_Page.php:1233
 msgid "Copy response"
 msgstr "Copier la réponse"
-
-#: includes/Admin/Test_Page.php:529
-msgid "See how to turn ability packages on or off"
-msgstr "Voir comment activer ou désactiver les packages de capacités"
 
 #: includes/Admin/Read_Only_Mode.php:82
 msgid "Read-only mode"
@@ -6505,31 +5844,16 @@ msgstr ""
 msgid "More filters"
 msgstr "Plus de filtres"
 
-#: includes/Admin/Test_Page.php:953
-msgid "Check details"
-msgstr "Détails du contrôle"
-
 #: includes/Admin/Test_Page.php:1101 includes/Admin/Test_Page.php:1110
 #: includes/Admin/Test_Page.php:1119
 msgid "Copy"
 msgstr "Copier"
-
-#: includes/Admin/Test_Page.php:1150
-msgid "Discovery response"
-msgstr "Réponse de découverte"
 
 #: includes/Admin/Test_Page.php:1175
 msgid "Copy filtered ability metadata for reviews, tickets, or client wiring."
 msgstr ""
 "Copiez les métadonnées filtrées des capacités pour les revues, les tickets "
 "ou la connexion du client."
-
-#: includes/Admin/Test_Page.php:1186
-#, php-format
-msgid "%d ID"
-msgid_plural "%d IDs"
-msgstr[0] "%d identifiant"
-msgstr[1] "%d identifiants"
 
 #: includes/Admin/Test_Page.php:1210
 #, php-format
@@ -6592,14 +5916,6 @@ msgstr "Détails techniques"
 msgid "Built-in"
 msgstr "Intégrée"
 
-#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
-msgid "Runtime"
-msgstr "Environnement d’exécution"
-
-#: includes/Admin/Overview_Sections.php:29
-msgid "Standalone"
-msgstr "Autonome"
-
 #: includes/Admin/Overview_Sections.php:54
 msgid "Some abilities have no callable handler. Check the marked rows below."
 msgstr ""
@@ -6632,10 +5948,10 @@ msgstr ""
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
-#: includes/Admin/Test_Page.php:268
-msgid "Workflow definitions"
-msgstr "Définitions des flux de travail"
+#: includes/Admin/Test_Page.php
+msgid "Developer information"
+msgstr "Informations pour les développeurs"
 
-#: includes/Admin/Test_Page.php:314
-msgid "Abilities"
-msgstr "Capacités"
+#: includes/Admin/Test_Page.php
+msgid "External clients need WordPress REST authentication."
+msgstr "Les clients externes doivent utiliser l’authentification REST de WordPress."

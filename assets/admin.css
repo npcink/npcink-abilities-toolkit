@@ -1,168 +1,18 @@
 .npcink-abilities-toolkit-admin {
 	--npcink-ui-shell: 1040px;
-	--npcink-ui-content: 880px;
-	--npcink-ui-narrow: 720px;
 	--npcink-ui-border: #dcdcde;
 	--npcink-ui-border-strong: #c3c4c7;
-	--npcink-ui-text: #1d2327;
-	--npcink-ui-muted: #646970;
 	--npcink-ui-subtle: #50575e;
 	--npcink-ui-surface: #fff;
-	--npcink-ui-surface-muted: #f6f7f7;
 	--npcink-ui-accent: #2271b1;
 	--npcink-ui-accent-strong: var(--npcink-ui-accent);
-	--npcink-ui-ok-bg: #edfaef;
-	--npcink-ui-ok-fg: #008a20;
-	--npcink-ui-warn-bg: #fcf9e8;
-	--npcink-ui-warn-fg: #8a5a00;
-	--npcink-ui-warn-border: #dba617;
-	--npcink-ui-error-bg: #fcf0f1;
 	--npcink-ui-error-fg: #b32d2e;
-	--npcink-ui-info-bg: #e8f0f6;
-	--npcink-ui-info-fg: #2271b1;
 	box-sizing: border-box;
 	max-width: var(--npcink-ui-shell);
 }
 
-.npcink-abilities-toolkit-tabs {
-	margin-top: 16px;
-}
-
-.npcink-abilities-toolkit-tab-panel {
-	padding-top: 16px;
-}
-
-.npcink-abilities-toolkit-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.npcink-abilities-toolkit-scenarios {
-	margin-top: 20px;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-packages {
-	margin: 16px 0 4px;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-packages__list {
-	list-style: none;
-	margin: 8px 0 12px;
-	max-width: var(--npcink-ui-narrow);
-	padding: 0;
-}
-
-.npcink-abilities-toolkit-packages__list--operator {
-	display: grid;
-	gap: 0 16px;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.npcink-abilities-toolkit-packages__list .npcink-abilities-toolkit-packages__item {
-	align-items: baseline;
-	display: flex;
-	gap: 12px;
-	margin: 0;
-	padding: 4px 0;
-}
-
-.npcink-abilities-toolkit-packages__item .npcink-abilities-toolkit-packages__state {
-	color: var(--npcink-ui-muted);
-	font-size: 12px;
-	font-weight: 400;
-	margin-left: auto;
-}
-
-.npcink-abilities-toolkit-packages__item.is-on .npcink-abilities-toolkit-packages__state {
-	color: var(--npcink-ui-ok-fg);
-}
-
-.npcink-abilities-toolkit-packages__item.is-off .npcink-abilities-toolkit-packages__state {
-	color: var(--npcink-ui-muted);
-}
-
-
-.npcink-abilities-toolkit-packages__write-note {
-	border-left: 3px solid var(--npcink-ui-border);
-	color: var(--npcink-ui-muted);
-	margin: 8px 0 12px;
-	max-width: var(--npcink-ui-narrow);
-	padding: 4px 0 4px 10px;
-}
-
-.npcink-abilities-toolkit-packages__write-note a {
-	margin-left: 4px;
-	white-space: nowrap;
-}
-
-
-.npcink-abilities-toolkit-info-hint {
-	align-items: center;
-	border: 1px solid var(--npcink-ui-border-strong);
-	border-radius: 999px;
-	box-sizing: border-box;
-	color: var(--npcink-ui-muted);
-	display: inline-flex;
-	font-size: 11px;
-	font-weight: 600;
-	height: 16px;
-	justify-content: center;
-	line-height: 1;
-	text-transform: lowercase;
-	width: 16px;
-}
-
-.npcink-abilities-toolkit-subnav {
-	margin: 4px 0 12px;
-}
-
-.npcink-abilities-toolkit-scenarios__grid {
-	display: grid;
-	gap: 12px;
-	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-	margin: 12px 0;
-}
-
-.npcink-abilities-toolkit-scenarios__item {
-	background: transparent;
-	border: 0;
-	border-top: 1px solid var(--npcink-ui-border);
-	padding: 12px 0;
-}
-
-.npcink-abilities-toolkit-scenarios__item h3 {
-	font-size: 14px;
-	margin: 0 0 8px;
-}
-
-.npcink-abilities-toolkit-scenarios__item ul {
-	list-style: disc;
-	margin: 0 0 10px;
-	padding-left: 18px;
-}
-
-.npcink-abilities-toolkit-scenarios__item li {
-	color: #50575e;
-	font-size: 12px;
-	line-height: 1.5;
-	margin: 0 0 4px;
-}
-
-.npcink-abilities-toolkit-scenarios__item .description {
-	margin: 0;
-}
-
-.npcink-abilities-toolkit-scenarios__item .description code {
-	font-size: 11px;
-	overflow-wrap: anywhere;
-	word-break: break-word;
-}
-
 @media (min-width: 783px) {
-	.npcink-abilities-toolkit-connection-card .form-table th {
+	.npcink-abilities-toolkit-developer .form-table th {
 		width: 150px;
 	}
 }
@@ -178,63 +28,16 @@
 	min-width: 0;
 }
 
-.npcink-abilities-toolkit-connection-card__ops {
+.npcink-abilities-toolkit-developer {
 	border-top: 1px solid var(--npcink-ui-border);
-	margin-top: 20px;
-	padding-top: 20px;
+	margin-top: 24px;
+	padding-top: 16px;
 }
 
-.npcink-abilities-toolkit-quiet-action.button-link {
-	margin: 0;
-	padding: 0;
-	text-decoration: none;
-}
-
-.npcink-abilities-toolkit-quiet-action.button-link:hover,
-.npcink-abilities-toolkit-quiet-action.button-link:focus {
-	text-decoration: underline;
-}
-
-.npcink-abilities-toolkit-section {
-	margin: 16px 0 20px;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-check-summary {
-	margin: 12px 0;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-check-purpose-table {
-	margin: 12px 0;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-check-table th,
-.npcink-abilities-toolkit-check-table td,
-.npcink-abilities-toolkit-check-purpose-table th,
-.npcink-abilities-toolkit-check-purpose-table td {
-	vertical-align: top;
-}
-
-.npcink-abilities-toolkit-check-table tbody th {
+.npcink-abilities-toolkit-developer summary {
+	cursor: pointer;
+	font-size: 14px;
 	font-weight: 600;
-	width: 220px;
-}
-
-.npcink-abilities-toolkit-check-purpose-table tbody th {
-	font-weight: 600;
-	width: 180px;
-}
-
-.npcink-abilities-toolkit-check-table td,
-.npcink-abilities-toolkit-check-purpose-table td {
-	overflow-wrap: anywhere;
-}
-
-.npcink-abilities-toolkit-raw-response,
-.npcink-abilities-toolkit-discovery-response {
-	margin-top: 12px;
 }
 
 .npcink-abilities-toolkit-filter {
@@ -299,94 +102,6 @@
 	vertical-align: top;
 }
 
-.npcink-abilities-toolkit-disclosure {
-	background: var(--npcink-ui-surface);
-	border: 1px solid var(--npcink-ui-border-strong);
-	margin-bottom: 12px;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-disclosure summary {
-	cursor: pointer;
-	padding: 12px;
-}
-
-.npcink-abilities-toolkit-disclosure summary:hover {
-	background: var(--npcink-ui-surface-muted);
-}
-
-/* Quiet closed rows: text disclosure, not empty gray cards. */
-.npcink-abilities-toolkit-disclosure--quiet {
-	background: transparent;
-	border: 0;
-	border-bottom: 1px solid var(--npcink-ui-border);
-	margin: 0;
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-disclosure--quiet > summary {
-	color: var(--npcink-ui-subtle);
-	font-size: 13px;
-	font-weight: 600;
-	list-style-position: outside;
-	padding: 6px 0;
-}
-
-.npcink-abilities-toolkit-disclosure--quiet > summary:hover {
-	background: transparent;
-	color: var(--npcink-ui-text, #1d2327);
-}
-
-.npcink-abilities-toolkit-disclosure--quiet[open] {
-	border-bottom-color: transparent;
-	margin-bottom: 8px;
-}
-
-.npcink-abilities-toolkit-disclosure--quiet[open] > summary {
-	color: var(--npcink-ui-text, #1d2327);
-}
-
-.npcink-abilities-toolkit-disclosure--quiet > .npcink-abilities-toolkit-disclosure__body {
-	border-top: 0;
-	padding: 0 0 10px 1.1em;
-}
-
-.npcink-abilities-toolkit-disclosure__meta {
-	color: var(--npcink-ui-muted);
-	display: inline;
-	font-weight: 400;
-	margin-left: 6px;
-}
-
-.npcink-abilities-toolkit-disclosure__body {
-	border-top: 1px solid var(--npcink-ui-border);
-	padding: 12px;
-}
-
-.npcink-abilities-toolkit-output,
-.npcink-abilities-toolkit-raw {
-	box-sizing: border-box;
-	font-family: monospace;
-	width: 100%;
-}
-
-.npcink-abilities-toolkit-output {
-	max-width: var(--npcink-ui-content);
-}
-
-.npcink-abilities-toolkit-raw {
-	background: var(--npcink-ui-surface);
-	border: 1px solid var(--npcink-ui-border-strong);
-	margin: 0;
-	overflow: auto;
-	padding: 12px;
-}
-
-.npcink-abilities-toolkit-ready {
-	color: var(--npcink-ui-ok-fg);
-	font-weight: 600;
-}
-
 .npcink-abilities-toolkit-missing {
 	color: var(--npcink-ui-error-fg);
 	font-weight: 600;
@@ -415,105 +130,13 @@
 
 @media (max-width: 782px) {
 	.npcink-abilities-toolkit-filter__primary,
-	.npcink-abilities-toolkit-filter__more-body,
-	.npcink-abilities-toolkit-scenarios__grid {
+	.npcink-abilities-toolkit-filter__more-body {
 		grid-template-columns: 1fr;
 	}
 
 	.npcink-abilities-toolkit-ability-table {
 		table-layout: auto;
 	}
-}
-
-.npcink-abilities-toolkit-admin #npcink-abilities-toolkit-check-empty.notice {
-	background: var(--npcink-ui-surface-muted);
-	border: 1px solid var(--npcink-ui-border);
-	box-shadow: none;
-	margin: 8px 0;
-	max-width: var(--npcink-ui-narrow);
-	padding: 6px 10px;
-}
-
-.npcink-abilities-toolkit-help {
-	margin: 6px 0 10px;
-	max-width: var(--npcink-ui-narrow);
-}
-
-.npcink-abilities-toolkit-help > summary {
-	color: var(--npcink-ui-subtle);
-	cursor: pointer;
-	font-size: 12px;
-	font-weight: 600;
-	list-style: none;
-}
-
-.npcink-abilities-toolkit-help > summary::-webkit-details-marker {
-	display: none;
-}
-
-.npcink-abilities-toolkit-help > summary::before {
-	content: "▸ ";
-	color: var(--npcink-ui-muted);
-}
-
-.npcink-abilities-toolkit-help[open] > summary::before {
-	content: "▾ ";
-}
-
-.npcink-abilities-toolkit-help .description {
-	color: var(--npcink-ui-muted);
-	font-size: 13px;
-	margin: 6px 0 0;
-}
-
-
-.npcink-abilities-toolkit-inline-help {
-	display: inline-flex;
-	margin-left: 6px;
-	text-decoration: none;
-	vertical-align: middle;
-}
-
-.npcink-abilities-toolkit-inline-help .npcink-abilities-toolkit-info-hint {
-	opacity: 0.65;
-}
-
-.npcink-abilities-toolkit-inline-help:hover .npcink-abilities-toolkit-info-hint,
-.npcink-abilities-toolkit-inline-help:focus .npcink-abilities-toolkit-info-hint {
-	opacity: 1;
-}
-
-.npcink-abilities-toolkit-packages > h2 {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 2px;
-}
-
-
-.npcink-abilities-toolkit-lede {
-	color: var(--npcink-ui-subtle);
-	font-size: 13px;
-	line-height: 1.55;
-	margin: 6px 0 10px;
-	max-width: 62ch;
-}
-
-.npcink-abilities-toolkit-admin .npcink-abilities-toolkit-tab-panel h2,
-.npcink-abilities-toolkit-admin .npcink-abilities-toolkit-connection-card__title,
-.npcink-abilities-toolkit-packages > h2,
-.npcink-abilities-toolkit-scenarios > h2 {
-	font-size: 1.15em;
-	font-weight: 600;
-	line-height: 1.3;
-	margin: 0 0 8px;
-}
-
-.npcink-abilities-toolkit-admin h3,
-.npcink-abilities-toolkit-scenarios__item h3 {
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1.3;
 }
 
 .npcink-abilities-toolkit-readonly-mode {

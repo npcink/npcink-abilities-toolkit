@@ -105,7 +105,7 @@ providers or clients.
 
 After activation with a Npcink AI host plugin, open Npcink AI -> AI Ability Set in wp-admin. When this standalone package is installed without a Npcink AI host menu, open Tools -> AI Ability Set instead.
 
-The page is designed for site operators first: it shows site ability status, the ability package list with write safeguards, plain-language capability groups, and next actions. Under Developer Tools, the Checks view can run two official read-only checks: site info and bounded redacted diagnostics summary, explaining what each check proves and what it does not prove before it runs. Check results are shown as a plain summary table, with raw JSON kept behind a support disclosure. The Connection view keeps copyable REST endpoint values, raw discovery fetches, and ability ID export available for host/client setup. It does not run showcase workflows, model calls, write abilities, approval flows, or demo abilities. The Tools -> AI Ability Set page remains the standalone surface when no Npcink AI host menu is active; host detection must not create approval, quota, audit, or workflow control-plane behavior in this plugin.
+Review registration warnings, set read-only mode and search the ability catalog on one page. Expand Developer information below the list to copy the abilities and contract URLs or run redacted diagnostics. Registration does not grant client access.
 
 == Frequently Asked Questions ==
 
@@ -115,15 +115,15 @@ No. Npcink Abilities Toolkit exposes WordPress abilities and support information
 
 = Will this plugin change my posts, media, terms, comments, or settings by itself? =
 
-No. The admin page checks are read-only. Some built-in abilities describe write-like or destructive operations, but final commits require a host runtime with its own approval, authorization, and audit layer.
+No. The admin page diagnostics are read-only. Some built-in abilities describe write-like or destructive operations, but final commits require a host runtime with its own approval, authorization, and audit layer.
 
 = Do I need Npcink AI to use this plugin? =
 
 No. Npcink AI is an optional consumer. The plugin can also be used by other plugins or clients that consume the WordPress Abilities API.
 
-= What do the Safe Checks prove? =
+= What does the local diagnostic prove? =
 
-Site Info proves that an authorized ability client can read basic WordPress site information. Redacted Diagnostics proves that the site can return a support-friendly environment summary with sensitive fields omitted. These checks do not call models, generate content, contact external services, or fix configuration automatically.
+It checks whether the current administrator can run the bounded WordPress diagnostics ability. It does not verify external authentication or MCP access.
 
 = Does Redacted Diagnostics expose secrets? =
 
@@ -131,7 +131,7 @@ No. The diagnostics summary intentionally omits Npcink AI settings, MCP settings
 
 = What should I do if abilities are not visible to a host product or AI client? =
 
-Open Tools -> AI Ability Set, or Npcink AI -> AI Ability Set when a Npcink AI host menu is present. Use Checks to confirm safe read-only responses, then use Ability Catalog to review what the site exposes. Developers and host products can use Connection for REST endpoint values and raw discovery responses.
+Open Tools -> AI Ability Set, or Npcink AI -> AI Ability Set when a Npcink AI host menu is present. Check registration warnings and search by ability ID. Verify access with the client's own credentials.
 
 = What if the wp-abilities/v1 REST routes are missing? =
 
@@ -143,10 +143,9 @@ Uninstalling removes the plugin's stored options, per-admin notice state (welcom
 
 == Screenshots ==
 
-1. Abilities tab: registration status and the read-only mode setting.
+1. AI Ability Set: registration status and the read-only mode setting.
 2. Ability Catalog: search, group and risk filters, technical details and pagination.
-3. Checks view under Developer Tools: read-only checks explained before running, summary results, and raw responses kept behind a support disclosure.
-4. Connection view under Developer Tools: copyable REST endpoint values, integration guidance, and discovery responses kept in a disclosure.
+3. Developer information: REST addresses and optional redacted diagnostics.
 
 == Built-In Abilities ==
 

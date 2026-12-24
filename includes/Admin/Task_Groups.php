@@ -18,19 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Maps registered abilities onto task groups used for browsing, not API risk categories.
  */
 final class Task_Groups {
-	const OPERATOR_PACKAGE_SLUGS = array(
-		'core_read',
-		'core_write',
-		'core_destructive',
-		'core_comment',
-	);
-
-	const RUNTIME_PACKAGE_SLUGS = array(
-		'npcink_catalog_bridge',
-		'admin_test_page',
-		'read_cache_hooks',
-	);
-
 	/**
 	 * Returns task group labels in display order.
 	 *
@@ -165,7 +152,6 @@ final class Task_Groups {
 				'slug'      => $slug,
 				'label'     => $label,
 				'total'     => 0,
-				'write'     => 0,
 			);
 		}
 
@@ -176,9 +162,6 @@ final class Task_Groups {
 				$slug = 'other';
 			}
 			++$groups[ $slug ]['total'];
-			if ( in_array( $definition['risk_level'] ?? '', array( 'write', 'destructive' ), true ) ) {
-				++$groups[ $slug ]['write'];
-			}
 		}
 
 		return array_filter(

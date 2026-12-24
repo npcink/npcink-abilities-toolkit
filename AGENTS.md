@@ -18,7 +18,7 @@ repository remains the ability contract owner; do not expand platform,
 governance, runtime, connector, product-surface, or release-coordination rules
 here beyond Toolkit-owned ability contracts.
 
-Before adding admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](docs/archive/2026-12-24-ability-settings.md#单页后台移除决策先归档基线-17eb3fe). Require a reproduced gap before rebuilding retired UI.
+Before adding admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](docs/archive/2026-12-24-ability-settings.md#single-page-removals). Require a reproduced gap before rebuilding retired UI.
 
 ## Startup Checklist
 

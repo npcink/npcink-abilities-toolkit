@@ -65,6 +65,8 @@ Verify old/new navigation, mobile layout, copy, request success/failure, export,
 
 Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 strings) passed. Browser fixture using the plugin renderer verified short routes, historical links, unknown tab fallback, denied access, three clipboard targets, ID export, mocked success/network failure and 390/1120 px layouts. 119 plan only: all five runtime files matched prior baselines (JS 115beb5; others 2d96aab). No new live acceptance, settings write or release. Publication awaits independent review.
 
+<a id="single-page-removals"></a>
+
 ## 单页后台移除决策（先归档，基线 17eb3fe）
 
 **后续 AI 先读：本节取代上面两次保留独立开发者页的决定。** 不要因旧截图、发布日志、翻译条目或旧测试重新实现这些页面。Toolkit 提供能力和静态定义，不维护 API 调试器、运行控制台或工作流演示。用户确认内部开发阶段优先做减法；没有正式用户不代表没有内部调用。

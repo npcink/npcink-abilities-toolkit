@@ -87,21 +87,12 @@ After activating the plugin with a Npcink AI host plugin, open
 is installed without a Npcink AI host menu, open **Tools -> AI Ability
 Set** instead.
 
-The Abilities tab shows registration status, the operator read-only setting,
+The single page shows registration status, the operator read-only setting,
 and a searchable catalog with task group, risk, provider and technical details.
-Registration is not client authorization. Developer Tools → Runtime shows
-package states and discovery metadata. Developer Tools → Checks can:
-
-- run `npcink-abilities-toolkit/site-info` and a bounded `npcink-abilities-toolkit/wp-diagnostics-summary` as read-only checks
-- explain what each check proves and what it does not prove before it runs
-- show check results as a plain summary table, with raw JSON kept behind a support disclosure
-
-The Connection view under Developer Tools can:
-
-- copy endpoint values for external clients and host products
-- fetch `/wp-json/wp-abilities/v1/abilities` with the current logged-in user's REST nonce
-- fetch `/wp-json/wp-abilities/v1/categories`
-- copy ability IDs for host/catalog audits
+Registration is not client authorization. Expand **Developer information** below
+the catalog to copy ability and contract URLs or run bounded redacted diagnostics.
+For external access, test with the actual client and its own credentials.
+See [admin decisions](docs/archive/2026-12-24-ability-settings.md) before adding UI.
 
 This page is an ability status, review, check, and connection surface. It does
 not run showcase workflows, model calls, write abilities, approval flows, or

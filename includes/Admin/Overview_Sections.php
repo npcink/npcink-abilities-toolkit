@@ -1,6 +1,6 @@
 <?php
 /**
- * Registration status and runtime information for the admin page.
+ * Registration status for the admin page.
  *
  * @package NpcinkAbilitiesToolkit
  */
@@ -15,22 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** @mixin Test_Page */
 trait Overview_Sections {
-	private function render_status_summary( array $status, array $registered ) {
-		$this->render_status_attention( $status, $registered );
-		Read_Only_Mode::render();
-		$this->render_ability_catalog( $registered );
-	}
-
-	private function render_runtime( array $status, array $registered ) {
-		?>
-		<h2><?php echo esc_html__( 'Runtime', 'npcink-abilities-toolkit' ); ?></h2>
-		<p>WordPress <?php echo esc_html( (string) $status['wp_version'] ); ?></p>
-		<p><?php echo esc_html( Catalog_Presentation::registry_summary( $registered ) ); ?></p>
-		<p><?php echo esc_html( $status['has_host_menu'] ? __( 'A Npcink AI host menu is available.', 'npcink-abilities-toolkit' ) : __( 'Standalone', 'npcink-abilities-toolkit' ) ); ?></p>
-		<?php
-		$this->render_package_status();
-	}
-
 	private function render_status_attention( array $status, array $registered ) {
 		$messages = array();
 
