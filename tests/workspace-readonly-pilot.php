@@ -136,6 +136,15 @@ $calls = array();
 $search_projection = $policy->project( 'ai/search-content', array( 'results' => array( array( 'id' => 1, 'title' => 'untrusted', 'excerpt' => 'do not use' ), array( 'id' => 2, 'title' => 'hidden' ), array( 'id' => 3, 'title' => 'draft' ) ) ) );
 verify_read( array( array( 'id' => 1, 'title' => 'Public', 'link' => 'https://example.test/?p=1' ) ) === $search_projection['results'], 'public search projection' );
 verify_read( $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'searched body id' );
+// The Core JS validator supplies raw=false; the PHP path omits the same field.
+$client_input = array( 'raw' => false, 'ids' => array( 1 ) );
+verify_read( $policy->allows( 'ai/read-content-bodies', $client_input ), 'literal client default' );
+foreach ( array( true, 0, 1, 'false', '', null, array() ) as $bad_raw ) {
+	verify_read( ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ), 'raw' => $bad_raw ) ), 'no coercion or raw access' );
+}
+verify_read( ! $policy->allows( 'ai/read-content-bodies', $client_input + array( 'extra' => false ) ), 'do not strip arbitrary defaults' );
+verify_read( ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 2 ), 'raw' => false ) ), 'client defaults never grant unseen ids' );
+verify_read( ! $policy->allows( 'ai/search-content', array( 'post_type' => array( 'post' ), 'raw' => false ) ), 'not a search field' );
 function home_url( $path ) { return 'https://example.test' . $path; }
 function rest_url( $path ) { return home_url( '/' . $path ); }
 function add_query_arg( $args, $url ) { return $url; }
@@ -154,6 +163,7 @@ verify_read( null === $project(), 'no stored fallback' );
 $code = 200;
 $revoke = true;
 verify_read( null === $project() && ! $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 1 ) ) ), 'read revoked during projection' );
+verify_read( ! $policy->allows( 'ai/read-content-bodies', $client_input ), 'default cannot bypass revocation' );
 $revoke = false;
 $denied = '';
 $env = 'local';
