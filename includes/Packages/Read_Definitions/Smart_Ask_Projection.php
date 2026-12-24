@@ -1080,8 +1080,25 @@ final class Smart_Ask_Projection {
 		return $to >= $from ? substr( $page, $from, $to - $from ) : null;
 	}
 
+	/** A bounded literal match, never a stored excerpt or a link appended for Smart Ask. */
+	public static function public_match( int $id, string $query ): ?string {
+		if ( ! self::visible( $id ) || '' === trim( $query ) || strlen( $query ) > 512 || ! function_exists( 'mb_stripos' ) ) {
+			return null;
+		}
+		$text = ( new self() )->public_body( $id, false );
+		if ( null === $text ) {
+			return null;
+		}
+		$offset = mb_stripos( $text, $query, 0, 'UTF-8' );
+		if ( false === $offset ) {
+			return '';
+		}
+		$start = max( 0, $offset - 60 );
+		return mb_substr( $text, $start, $offset - $start + mb_strlen( $query, 'UTF-8' ) + 90, 'UTF-8' );
+	}
+
 	/** Both paths are independent anonymous requests. Never render in the operator session. */
-	private function public_body( int $id ): ?string {
+	private function public_body( int $id, bool $include_links = true ): ?string {
 		$route = 'wp/v2/' . ( 'page' === get_post_type( $id ) ? 'pages/' : 'posts/' ) . $id;
 		$url = add_query_arg( array( 'context' => 'view', '_fields' => 'id,content.rendered,content.protected' ), rest_url( $route ) );
 		if ( ! str_starts_with( $url, home_url( '/' ) ) || ! function_exists( 'mb_strlen' ) ) {
@@ -1120,6 +1137,9 @@ final class Smart_Ask_Projection {
 		// Only anonymous public content is public by origin. Never apply this to stored fields.
 		if ( null === $text ) {
 			return null;
+		}
+		if ( ! $include_links ) {
+			return trim( $text );
 		}
 		$links = array();
 		if ( class_exists( '\WP_HTML_Tag_Processor' ) ) {
