@@ -38,9 +38,10 @@ trait Media_Alt_Caption_Read_Methods {
 		}
 		$max_items = max( 1, min( 10, $max_items ) );
 
+		$visual_only            = true === ( $input['visual_only'] ?? false );
 		$image_context_evidence = is_array( $input['image_context_evidence'] ?? null ) ? $input['image_context_evidence'] : array();
 		$items                  = is_array( $media_snapshot['items'] ?? null ) ? $media_snapshot['items'] : array();
-		$image_context_by_id    = $this->media_alt_caption_index_image_context_evidence( $image_context_evidence );
+		$image_context_by_id    = $this->media_alt_caption_index_image_context_evidence( $image_context_evidence, $visual_only );
 		$source_policy          = $this->media_alt_caption_review_source_policy( $media_snapshot );
 		$media_scope            = sanitize_key( (string) ( $media_snapshot['media_scope'] ?? ( 'current_article_media_metadata_only' === (string) ( $media_snapshot['snapshot_policy'] ?? '' ) ? 'current_article_used_images' : 'media_library_sample' ) ) );
 		$post_context           = is_array( $media_snapshot['post_context'] ?? null ) ? $this->media_alt_caption_sanitize_payload( $media_snapshot['post_context'] ) : array();
@@ -66,6 +67,14 @@ trait Media_Alt_Caption_Read_Methods {
 			}
 
 			$item_evidence = $image_context_by_id[ $attachment_id ] ?? array();
+			if ( $visual_only ) {
+				// Snapshot metadata may inform rejection, never supply visual candidates.
+				foreach ( array_keys( $item ) as $field ) {
+					if ( 0 === strpos( (string) $field, 'image_context_' ) ) {
+						unset( $item[ $field ] );
+					}
+				}
+			}
 			if ( ! empty( $item_evidence ) ) {
 				$item = $this->media_alt_caption_apply_image_context_evidence( $item, $item_evidence );
 			}
@@ -83,7 +92,7 @@ trait Media_Alt_Caption_Read_Methods {
 				continue;
 			}
 
-			$candidate_quality = $this->media_alt_caption_candidate_quality( $item, $item_status );
+			$candidate_quality = $this->media_alt_caption_candidate_quality( $item, $item_status, $visual_only );
 			if ( empty( $candidate_quality['alt_candidates'] ) && '' === (string) ( $candidate_quality['caption_candidate'] ?? '' ) ) {
 				$blocked[] = array(
 					'attachment_id'              => $attachment_id,
@@ -138,26 +147,12 @@ trait Media_Alt_Caption_Read_Methods {
 					'url'                        => $this->esc_url_value( (string) ( $item['url'] ?? '' ) ),
 					'current_alt'                => sanitize_text_field( (string) ( $item['alt'] ?? '' ) ),
 					'current_caption'            => $this->sanitize_metadata_text( (string) ( $item['caption'] ?? '' ) ),
-					'alt_candidates'             => $candidate_quality['alt_candidates'],
-					'caption_candidate'          => $candidate_quality['caption_candidate'],
-					'candidate_basis'            => $candidate_quality['candidate_basis'],
-					'candidate_quality_flags'    => $candidate_quality['candidate_quality_flags'],
-					'filtered_candidate_notes'   => $candidate_quality['filtered_candidate_notes'],
-					'candidate_fact_types'       => $candidate_quality['candidate_fact_types'],
-					'candidate_confidence'       => $candidate_quality['candidate_confidence'],
-					'candidate_review_status'    => $candidate_quality['candidate_review_status'],
-					'needs_context_confirmation' => $candidate_quality['needs_context_confirmation'],
-					'candidate_quality'          => $candidate_quality['candidate_quality'],
-					'candidate_quality_score'    => $candidate_quality['candidate_quality_score'],
-					'candidate_quality_tier'     => $candidate_quality['candidate_quality_tier'],
-					'automation_recommendation'  => $candidate_quality['automation_recommendation'],
-					'visual_evidence_required'   => $candidate_quality['visual_evidence_required'],
 					'image_context_evidence'     => ! empty( $item_evidence ) ? $this->media_alt_caption_public_image_context_evidence( $item_evidence ) : array(),
 					'needs_human_visual_check'   => true,
 					'target_write_path'          => 'core_proposal_required',
 					'direct_wordpress_write'     => false,
-					'operator_next_action'       => $candidate_quality['operator_next_action'],
 				),
+				$candidate_quality,
 				$item_status
 			);
 		}
@@ -174,19 +169,12 @@ trait Media_Alt_Caption_Read_Methods {
 			'proposal_created'       => false,
 			'execution_created'      => false,
 			'source_ability_id'      => 'npcink-abilities-toolkit/build-media-alt-caption-review-set',
-			'source_policy'          => $source_policy,
+			'source_policy'          => $visual_only ? 'bounded_media_visual_evidence_required' : $source_policy,
 			'media_scope'            => $media_scope,
 			'post_context'           => $post_context,
 			'eligibility_summary'    => array(
 				'scanned_count'  => $scanned,
-				'eligible_count' => count( $selected ) + count(
-					array_filter(
-						$blocked,
-						static function ( array $item ) {
-							return 'selection_limit_reached' === $item['blocked_reason'];
-						}
-					)
-				),
+				'eligible_count' => count( $selected ) + count( array_keys( array_column( $blocked, 'blocked_reason' ), 'selection_limit_reached', true ) ),
 				'selected_count' => count( $selected ),
 				'blocked_count'  => count( $blocked ),
 				'max_items'      => $max_items,
@@ -365,12 +353,13 @@ trait Media_Alt_Caption_Read_Methods {
 	}
 
 	/**
-	 * Indexes reviewed visual context evidence by attachment id.
+	 * Check status before payload truncation; only absent legacy status is implicit.
 	 *
 	 * @param array<string,mixed> $image_context_evidence Evidence payload.
+	 * @param bool                $visual_only Require completed evidence.
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function media_alt_caption_index_image_context_evidence( array $image_context_evidence ) {
+	private function media_alt_caption_index_image_context_evidence( array $image_context_evidence, bool $visual_only ) {
 		if (
 			'image_context_evidence.v1' !== (string) ( $image_context_evidence['contract_version'] ?? '' )
 			|| 'suggestion_only' !== (string) ( $image_context_evidence['write_posture'] ?? '' )
@@ -394,7 +383,8 @@ trait Media_Alt_Caption_Read_Methods {
 			$item['write_posture']            = 'suggestion_only';
 			$item['direct_wordpress_write']   = false;
 			$item['needs_human_visual_check'] = true;
-			$indexed[ $attachment_id ]        = $this->media_alt_caption_sanitize_payload( $item );
+			$invalid = $visual_only && array_key_exists( 'status', $item ) && ! in_array( $item['status'], array( 'ready', 'completed' ), true );
+			$indexed[ $attachment_id ] = $invalid ? array() : $this->media_alt_caption_sanitize_payload( $item );
 		}
 
 		return $indexed;
@@ -548,9 +538,10 @@ trait Media_Alt_Caption_Read_Methods {
 	 *
 	 * @param array<string,mixed> $item Media row.
 	 * @param array<string,mixed> $item_status Status row.
+	 * @param bool                $visual_only Restrict sources to supplied visual evidence.
 	 * @return array<string,mixed>
 	 */
-	private function media_alt_caption_candidate_quality( array $item, array $item_status ) {
+	private function media_alt_caption_candidate_quality( array $item, array $item_status, bool $visual_only ) {
 		$flags                      = array();
 		$notes                      = array();
 		$basis                      = array();
@@ -561,7 +552,11 @@ trait Media_Alt_Caption_Read_Methods {
 		$needs_context_confirmation = false;
 
 		if ( 'present' !== (string) ( $item_status['current_alt_status'] ?? '' ) ) {
-			foreach ( array( 'image_context_visual_summary', 'image_context_scene', 'image_context_objects_summary', 'description', 'caption', 'title', 'filename' ) as $field ) {
+			$fields = array( 'image_context_visual_summary', 'image_context_scene', 'image_context_objects_summary' );
+			if ( ! $visual_only ) {
+				$fields = array_merge( $fields, array( 'description', 'caption', 'title', 'filename' ) );
+			}
+			foreach ( $fields as $field ) {
 				$value     = 'filename' === $field ? $this->media_alt_caption_filename_descriptor( (string) ( $item['filename'] ?? '' ) ) : (string) ( $item[ $field ] ?? '' );
 				$candidate = $this->media_alt_caption_clean_candidate( $value );
 				if ( '' === $candidate ) {
@@ -585,7 +580,11 @@ trait Media_Alt_Caption_Read_Methods {
 		}
 
 		if ( 'missing' === (string) ( $item_status['current_caption_status'] ?? '' ) ) {
-			foreach ( array( 'image_context_visual_summary', 'image_context_scene', 'description', 'alt', 'title' ) as $field ) {
+			$fields = array( 'image_context_visual_summary', 'image_context_scene' );
+			if ( ! $visual_only ) {
+				$fields = array_merge( $fields, array( 'description', 'alt', 'title' ) );
+			}
+			foreach ( $fields as $field ) {
 				$candidate = $this->media_alt_caption_clean_candidate( (string) ( $item[ $field ] ?? '' ) );
 				if ( '' === $candidate ) {
 					continue;
