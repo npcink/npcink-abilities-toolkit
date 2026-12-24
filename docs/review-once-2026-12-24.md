@@ -15,3 +15,5 @@
 基线 Toolkit e0cba3b、Toolbox b10ab744。后台 ALT 的 Provider_Media_Alt_Caption_Service::build_visual_media_alt_caption_review_set 调 Toolkit build-media-alt-caption-review-set 后又对入选项执行 candidate_quality、上下文分类和评分。不是两次模型调用。原因是默认审核还允许文件名、标题等，后台只能采用本轮视觉证据。计划在原只读能力增加可选 visual_only 布尔输入，默认不变；Toolkit 仅用匹配的视觉证据产生并评估候选，Toolbox 在请求前确认支持、核实来源和回执，移除二次评分及专用方法。保留普通元数据审核、视觉请求去重、宿主展示统计、写入前拒绝规则、权限、人工复核与在途运行号。无数据迁移，不扩展 Cloud 或 Addon 依赖。
 
 先验证默认行为、伪造字段、无证据、失败与未命中、匹配复用、异步、部分结果、旧版不发请求及无写入。先升级 Toolkit，再升级 Toolbox；回退先撤 Toolbox 实现再撤 Toolkit。仅真实消费者出现不兼容或来源判断错误时重审，不恢复本地候选生成。匿名单篇与批量交付仍按原决策隔离，不以共享读取为由增加插件安装依赖。
+
+结构门禁补充：原 Media_Alt_Caption_Read_Methods.php 1229 行，候选新增分支后超出上限。入选行逐字段复制私有 candidate_quality 的全部返回项，阻塞行仅取子集。计划只将入选行直接合并同一私有结果，阻塞行继续限制字段；用已有清单与视觉用例核对结果，不放宽结构门禁。随实现一起回退。
