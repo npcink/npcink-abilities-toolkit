@@ -590,3 +590,22 @@ npcink_abilities_toolkit_assert_same( 'image_candidate.v1', $image_candidate_ado
 npcink_abilities_toolkit_assert_same( 'https://api.unsplash.example.test/download-location', $image_candidate_adoption_plan['data']['selected_image_candidate']['download_location'] ?? '', 'image candidate adoption plan preserves source download tracking metadata' );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/build-image-candidate-adoption-plan', $image_candidate_adoption_plan['data']['handoff']['plan_ability_id'] ?? '', 'image candidate adoption plan identifies the Toolkit Core handoff ability' );
 
+
+$visual_input = array(
+	'visual_only' => true,
+	'media_snapshot' => array( 'items' => array( array(
+		'attachment_id' => 711, 'title' => 'A forest next to a mountain lake', 'filename' => 'lake-view.jpg',
+		'image_context_visual_summary' => 'Pretend evidence from the snapshot',
+	) ) ),
+	'image_context_evidence' => array(
+		'contract_version' => 'image_context_evidence.v1', 'write_posture' => 'suggestion_only', 'direct_wordpress_write' => false,
+		'items' => array( array( 'attachment_id' => 711, 'visual_summary' => 'A red bicycle leans against a brick wall beside a tree.' ) ),
+	),
+);
+$visual_review = $core_read_package->build_media_alt_caption_review_set( $visual_input )['data'];
+npcink_abilities_toolkit_assert_same( 'bounded_media_visual_evidence_required', $visual_review['source_policy'], 'Explicit visual source policy' );
+npcink_abilities_toolkit_assert_same( array( 'A red bicycle leans against a brick wall beside a tree.' ), $visual_review['selected_items'][0]['alt_candidates'] ?? null, 'Only supplied pixels inform ALT' );
+foreach ( array( array(), array( 'attachment_id' => 712 ), array( 'attachment_id' => 711, 'status' => 'processing' ) ) as $invalid_visual ) {
+	$visual_input['image_context_evidence']['items'] = $invalid_visual ? array( $invalid_visual + array( 'visual_summary' => 'A bicycle against a brick wall' ) ) : array();
+	npcink_abilities_toolkit_assert_same( array(), $core_read_package->build_media_alt_caption_review_set( $visual_input )['data']['selected_items'], 'Absent, mismatched and pending evidence never use metadata' );
+}

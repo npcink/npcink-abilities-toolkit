@@ -572,6 +572,7 @@ final class Media_Governance_Read_Definitions {
 							),
 							'additionalProperties' => false,
 						),
+						'visual_only'            => array( 'type' => 'boolean', 'default' => false ),
 						'review_set_limit'       => array( 'type' => array( 'integer', 'null' ), 'minimum' => 1, 'maximum' => 10, 'default' => 5 ),
 						'max_items'              => array( 'type' => array( 'integer', 'null' ), 'minimum' => 1, 'maximum' => 10 ),
 					),
