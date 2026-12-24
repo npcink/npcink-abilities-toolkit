@@ -20,8 +20,13 @@ final class Workspace_Public_Read_Policy {
 		return self::SEARCH === $ability ? self::MAX_SEARCH : self::MAX_POSTS;
 	}
 
+	/** Partial updates may still have loaded the previous class definitions. */
+	private static function available( string $class, string $method ): bool {
+		return is_callable( array( $class, $method ) );
+	}
+
 	public static function enabled(): bool {
-		return is_callable( array( Workspace_Readonly::class, 'enabled' ) ) && Workspace_Readonly::enabled()
+		return self::available( Workspace_Readonly::class, 'enabled' ) && Workspace_Readonly::enabled()
 			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS
 			&& current_user_can( 'manage_options' );
 	}
@@ -99,7 +104,7 @@ final class Workspace_Public_Read_Policy {
 					// Preserve the offline static-block probe only. Never fall back to it on development.
 					$text = self::static_text( $post->post_content, $partial );
 				} else {
-					if ( ! is_callable( array( Smart_Ask_Projection::class, 'public_article_text' ) ) ) {
+					if ( ! self::available( Smart_Ask_Projection::class, 'public_article_text' ) ) {
 						return null;
 					}
 					$text = Smart_Ask_Projection::public_article_text( $id );
