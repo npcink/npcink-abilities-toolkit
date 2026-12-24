@@ -262,6 +262,14 @@ expect_projection( false === $value['comments_open'] && true === $value['link'] 
 expect_projection( 'https://site.invalid/?p=1' === $text->public_link( $first['reference'] )['url'], 'Local links come from WordPress' );
 if ( $mb ) {
 	expect_projection( '松树下 & 海边' === $value['body'] && 8 === $value['text_chars'] && '作者原摘' === $value['manual_excerpt'], 'Static visible text vs actual excerpt' );
+	$GLOBALS['fixture'] = json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<p>仅匿名 <a href="https://site.invalid/private-anchor">WP-Optimize</a> 清理数据库</p>' ) ) );
+	expect_projection( '仅匿名 WP-Optimize 清理数据库' === Smart_Ask_Projection::public_article_text( 1 ), 'No links or stored text in editor input' );
+	expect_projection( '仅匿名 WP-Optimize 清理数据库' === Smart_Ask_Projection::public_match( 1, 'wp-optimize' ), 'Match rendered public text only' );
+	expect_projection( '' === Smart_Ask_Projection::public_match( 1, '松树' ), 'Stored-only match is not public evidence' );
+	$GLOBALS['fixture'] = json_encode( array( 'id' => 1, 'content' => array( 'protected' => true, 'rendered' => 'PRIVATE' ) ) );
+	expect_projection( null === Smart_Ask_Projection::public_article_text( 1 ), 'Never return protected content' );
+	expect_projection( null === Smart_Ask_Projection::public_match( 1, 'PRIVATE' ), 'Unreadable body differs from a miss' );
+	unset( $GLOBALS['fixture'] );
 	$match = $text->project( $list, $lookup, $sample );
 	expect_projection( 2 === $match['checked'] && 1 === $match['matches'] && ! $match['scan_truncated'] && ! isset( $match['total'] ) && ! str_contains( json_encode( $match ), 'PRIVATE' ), 'No hidden comment matches or whole-site total' );
 	$past_end = array( 'page' => 2, 'per_page' => 1 );
