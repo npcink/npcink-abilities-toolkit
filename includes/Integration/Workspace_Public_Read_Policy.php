@@ -59,6 +59,10 @@ final class Workspace_Public_Read_Policy {
 				&& in_array( $args['orderby'], array( 'date', 'relevance' ), true )
 				&& ( ! array_key_exists( 'search', $args ) || ( is_string( $args['search'] ) && strlen( $args['search'] ) <= 512 && '' !== trim( $args['search'] ) ) );
 		}
+		// Core JS applies the schema default before dispatch. Never accept raw markup or coerce values.
+		if ( self::BODY === $ability && false === ( $args['raw'] ?? null ) ) {
+			unset( $args['raw'] );
+		}
 		$ids = $args['ids'] ?? null;
 		if ( self::BODY !== $ability || array( 'ids' ) !== array_keys( $args ) || ! is_array( $ids ) || ! $ids || count( $ids ) > self::MAX_POSTS || array_values( $ids ) !== $ids ) {
 			return false;
