@@ -78,7 +78,8 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 |`technical`、`tab=dev/runtime/checks/scenarios`、旧长参数及导航|一个菜单页已能承载只读设置、目录和折叠的开发者信息；旧链接忽略 tab 后仍落到本页，无独立路由或重定向|出现单页无法完成的独立操作任务|
 |`Overview_Sections::render_runtime`、`render_package_status`、`Catalog_Presentation` 及包常量|菜单存在与注册计数都不能证明客户端授权。保留注册/回调/路由异常、能力目录、只读限制与排障文档；版本看站点健康，包策略查注册配置|真实缺失能力无法用目录、异常提示和包配置定位|
 |`render_site_checks` 的 site-info 分支、说明表、空状态、`admin.js` 摘要渲染|`rest_do_request` 仅证明站内调用；保留一次手动、限字段的 `wp-diagnostics-summary` 及结果复制，客户端授权在实际调用方验证；`site-info` 能力仍在|脱敏结果无法诊断可复现故障且有明确缺失字段|
-|`render_developer_access` 的分类框、发现 GET 调试器、`render_advanced_checks` ID 导出|保留能力和契约两个地址与接入文档；分类用标准 REST，单个 ID 查目录；审计完整注册 ID 可用 `array_keys( npcink_abilities_toolkit_get_registered() )`，不能拿 REST 可见子集代替|有实际批量交付需求且现有调用方无法读取注册表|
+|`render_developer_access` 的分类框和两个 REST 发现 GET 按钮|保留能力和契约地址与接入文档；分类用标准 REST。减少后台请求与响应展示维护，但失去了管理员一键验证浏览器到站点的 HTTP 路径（见下文）|出现路由已注册、站内调用正常，但实际 HTTP 发现请求被拦截或返回非预期内容，且现有排查路径不足|
+|`render_advanced_checks` ID 导出|单个 ID 查目录；审计完整注册 ID 可用 `array_keys( npcink_abilities_toolkit_get_registered() )`，不能拿 REST 可见子集代替|有实际批量交付需求且现有调用方无法读取注册表|
 |`Scenario_Cards`、`Scenario_Translations`、专属样式及多语场景文案|卡片只展示静态示例；改由宿主使用 `list-workflow-recipes`、`get-workflow-recipe` 或 `npcink_abilities_toolkit_get_workflow_definitions()`；入口状态使用 `include_entrypoint_status`|宿主无法通过既有契约完成已验证的发现任务，优先修契约而非复制卡片|
 
 边界：仅本仓后台、专用资源、语言包、文档及相应测试；无跨仓契约变更，不需矩阵。保留 `manage_options`、nonce、能力权限、脱敏、默认 dry-run 和宿主批准；不动能力、配方、注册策略、存储、费用、队列及在途回执。目标是载入时零能力执行；手动诊断每次一条本地请求，不主动外发。禁止为兼容保留第二套实现。
@@ -91,3 +92,12 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 - `composer test:core`、`test:all`、`analyse:phpstan`、`check:phpstan-ratchet`（69 → 69）、`check:zh-cn`（1,016 条）、`node --check assets/admin.js`、七语 `msgfmt --check` 与 `git diff --check` 通过。保留配方发现、注册范围、第三方提供者及安全回归；单页测试阻止旧分发和调试入口回流。缩紧本次相关 PHP 文件的结构上限。
 - 本地 Chrome + PHP 测试夹具（非真实站点）在 390、1280、1440 宽度验证：旧链接单页、分页、搜索/未命中/重置、目录详情、只读已选、权限拒绝、禁用诊断、地址与结果复制。加载、展开、复制无 POST；手动诊断每次 1 个 POST，PHP 仅允许固定脱敏路由（模拟 REST 成功），失败清空旧结果；模拟无效 nonce/无权限 403，旧 site-info 及未知动作 400。失败与目录无匹配分开显示。无新增设置写入、付费调用、审批或回执迁移。
 - 119 仅计划比对：JS 对照 `115beb5`，CSS、四个 PHP 和中文 MO 对照 `2d96aab` 一致。未同步，三份本地删除文件未核对远程版本，不得直接删除或整目录覆盖。切换时注意旧 `Test_Page` 依赖原 trait 和包常量，不能先单独替换依赖。待受控部署、真实两种菜单/诊断/设置保存验收、独立审查、CI 及发布截图更新。分支未发布，不代表正式环境已生效。
+
+
+### REST 发现检查：删除动机与未覆盖场景
+
+`17eb3fe` 的 `Test_Page::render_developer_access` 仅提供能力和分类两个固定 GET。`assets/admin.js::runRequest` 使用当前管理员的同源会话及 `X-WP-Nonce`，显示 HTTP 状态和响应正文。它不是任意 URL 或写操作调试器。`b17abc4` 删除了按钮及结果面板，没有删除 REST 路由。动机是缩小后台维护范围，不是已证明没人使用或接口不重要。
+
+目录读取注册表，路由告警检查注册状态，脱敏诊断通过 `rest_do_request()` 在 PHP 内部执行。三者均不能证明浏览器经 Web 服务器、代理或安全插件访问 `/wp-json/` 成功。当前应使用实际客户端身份请求能力列表，核对状态、响应类型和预期能力；如需验证管理员浏览器路径，要在该会话下携带有效 REST nonce，裸开地址不等价。成功也不能证明另一客户端或 MCP 已授权。
+
+若排障证据满足上表条件，优先评估在现有折叠区手动检查一次能力列表的状态、JSON 格式及错误，不默认恢复分类请求、整段原始响应、独立 TAB 或通用调试器。此处是重开条件，不是已恢复功能。
