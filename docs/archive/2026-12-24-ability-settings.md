@@ -154,3 +154,7 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 决策 `cd37bbc`，实现 `f533d3a`。隔离副本通过 `composer test:core`、`composer test:all`、`composer analyse:phpstan`；以 `6ce6683` 为基线，Catalog 的 PHPStan 四级错误 0 → 0。七语 msgfmt 检查和差异检查通过。119 按旧 SHA 核对、备份并仅增量同步中文 MO、`assets/admin.css`、`includes/Admin/Catalog_Sections.php`，新摘要均匹配，未同步其他会话修改。
 
 119 临时管理员浏览器检查通过：1366×768 第 4 页顶部可翻页，5 行、5 列，描述不在表格，详情列可打开全文并用 Esc 关闭；顶部到第 5 页、底部返回第 4 页。390×844 显示上一页、4 / 34、下一页，无横向溢出。描述片段搜索命中 1 项，无结果时无表格及分页。截图为本机会话附件 compact-119.png、compact-mobile.png。临时账号已移除。未逐一实测其他语言及所有每页条数，未做 CI、生产发布或人工验收。
+
+### 目录与弹窗去重决定（基线 9cbf99a）
+
+按用户两张截图修订上一决定：默认五行重复分页，弹窗底部提交按钮重复右上角关闭且原字符过小。移除 Toolkit Catalog_Sections 表后分页调用、dialog 底部表单与专用 CSS。仅用顶部原分页和右上角带可访问名称的 WordPress 关闭图标，保留 Esc、焦点返回。仅涉及模板、后台样式、规范与归档，不动权限、契约、其他会话或共享配置，无需跨仓矩阵。计划验证核心测试、桌面与窄屏翻页、鼠标和键盘关闭。若长列表或弹窗出现实际操作障碍再重开；回退用上述基线对应文件，119 只按摘要增量恢复。
