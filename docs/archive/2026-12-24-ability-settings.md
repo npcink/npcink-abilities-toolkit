@@ -40,3 +40,19 @@ read-only registration dropped from 166 to 125; denied user got no catalog.
 Not a WordPress integration test: nonce save, real host navigation, 119 page,
 CI, human acceptance and release are outstanding. No cross-repo contract change.
 Refresh public screenshot assets separately before release.
+
+## Shared 119 development check — 2026-12-24
+
+Toolkit 0.8.1 active. Seven files (five Admin PHP templates/helpers, admin.css,
+zh_CN.mo) matched `115beb5` before guarded wp119-sync and `3957a14` after.
+No comment-only JS or other locale updates deployed. For rollback compare each
+current hash to the candidate before restoring its baseline; stop on drift.
+
+The authenticated hosted admin page showed 166 registrations in the temporary
+administrator session. Chrome at 1440×900, 1280×713 and 390×844 had no document
+horizontal scroll (clipped mobile header extends 2px within the page margin).
+Verified Chinese search, keyboard detail disclosure, no results, reset, legacy
+media link, second page and write filter, and navigation to all four developer
+sections. Temporary accounts removed. No save, diagnostic execution or MCP
+changes; read-only option remained off. This is not a full-site revision check,
+standalone placement verification, CI, user sign-off or production deployment.
