@@ -144,3 +144,7 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 本地提交 `b72a073` 通过隔离副本 `composer test:core`、`composer test:all`、`composer analyse:phpstan`、中文 1,036 条校验、JS/PHP 语法和 `git diff --check`。共享工作区结构门禁仍只报告另一会话的 `Workflow_Definition_Provider.php` 超过既有上限，未改动该文件。
 
 按 119 旧摘要逐文件计划并确认无漂移后，同步了 `assets/admin.css`、`assets/admin.js`、`includes/Admin/Catalog_Sections.php` 和 `languages/npcink-abilities-toolkit-zh_CN.mo`，未同步文档、其他翻译文件或其他会话文件。真实后台临时管理员验收：390px 下每页默认 5 行，生成 5 个原生 dialog；打开第一项显示能力 ID、REST/MCP 状态和复制按钮，关闭后弹窗消失，页面文档宽度仍为 390px。临时账号已自动清理；未改只读设置、未执行能力、未调用模型、未发布内容。最终 119 验收通过。
+
+### 目录紧凑化决定（基线 6ce6683）
+
+用户第 4 页截图中，`Catalog_Sections::render_ability_table` 重复输出弹窗描述且把详情操作放在标题下面，5 行已将唯一分页挤出首屏。批准移除表格描述输出，保留原注册数据、描述搜索、异常标记与弹窗全文；操作移至详情列，上下复用同一分页，默认 5 条。仅改 Toolkit 目录、CSS、语言文件、测试及文档；无契约、权限、配置、能力执行变化，不需跨仓矩阵。验证桌面、窄屏、翻页与筛选、弹窗、翻译、源码和 PHPStan。若实际任务无法凭名称辨识，再评估摘要；回退到上述基线对应文件，119 仅按核对过的摘要增量处理。
