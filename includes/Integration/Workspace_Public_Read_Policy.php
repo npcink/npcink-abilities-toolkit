@@ -20,9 +20,9 @@ final class Workspace_Public_Read_Policy {
 	}
 
 	public static function enabled(): bool {
-		return defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT
+		return Workspace_Readonly::enabled()
 			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS
-			&& 'local' === wp_get_environment_type() && current_user_can( 'manage_options' );
+			&& current_user_can( 'manage_options' );
 	}
 
 	public function reset(): void {

@@ -16,14 +16,14 @@ final class Workspace_Readonly {
 	private string $scope = '';
 	private ?Workspace_Public_Read_Policy $public_policy = null;
 
-	private function enabled(): bool {
-		return defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT && 'local' === wp_get_environment_type();
+	public static function enabled(): bool {
+		return defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT && in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
 	}
 
 	private array $registered = array();
 
 	public function boot(): void {
-		if ( ! $this->enabled() ) {
+		if ( ! self::enabled() ) {
 			return;
 		}
 		add_action( 'wp_abilities_api_init', array( $this, 'register' ), 20 );
@@ -37,7 +37,7 @@ final class Workspace_Readonly {
 		// Install before lazy registry initialization, even on the first selector call.
 		add_filter( 'wpai_workspace_tool_candidates', function ( $candidates ) {
 			$this->public_policy?->reset();
-			if ( function_exists( 'wp_has_ability' ) && is_array( $candidates ) && $this->enabled() && current_user_can( 'manage_options' ) ) {
+			if ( function_exists( 'wp_has_ability' ) && is_array( $candidates ) && self::enabled() && current_user_can( 'manage_options' ) ) {
 				// The selector builds the tool set before the turn's resolver loop.
 				$this->projection = null;
 				foreach ( self::TOOLS as $key => $_tool ) {
@@ -53,7 +53,7 @@ final class Workspace_Readonly {
 
 	/** Run after the core read pack; do not advertise missing or conflicting registrations. */
 	public function register(): void {
-		if ( ! $this->enabled() ) {
+		if ( ! self::enabled() ) {
 			return;
 		}
 		foreach ( self::TOOLS as $key => [ $source, $description, $fields ] ) {
@@ -96,7 +96,7 @@ final class Workspace_Readonly {
 		if ( 'list-posts' === $key && null === $args ) {
 			$args = array();
 		}
-		if ( ! $this->enabled() || ! current_user_can( 'manage_options' ) || ! wp_has_ability( $source ) ) {
+		if ( ! self::enabled() || ! current_user_can( 'manage_options' ) || ! wp_has_ability( $source ) ) {
 			return null;
 		}
 		if ( ! is_array( $args ) || array_diff_key( $args, array_flip( $fields ) ) ) {

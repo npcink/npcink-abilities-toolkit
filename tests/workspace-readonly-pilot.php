@@ -97,13 +97,18 @@ $pilot = new Workspace_Readonly();
 $pilot->boot();
 verify_read( empty( $hooks ), 'off by default' );
 define( 'NPCINK_WORKSPACE_READONLY_PILOT', true );
+foreach ( array( 'production', 'staging' ) as $env ) {
+	$pilot->boot();
+	verify_read( empty( $hooks ), 'no live or staging access' );
+}
 $env = 'development';
-$pilot->boot();
-verify_read( empty( $hooks ), 'local only' );
-$env = 'local';
 $pilot->boot();
 verify_read( null === apply_filters( 'npcink_workspace_public_read_policy', null ), 'second opt-in required' );
 define( 'NPCINK_WORKSPACE_PUBLIC_READS', true );
+verify_read( is_object( apply_filters( 'npcink_workspace_public_read_policy', null ) ), 'development public read opt-in' );
+$env = 'local';
+verify_read( Workspace_Readonly::enabled(), 'local probe preserved' );
+$env = 'development';
 $policy = apply_filters( 'npcink_workspace_public_read_policy', null );
 verify_read( is_object( $policy ) && $policy === apply_filters( 'npcink_workspace_public_read_policy', null ), 'shared policy object' );
 verify_read( $policy->allows( 'ai/search-content', array( 'post_type' => array( 'post', 'page' ), 'per_page' => 5 ) ), 'search bounds' );
