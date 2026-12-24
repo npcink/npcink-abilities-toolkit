@@ -21,4 +21,22 @@ Verify default, filtered, empty, old links, pagination, technical navigation,
 read-only consequences, desktop/mobile layout and translations. Restore the
 admin files and tests together from the baseline if a critical path breaks;
 reopen separate views only for a demonstrated unsupported operator task.
-Implementation and browser validation pending.
+## Local results — 2026-12-24
+
+Decision `6c832cf`; implementation `3957a14`. Removed the metrics, next-action
+row, map, grouped renderer and duplicate technical table, not just their CSS.
+The plugin action and reset/pager share the same catalog URL. Row details keep
+ID, category, callback and schema indicators; Connection retains ID export.
+Runtime owns package and declaration details. No old renderer callers found in
+includes or assets. Developer and operator views use the original registrar;
+no new callback executions, option saves, jobs, receipts or billable requests.
+
+Core, full tests, PHPStan, changed-file ratchet (69 → 69), diff checks and
+seven msgfmt checks passed. Chrome with PHP test bootstrap, compiled Chinese
+translations and WordPress CSS at 1280×713, 1440×900 and 390×844: no horizontal
+overflow. Checked legacy group link, filtered pagination, search, no match,
+reset, write filter, keyboard details, Runtime and English title. Fixture-only
+read-only registration dropped from 166 to 125; denied user got no catalog.
+Not a WordPress integration test: nonce save, real host navigation, 119 page,
+CI, human acceptance and release are outstanding. No cross-repo contract change.
+Refresh public screenshot assets separately before release.
