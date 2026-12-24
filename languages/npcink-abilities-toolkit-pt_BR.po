@@ -5923,3 +5923,7 @@ msgstr "Fechar"
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr "Callback"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "Detalhes"

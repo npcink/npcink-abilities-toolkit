@@ -6005,3 +6005,7 @@ msgstr "Schließen"
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr "Rückruf"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "Details"

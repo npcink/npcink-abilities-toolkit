@@ -5222,3 +5222,7 @@ msgstr "閉じる"
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr "コールバック"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "詳細"

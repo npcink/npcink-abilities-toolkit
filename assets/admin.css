@@ -99,7 +99,7 @@
 .npcink-abilities-toolkit-ability-table th,
 .npcink-abilities-toolkit-ability-table td {
 	overflow-wrap: anywhere;
-	vertical-align: top;
+	vertical-align: middle;
 }
 
 .npcink-abilities-toolkit-missing {
@@ -107,16 +107,34 @@
 	font-weight: 600;
 }
 
+.npcink-abilities-toolkit-catalog-bar,
 .npcink-abilities-toolkit-pagination {
-	margin-top: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 10px 0;
+}
+
+.npcink-abilities-toolkit-catalog-bar > * {
+	margin: 0;
+}
+
+.npcink-abilities-toolkit-pagination {
+	justify-content: flex-end;
+}
+
+.npcink-abilities-toolkit-page-count {
+	display: none;
 }
 
 .npcink-abilities-toolkit-pagination .page-numbers {
 	background: var(--npcink-ui-surface);
 	border: 1px solid var(--npcink-ui-border-strong);
 	display: inline-block;
-	margin-right: 4px;
-	min-width: 28px;
+	box-sizing: border-box;
+	min-width: 32px;
 	padding: 4px 8px;
 	text-align: center;
 	text-decoration: none;
@@ -149,27 +167,31 @@
 	padding: 0;
 }
 
-.npcink-abilities-toolkit-ability-table th:first-child {
-	width: 55%;
-}
+@media (min-width: 783px) {
+	.npcink-abilities-toolkit-ability-table th:first-child {
+		width: 38%;
+	}
 
-.npcink-abilities-toolkit-ability-table td p {
-	margin: 4px 0;
-}
-
-.npcink-abilities-toolkit-ability-table summary {
-	color: var(--wp-admin-theme-color, #2271b1);
-	cursor: pointer;
-}
-
-.npcink-abilities-toolkit-ability-table code {
-	display: inline-block;
-	max-width: 100%;
-	box-sizing: border-box;
-	margin-top: 6px;
+	.npcink-abilities-toolkit-ability-table :is(th, td):last-child {
+		width: 7em;
+		text-align: center;
+	}
 }
 
 @media (max-width: 782px) {
+	.npcink-abilities-toolkit-pagination .page-numbers:not(.prev):not(.next) {
+		display: none;
+	}
+
+	.npcink-abilities-toolkit-page-count {
+		display: inline;
+		padding: 0 8px;
+	}
+
+	.npcink-abilities-toolkit-pagination .prev {
+		order: -1;
+	}
+
 	.npcink-abilities-toolkit-ability-table thead {
 		position: absolute;
 		clip-path: inset(50%);

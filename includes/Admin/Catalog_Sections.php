@@ -40,24 +40,27 @@ trait Catalog_Sections {
 			<h2 id="npcink-abilities-toolkit-ability-catalog-title"><?php echo esc_html__( 'Ability Catalog', 'npcink-abilities-toolkit' ); ?></h2>
 			<?php if ( ! empty( $registered ) ) : ?>
 				<?php $this->render_catalog_filters( $registered, $filters ); ?>
-				<p class="npcink-abilities-toolkit-catalog-meta">
-					<?php
-					if ( $total > 0 ) {
-						echo esc_html( sprintf(
-							/* translators: 1: first row, 2: last row, 3: total. */
-							__( 'Showing %1$d-%2$d of %3$d abilities.', 'npcink-abilities-toolkit' ),
-							$offset + 1,
-							min( $offset + $per_page, $total ),
-							$total
-						) );
-					} else {
-						echo esc_html__( 'No abilities match the current filters.', 'npcink-abilities-toolkit' );
-					}
-					?>
-				</p>
+				<div class="npcink-abilities-toolkit-catalog-bar">
+					<p class="npcink-abilities-toolkit-catalog-meta">
+						<?php
+						if ( $total > 0 ) {
+							echo esc_html( sprintf(
+								/* translators: 1: first row, 2: last row, 3: total. */
+								__( 'Showing %1$d-%2$d of %3$d abilities.', 'npcink-abilities-toolkit' ),
+								$offset + 1,
+								min( $offset + $per_page, $total ),
+								$total
+							) );
+						} else {
+							echo esc_html__( 'No abilities match the current filters.', 'npcink-abilities-toolkit' );
+						}
+						?>
+					</p>
+					<?php $this->render_catalog_pagination( $current_page, $total_pages, $filters ); ?>
+				</div>
 				<?php
 				if ( $total > 0 ) {
-					$this->render_ability_table( $paged_results, $registered );
+					$this->render_ability_table( $paged_results );
 					$this->render_ability_dialogs( $paged_results, $registered );
 					$this->render_catalog_pagination( $current_page, $total_pages, $filters );
 				}
@@ -152,7 +155,7 @@ trait Catalog_Sections {
 					<a class="button" href="<?php echo esc_url( $reset_url ); ?>"><?php echo esc_html__( 'Reset', 'npcink-abilities-toolkit' ); ?></a>
 				</p>
 			</div>
-			<details class="npcink-abilities-toolkit-filter__more"<?php echo '' !== $filters['category'] || 25 !== $filters['per_page'] ? ' open' : ''; ?>>
+			<details class="npcink-abilities-toolkit-filter__more"<?php echo '' !== $filters['category'] || 5 !== $filters['per_page'] ? ' open' : ''; ?>>
 				<summary><?php echo esc_html__( 'More filters', 'npcink-abilities-toolkit' ); ?></summary>
 				<div class="npcink-abilities-toolkit-filter__more-body">
 					<label>
@@ -293,7 +296,8 @@ trait Catalog_Sections {
 				'total'     => $total_pages,
 				'prev_text' => __( 'Previous', 'npcink-abilities-toolkit' ),
 				'next_text' => __( 'Next', 'npcink-abilities-toolkit' ),
-				'show_all'  => $total_pages <= 9,
+				'mid_size'  => 1,
+				'add_fragment' => '#npcink-abilities-toolkit-ability-catalog',
 			)
 		);
 
@@ -302,6 +306,7 @@ trait Catalog_Sections {
 		}
 		?>
 		<div class="npcink-abilities-toolkit-pagination">
+			<span class="npcink-abilities-toolkit-page-count" aria-current="page"><?php echo esc_html( $current_page . ' / ' . $total_pages ); ?></span>
 			<?php echo wp_kses_post( $links ); ?>
 		</div>
 		<?php
@@ -341,10 +346,9 @@ trait Catalog_Sections {
 	 * Renders one ability table.
 	 *
 	 * @param array<string,array<string,mixed>> $abilities Ability definitions.
-	 * @param array<string,array<string,mixed>> $registered Full registered ability map.
 	 * @return void
 	 */
-	private function render_ability_table( array $abilities, array $registered ) {
+	private function render_ability_table( array $abilities ) {
 		?>
 		<table class="widefat striped npcink-abilities-toolkit-ability-table">
 			<thead><tr>
@@ -352,12 +356,11 @@ trait Catalog_Sections {
 				<th scope="col"><?php echo esc_html__( 'Task group', 'npcink-abilities-toolkit' ); ?></th>
 				<th scope="col"><?php echo esc_html__( 'Risk', 'npcink-abilities-toolkit' ); ?></th>
 				<th scope="col"><?php echo esc_html__( 'Source', 'npcink-abilities-toolkit' ); ?></th>
+				<th scope="col"><?php echo esc_html__( 'Details', 'npcink-abilities-toolkit' ); ?></th>
 			</tr></thead>
 			<tbody>
 				<?php foreach ( $abilities as $ability_id => $definition ) : ?>
 					<?php
-					$channels = Entrypoint_Status::describe( (string) $ability_id, $registered );
-					$copy_id  = 'atk-id-' . rawurlencode( (string) $ability_id );
 					$label  = (string) ( $definition['label'] ?? '' );
 					$risk   = (string) ( $definition['risk_level'] ?? 'other' );
 					$source = explode( '/', (string) $ability_id )[0];
@@ -369,14 +372,15 @@ trait Catalog_Sections {
 							<?php if ( ! $ready ) : ?>
 								<span class="npcink-abilities-toolkit-missing"><?php echo esc_html__( 'Callback missing', 'npcink-abilities-toolkit' ); ?></span>
 							<?php endif; ?>
-							<p><?php echo esc_html( (string) ( $definition['description'] ?? '' ) ); ?></p>
-							<button type="button" class="button-link npcink-abilities-toolkit-detail-trigger" data-npcink-abilities-toolkit-dialog="<?php echo esc_attr( 'npcink-abilities-toolkit-dialog-' . md5( (string) $ability_id ) ); ?>" aria-haspopup="dialog">
-								<?php echo esc_html__( 'View details', 'npcink-abilities-toolkit' ); ?>
-							</button>
 						</td>
 						<td><?php echo esc_html( Task_Groups::label( Task_Groups::classify( (string) $ability_id, $definition ) ) ); ?></td>
 						<td><?php echo esc_html( $this->get_risk_display_label( $risk ) ); ?></td>
 						<td><?php echo esc_html( 'npcink-abilities-toolkit' === $source ? __( 'Built-in', 'npcink-abilities-toolkit' ) : $source ); ?></td>
+						<td>
+							<button type="button" class="button button-small npcink-abilities-toolkit-detail-trigger" data-npcink-abilities-toolkit-dialog="<?php echo esc_attr( 'npcink-abilities-toolkit-dialog-' . md5( (string) $ability_id ) ); ?>" aria-haspopup="dialog">
+								<?php echo esc_html__( 'View details', 'npcink-abilities-toolkit' ); ?>
+							</button>
+						</td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

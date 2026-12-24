@@ -5346,3 +5346,7 @@ msgstr "关闭"
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr "回调"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "详情"

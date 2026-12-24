@@ -4703,3 +4703,7 @@ msgstr ""
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr ""
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr ""

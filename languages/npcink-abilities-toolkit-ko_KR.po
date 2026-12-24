@@ -5215,3 +5215,7 @@ msgstr "닫기"
 #: includes/Admin/Catalog_Sections.php
 msgid "Callback"
 msgstr "콜백"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "세부 정보"

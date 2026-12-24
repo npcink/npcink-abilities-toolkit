@@ -46,14 +46,15 @@ Link troubleshooting only from warnings.
 ## Ability Catalog
 
 The old **Audit table** and grouped browse URLs use the same paginated list.
-Show name, description, task group, risk and provider namespace. Keep missing
+Show name, task group, risk, provider and a dedicated Details column.
+Keep descriptions searchable but show them only in the dialog. Keep missing
 callbacks visible. Row actions open a native dialog for one ability. The dialog provides ID, internal category, schema availability
 and callback status. Allow copying one ID. REST and MCP declarations are not
 authorization. Link callback warnings to the same filtered catalog; preserve
 the filter when paging and drop it on reset. Search includes technical IDs; group and risk are primary
 filters. **More filters** holds internal category and page size. Preserve group,
-query, risk, category and page size across pagination. Default to 25 rows (legacy
-page-only links: 10). Do not use the catalog to configure MCP access.
+query, risk, category and page size across pagination. Default to five rows. Put the same pagination above and below the table;
+on narrow screens show previous, current/total and next. Do not use the catalog to configure MCP access.
 
 ## AI Ability Set
 

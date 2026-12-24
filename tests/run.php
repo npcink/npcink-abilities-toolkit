@@ -455,10 +455,13 @@ $check_catalog = Closure::bind(
 		$filters = $this->get_catalog_filters();
 		$rows    = array(
 			'fixture/ready'   => array( 'execute_callback' => 'strlen' ),
-			'fixture/missing' => array(),
+			'fixture/missing' => array( 'description' => 'description-only-token' ),
 			'fixture/invalid' => array( 'execute_callback' => 'not_a_handler' ),
 		);
 		npcink_abilities_toolkit_assert_same( $rows, $this->filter_ability_catalog( $rows, $filters ), 'Default catalog includes all callback states.' );
+		npcink_abilities_toolkit_assert_same( 5, $filters['per_page'], 'Catalog defaults to five rows.' );
+		$search = array_merge( $filters, array( 'query' => 'description-only-token' ) );
+		npcink_abilities_toolkit_assert_same( array( 'fixture/missing' ), array_keys( $this->filter_ability_catalog( $rows, $search ) ), 'Dialog descriptions remain searchable.' );
 		$filters['callback'] = 'missing';
 		npcink_abilities_toolkit_assert_same( array( 'fixture/missing', 'fixture/invalid' ), array_keys( $this->filter_ability_catalog( $rows, $filters ) ), 'Callback filter excludes callable rows without executing them.' );
 		npcink_abilities_toolkit_assert_same( 'missing', $this->get_catalog_view_query( $filters )['atk_callback'], 'Callback filter survives paging.' );
