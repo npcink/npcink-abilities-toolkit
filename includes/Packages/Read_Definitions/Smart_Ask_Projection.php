@@ -1080,12 +1080,17 @@ final class Smart_Ask_Projection {
 		return $to >= $from ? substr( $page, $from, $to - $from ) : null;
 	}
 
+	/** Anonymous rendered text only. The caller must authorize the intended use separately. */
+	public static function public_article_text( int $id ): ?string {
+		return self::visible( $id ) ? ( new self() )->public_body( $id, false ) : null;
+	}
+
 	/** A bounded literal match, never a stored excerpt or a link appended for Smart Ask. */
 	public static function public_match( int $id, string $query ): ?string {
-		if ( ! self::visible( $id ) || '' === trim( $query ) || strlen( $query ) > 512 || ! function_exists( 'mb_stripos' ) ) {
+		if ( '' === trim( $query ) || strlen( $query ) > 512 || ! function_exists( 'mb_stripos' ) ) {
 			return null;
 		}
-		$text = ( new self() )->public_body( $id, false );
+		$text = self::public_article_text( $id );
 		if ( null === $text ) {
 			return null;
 		}
