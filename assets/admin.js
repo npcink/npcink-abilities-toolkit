@@ -24,6 +24,7 @@
 		targetOutput.hidden = false;
 		const disclosure = targetOutput.closest('details');
 		if (disclosure) {
+			disclosure.hidden = false;
 			disclosure.open = true;
 		}
 	}
@@ -346,7 +347,6 @@
 		}
 
 		setButtonBusy(button, true);
-		revealOutput(targetOutput);
 		targetOutput.value = requestingLabel + ' ' + url + ' ...';
 		try {
 			const headers = {
@@ -372,6 +372,7 @@
 		} catch (error) {
 			targetOutput.value = requestFailedLabel + ': ' + String(error && error.message ? error.message : error) + '\n\n' + url;
 		} finally {
+			revealOutput(targetOutput);
 			setButtonBusy(button, false);
 		}
 	}

@@ -161,83 +161,27 @@
 	word-break: break-word;
 }
 
-.npcink-abilities-toolkit-connection-table {
-	margin: 8px 0 10px;
-	max-width: var(--npcink-ui-content);
+@media (min-width: 783px) {
+	.npcink-abilities-toolkit-connection-card .form-table th {
+		width: 150px;
+	}
 }
 
-.npcink-abilities-toolkit-connection-card__title {
-	font-size: 1.1em;
-	margin: 0 0 10px;
-}
-
-/* Docs-only strip under endpoints — faint, never share a band with ops links. */
-.npcink-abilities-toolkit-connection-card__docs {
-	color: var(--npcink-ui-muted);
-	font-size: 11px;
-	line-height: 1.4;
-	margin: 0 0 14px;
-	opacity: 0.85;
-}
-
-.npcink-abilities-toolkit-connection-card__docs a {
-	color: var(--npcink-ui-muted);
-	text-decoration: none;
-}
-
-.npcink-abilities-toolkit-connection-card__docs a:hover,
-.npcink-abilities-toolkit-connection-card__docs a:focus {
-	color: var(--npcink-ui-link, #2271b1);
-	opacity: 1;
-	text-decoration: underline;
-}
-
-/* Discovery ops band: title → actions → folds. */
-.npcink-abilities-toolkit-connection-card__ops {
-	border-top: 1px solid var(--npcink-ui-border);
-	margin-top: 4px;
-	padding-top: 12px;
-}
-
-.npcink-abilities-toolkit-connection-card__ops-title {
-	color: var(--npcink-ui-text, #1d2327);
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1.3;
-	margin: 0 0 6px;
-}
-
-.npcink-abilities-toolkit-connection-card__ops-actions {
-	margin: 0 0 10px;
-}
-
-.npcink-abilities-toolkit-connection-card__ops-folds {
-	margin: 0;
-}
-
-.npcink-abilities-toolkit-connection-card__export {
-	margin-top: 0;
-}
-
-.npcink-abilities-toolkit-quiet-label {
-	color: var(--npcink-ui-subtle);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	margin: 0 0 4px;
-	text-transform: none;
-}
-
-.npcink-abilities-toolkit-actions--ghost {
+.npcink-abilities-toolkit-endpoint {
 	align-items: center;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 8px;
-	margin: 0 0 6px;
+	gap: 8px;
 }
 
-.npcink-abilities-toolkit-actions__sep {
-	color: var(--npcink-ui-muted);
+.npcink-abilities-toolkit-endpoint input {
+	flex: 1;
+	min-width: 0;
+}
+
+.npcink-abilities-toolkit-connection-card__ops {
+	border-top: 1px solid var(--npcink-ui-border);
+	margin-top: 20px;
+	padding-top: 20px;
 }
 
 .npcink-abilities-toolkit-quiet-action.button-link {
@@ -249,17 +193,6 @@
 .npcink-abilities-toolkit-quiet-action.button-link:hover,
 .npcink-abilities-toolkit-quiet-action.button-link:focus {
 	text-decoration: underline;
-}
-
-.npcink-abilities-toolkit-connection-table code {
-	overflow-wrap: anywhere;
-	word-break: break-word;
-}
-
-.npcink-abilities-toolkit-connection-table td:last-child {
-	text-align: right;
-	white-space: nowrap;
-	width: 72px;
 }
 
 .npcink-abilities-toolkit-section {
@@ -487,11 +420,6 @@
 		grid-template-columns: 1fr;
 	}
 
-	.npcink-abilities-toolkit-connection-table td:last-child {
-		text-align: left;
-		width: auto;
-	}
-
 	.npcink-abilities-toolkit-ability-table {
 		table-layout: auto;
 	}
@@ -582,7 +510,6 @@
 }
 
 .npcink-abilities-toolkit-admin h3,
-.npcink-abilities-toolkit-connection-card__ops-title,
 .npcink-abilities-toolkit-scenarios__item h3 {
 	font-size: 13px;
 	font-weight: 600;

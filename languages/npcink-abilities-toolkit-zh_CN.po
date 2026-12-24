@@ -715,11 +715,11 @@ msgstr "复制 REST 端点、检查原始发现响应，并导出技术能力 ID
 
 #: includes/Admin/Test_Page.php:1229
 msgid "Connection values"
-msgstr "连接值"
+msgstr "REST API 地址"
 
 #: includes/Admin/Test_Page.php:1233
 msgid "Abilities Endpoint"
-msgstr "能力端点"
+msgstr "能力列表"
 
 #: includes/Admin/Test_Page.php:1237
 msgid "Copy Abilities Endpoint"
@@ -727,7 +727,7 @@ msgstr "复制能力端点"
 
 #: includes/Admin/Test_Page.php:1242
 msgid "Categories Endpoint"
-msgstr "分类端点"
+msgstr "能力分类"
 
 #: includes/Admin/Test_Page.php:1246
 msgid "Copy Categories Endpoint"
@@ -735,7 +735,7 @@ msgstr "复制分类端点"
 
 #: includes/Admin/Test_Page.php:1251
 msgid "Contract Endpoint"
-msgstr "契约端点"
+msgstr "能力契约"
 
 #: includes/Admin/Test_Page.php:1255
 msgid "Copy Contract Endpoint"
@@ -755,35 +755,35 @@ msgstr "宿主批准契约"
 
 #: includes/Admin/Test_Page.php:1271
 msgid "Raw discovery fetches"
-msgstr "发现请求"
+msgstr "测试请求"
 
 #: includes/Admin/Test_Page.php:1272
 msgid ""
 "These buttons use the current wp-admin session with an X-WP-Nonce header. "
 "External clients should use WordPress REST authentication."
-msgstr "这些按钮使用当前 wp-admin 会话和 X-WP-Nonce 请求头。外部客户端应使用 WordPress REST 认证。"
+msgstr "测试使用当前后台登录身份（X-WP-Nonce）。外部客户端需使用 WordPress REST 认证。"
 
 #: includes/Admin/Test_Page.php:1275
 msgid "Fetch Abilities"
-msgstr "获取能力"
+msgstr "获取能力列表"
 
 #: includes/Admin/Test_Page.php:1278
 msgid "Fetch Categories"
-msgstr "获取分类"
+msgstr "获取分类列表"
 
 #: includes/Admin/Test_Page.php:1298
 msgid "Catalog export"
 msgstr "导出"
 
 msgid "Discovery response"
-msgstr "响应"
+msgstr "查看响应"
 
 msgid "Copy filtered ability metadata for reviews, tickets, or client wiring."
 msgstr "复制筛选后的能力元数据，用于评审、工单或客户端接线。"
 
 #: includes/Admin/Test_Page.php:1302
 msgid "Ability ID export"
-msgstr "能力 ID 导出"
+msgstr "导出能力 ID"
 
 #: includes/Admin/Test_Page.php:1303
 msgid "Copyable ID list for host and catalog audits."

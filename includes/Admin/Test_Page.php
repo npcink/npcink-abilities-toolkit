@@ -174,7 +174,8 @@ final class Test_Page {
 		$categories_url = rest_url( 'wp-abilities/v1/categories' );
 		$contract_url   = rest_url( 'npcink-abilities-toolkit/v1/contract' );
 		$registered     = $this->abilities->all();
-		$active_tab     = $this->get_active_tab();
+		$active_sub     = $this->get_active_sub();
+		$active_tab     = '' === $active_sub ? 'overview' : 'technical';
 		?>
 		<div class="wrap npcink-abilities-toolkit-admin" data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-admin-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-admin-nonce="<?php echo esc_attr( wp_create_nonce( self::ADMIN_REQUEST_ACTION ) ); ?>" data-copied-label="<?php echo esc_attr__( 'Copied', 'npcink-abilities-toolkit' ); ?>" data-requesting-label="<?php echo esc_attr__( 'Requesting', 'npcink-abilities-toolkit' ); ?>" data-running-label="<?php echo esc_attr__( 'Running', 'npcink-abilities-toolkit' ); ?>" data-request-failed-label="<?php echo esc_attr__( 'Request failed', 'npcink-abilities-toolkit' ); ?>" data-copy-failed-label="<?php echo esc_attr__( 'Copy failed', 'npcink-abilities-toolkit' ); ?>" data-check-summary-labels="<?php echo esc_attr( wp_json_encode( $this->get_check_summary_labels() ) ); ?>">
 			<h1><?php echo esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>
@@ -183,7 +184,7 @@ final class Test_Page {
 			<div class="npcink-abilities-toolkit-tab-panel">
 				<?php
 				if ( 'technical' === $active_tab ) {
-					$this->render_technical_tab( $abilities_url, $categories_url, $contract_url, $registered );
+					$this->render_technical_tab( $active_sub, $abilities_url, $categories_url, $contract_url, $registered );
 				} else {
 					$this->render_status_summary( $this->get_environment_status(), $registered );
 				}
@@ -199,23 +200,24 @@ final class Test_Page {
 	 * Hosts connection values, raw discovery, catalog export, runtime details, the read-only site checks, and the workflow scenario
 	 * catalog in one anchored developer surface.
 	 *
+	 * @param string               $active_sub Active developer section.
 	 * @param string               $abilities_url Abilities REST url.
 	 * @param string               $categories_url Categories REST url.
 	 * @param string               $contract_url Runtime contract REST url.
 	 * @param array<string,mixed>  $registered Registered abilities.
 	 * @return void
 	 */
-	private function render_technical_tab( $abilities_url, $categories_url, $contract_url, array $registered ) {
-		$active_sub = $this->get_active_sub();
+	private function render_technical_tab( $active_sub, $abilities_url, $categories_url, $contract_url, array $registered ) {
+		$subs = $this->get_technical_subs();
 		?>
 		<ul class="subsubsub npcink-abilities-toolkit-subnav">
 			<?php $sub_index = 0; ?>
-			<?php foreach ( $this->get_technical_subs() as $sub => $label ) : ?>
+			<?php foreach ( $subs as $sub => $label ) : ?>
 				<li>
-					<a class="<?php echo esc_attr( $active_sub === $sub ? 'current' : '' ); ?>" href="<?php echo esc_url( $this->get_technical_url( $sub ) ); ?>">
+					<a class="<?php echo esc_attr( $active_sub === $sub ? 'current' : '' ); ?>" href="<?php echo esc_url( $this->get_tab_url( $sub ) ); ?>" <?php echo $active_sub === $sub ? 'aria-current="page"' : ''; ?>>
 						<?php echo esc_html( $label ); ?>
 					</a>
-					<?php echo esc_html( ++$sub_index < count( $this->get_technical_subs() ) ? ' |' : '' ); ?>
+					<?php echo esc_html( ++$sub_index < count( $subs ) ? ' |' : '' ); ?>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -233,29 +235,6 @@ final class Test_Page {
 	}
 
 	/**
-	 * Returns the active admin tab.
-	 *
-	 * @return string
-	 */
-	private function get_active_tab() {
-		$tabs = array_keys( $this->get_tabs() );
-		$tab = $this->get_admin_query_arg( 'npcink_abilities_toolkit_tab', 'overview' );
-		if ( 'technical' === $tab && 'catalog' === $this->get_admin_query_arg( 'npcink_abilities_toolkit_sub' ) ) {
-			return 'overview';
-		}
-		$legacy_tabs = array(
-			'connections' => 'technical',
-			'checks'      => 'technical',
-			'developer'   => 'technical',
-		);
-		if ( isset( $legacy_tabs[ $tab ] ) ) {
-			$tab = $legacy_tabs[ $tab ];
-		}
-
-		return in_array( $tab, $tabs, true ) ? $tab : 'overview';
-	}
-
-	/**
 	 * Returns the technical tab sub-navigation labels.
 	 *
 	 * @return array<string,string>
@@ -270,38 +249,33 @@ final class Test_Page {
 	}
 
 	/**
-	 * Returns the active technical sub-section.
+	 * Returns the developer section, or an empty string for the ability catalog.
 	 *
 	 * @return string
 	 */
 	private function get_active_sub() {
-		$subs = array_keys( $this->get_technical_subs() );
-		$sub  = $this->get_admin_query_arg( 'npcink_abilities_toolkit_sub', '' );
-
-		$legacy_subs = array(
-			'connections' => 'connection',
-			'developer'   => 'connection',
-			'checks'      => 'checks',
-		);
-		if ( '' === $sub ) {
-			$legacy_tab = $this->get_admin_query_arg( 'npcink_abilities_toolkit_tab', '' );
-			if ( isset( $legacy_subs[ $legacy_tab ] ) ) {
-				$sub = $legacy_subs[ $legacy_tab ];
+		$tab  = $this->get_admin_query_arg( 'tab' );
+		$subs = $this->get_technical_subs();
+		if ( '' !== $tab ) {
+			if ( 'dev' === $tab ) {
+				return 'connection';
 			}
+			return isset( $subs[ $tab ] ) ? $tab : '';
 		}
 
-		return in_array( $sub, $subs, true ) ? $sub : 'connection';
-	}
-
-	/**
-	 * Returns an admin URL for one technical sub-section.
-	 *
-	 * @param string $sub Sub-section key.
-	 * @param string $fragment Optional element fragment.
-	 * @return string
-	 */
-	private function get_technical_url( $sub, $fragment = '' ) {
-		return $this->get_tab_url( 'technical', $fragment, array( 'npcink_abilities_toolkit_sub' => $sub ) );
+		// Accept old bookmarks without emitting the plugin-prefixed keys again.
+		$legacy = $this->get_admin_query_arg( 'npcink_abilities_toolkit_tab' );
+		if ( ! in_array( $legacy, array( 'technical', 'connections', 'developer', 'checks' ), true ) ) {
+			return '';
+		}
+		$sub = $this->get_admin_query_arg( 'npcink_abilities_toolkit_sub' );
+		if ( 'technical' === $legacy && 'catalog' === $sub ) {
+			return '';
+		}
+		if ( '' === $sub && 'checks' === $legacy ) {
+			return 'checks';
+		}
+		return isset( $subs[ $sub ] ) ? $sub : 'connection';
 	}
 
 	/**
@@ -338,23 +312,16 @@ final class Test_Page {
 	/**
 	 * Returns an admin URL for one page tab.
 	 *
-	 * @param string               $tab Tab key.
-	 * @param string               $fragment Optional element fragment.
-	 * @param array<string,string> $extra_query Extra query args for sub-sections.
+	 * @param string $tab Tab or developer section key.
 	 * @return string
 	 */
-	private function get_tab_url( $tab, $fragment = '', array $extra_query = array() ) {
+	private function get_tab_url( $tab ) {
 		$base_url = menu_page_url( self::MENU_SLUG, false );
-
-		if ( 'overview' !== $tab || ! empty( $extra_query ) ) {
-			$base_url = add_query_arg( array_merge( array( 'npcink_abilities_toolkit_tab' => $tab ), $extra_query ), $base_url );
+		if ( 'overview' === $tab ) {
+			return $base_url;
 		}
-
-		if ( '' !== $fragment ) {
-			$base_url .= '#' . rawurlencode( $fragment );
-		}
-
-		return $base_url;
+		$tab = in_array( $tab, array( 'technical', 'connection' ), true ) ? 'dev' : $tab;
+		return add_query_arg( array( 'tab' => $tab ), $base_url );
 	}
 
 	/**
@@ -642,70 +609,62 @@ final class Test_Page {
 	 * @return void
 	 */
 	private function render_developer_access( $abilities_url, $categories_url, $contract_url, array $registered ) {
+		$endpoints = array(
+			'npcink-abilities-toolkit-abilities-endpoint' => array(
+				'label' => __( 'Abilities Endpoint', 'npcink-abilities-toolkit' ),
+				'copy'  => __( 'Copy Abilities Endpoint', 'npcink-abilities-toolkit' ),
+				'url'   => $abilities_url,
+			),
+			'npcink-abilities-toolkit-categories-endpoint' => array(
+				'label' => __( 'Categories Endpoint', 'npcink-abilities-toolkit' ),
+				'copy'  => __( 'Copy Categories Endpoint', 'npcink-abilities-toolkit' ),
+				'url'   => $categories_url,
+			),
+			'npcink-abilities-toolkit-contract-endpoint' => array(
+				'label' => __( 'Contract Endpoint', 'npcink-abilities-toolkit' ),
+				'copy'  => __( 'Copy Contract Endpoint', 'npcink-abilities-toolkit' ),
+				'url'   => $contract_url,
+			),
+		);
 		?>
-		<?php $developer_blurb = __( 'Copy REST endpoints, inspect raw discovery responses, and export technical ability IDs. Most site operators do not need Connection values.', 'npcink-abilities-toolkit' ); ?>
-		<?php /* Subnav already names Connection — avoid a second visible "Connection" h2. */ ?>
-		<span class="screen-reader-text"><?php echo esc_html__( 'Connection', 'npcink-abilities-toolkit' ); ?></span>
-
 		<section id="npcink-abilities-toolkit-connection-values" class="npcink-abilities-toolkit-section npcink-abilities-toolkit-connection-card">
 			<h2 class="npcink-abilities-toolkit-connection-card__title"><?php echo esc_html__( 'Connection values', 'npcink-abilities-toolkit' ); ?></h2>
-			<p class="description npcink-abilities-toolkit-lede"><?php echo esc_html( $developer_blurb ); ?></p>
-			<table class="widefat striped npcink-abilities-toolkit-connection-table">
+			<table class="form-table" role="presentation">
 				<tbody>
+				<?php foreach ( $endpoints as $id => $endpoint ) : ?>
 					<tr>
-						<th scope="row"><?php echo esc_html__( 'Abilities Endpoint', 'npcink-abilities-toolkit' ); ?></th>
-						<td><code id="npcink-abilities-toolkit-abilities-endpoint"><?php echo esc_html( $abilities_url ); ?></code></td>
+						<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $endpoint['label'] ); ?></label></th>
 						<td>
-							<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-copy="npcink-abilities-toolkit-abilities-endpoint" aria-label="<?php echo esc_attr__( 'Copy Abilities Endpoint', 'npcink-abilities-toolkit' ); ?>">
-								<?php echo esc_html__( 'Copy', 'npcink-abilities-toolkit' ); ?>
-							</button>
+							<div class="npcink-abilities-toolkit-endpoint">
+								<input type="text" class="code" dir="ltr" readonly id="<?php echo esc_attr( $id ); ?>" value="<?php echo esc_attr( $endpoint['url'] ); ?>" />
+								<button type="button" class="button" data-npcink-abilities-toolkit-copy="<?php echo esc_attr( $id ); ?>" aria-label="<?php echo esc_attr( $endpoint['copy'] ); ?>"><?php echo esc_html__( 'Copy', 'npcink-abilities-toolkit' ); ?></button>
+							</div>
 						</td>
 					</tr>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Categories Endpoint', 'npcink-abilities-toolkit' ); ?></th>
-						<td><code id="npcink-abilities-toolkit-categories-endpoint"><?php echo esc_html( $categories_url ); ?></code></td>
-						<td>
-							<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-copy="npcink-abilities-toolkit-categories-endpoint" aria-label="<?php echo esc_attr__( 'Copy Categories Endpoint', 'npcink-abilities-toolkit' ); ?>">
-								<?php echo esc_html__( 'Copy', 'npcink-abilities-toolkit' ); ?>
-							</button>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Contract Endpoint', 'npcink-abilities-toolkit' ); ?></th>
-						<td><code id="npcink-abilities-toolkit-contract-endpoint"><?php echo esc_html( $contract_url ); ?></code></td>
-						<td>
-							<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-copy="npcink-abilities-toolkit-contract-endpoint" aria-label="<?php echo esc_attr__( 'Copy Contract Endpoint', 'npcink-abilities-toolkit' ); ?>">
-								<?php echo esc_html__( 'Copy', 'npcink-abilities-toolkit' ); ?>
-							</button>
-						</td>
-					</tr>
+				<?php endforeach; ?>
 				</tbody>
 			</table>
-			<?php /* Docs-only band under the table — keep separate from discovery ops. */ ?>
 			<p class="npcink-abilities-toolkit-connection-card__docs description">
-				<a href="<?php echo esc_url( Docs_Links::quickstart() ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr__( 'The abilities and categories endpoints are public discovery values. The contract endpoint requires a signed-in admin session, so testing it in a private browser window returns an authentication error.', 'npcink-abilities-toolkit' ); ?>"><?php echo esc_html__( 'REST client quickstart', 'npcink-abilities-toolkit' ); ?></a>
+				<a href="<?php echo esc_url( Docs_Links::quickstart() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'REST client quickstart', 'npcink-abilities-toolkit' ); ?></a>
 				<span aria-hidden="true"> · </span>
 				<a href="<?php echo esc_url( Docs_Links::host_contract() ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Host Approval Contract', 'npcink-abilities-toolkit' ); ?></a>
 			</p>
-			<span class="screen-reader-text"><?php echo esc_html__( 'The abilities and categories endpoints are public discovery values. The contract endpoint requires a signed-in admin session, so testing it in a private browser window returns an authentication error.', 'npcink-abilities-toolkit' ); ?></span>
-			<span class="screen-reader-text"><?php echo esc_html__( 'Integration guides:', 'npcink-abilities-toolkit' ); ?></span>
 
 			<div id="npcink-abilities-toolkit-discovery-checks" class="npcink-abilities-toolkit-connection-card__ops">
-				<h3 class="npcink-abilities-toolkit-connection-card__ops-title">
+				<h2 class="npcink-abilities-toolkit-connection-card__ops-title">
 					<?php echo esc_html__( 'Raw discovery fetches', 'npcink-abilities-toolkit' ); ?>
-				</h3>
+				</h2>
 				<p class="description"><?php echo esc_html__( 'These buttons use the current wp-admin session with an X-WP-Nonce header. External clients should use WordPress REST authentication.', 'npcink-abilities-toolkit' ); ?></p>
-				<p class="npcink-abilities-toolkit-actions npcink-abilities-toolkit-actions--ghost npcink-abilities-toolkit-connection-card__ops-actions">
-					<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-fetch="<?php echo esc_url( $abilities_url ); ?>">
+				<p class="npcink-abilities-toolkit-actions npcink-abilities-toolkit-connection-card__ops-actions">
+					<button type="button" class="button" data-npcink-abilities-toolkit-fetch="<?php echo esc_url( $abilities_url ); ?>">
 						<?php echo esc_html__( 'Fetch Abilities', 'npcink-abilities-toolkit' ); ?>
 					</button>
-					<span class="npcink-abilities-toolkit-actions__sep" aria-hidden="true">·</span>
-					<button type="button" class="button-link npcink-abilities-toolkit-quiet-action" data-npcink-abilities-toolkit-fetch="<?php echo esc_url( $categories_url ); ?>">
+					<button type="button" class="button" data-npcink-abilities-toolkit-fetch="<?php echo esc_url( $categories_url ); ?>">
 						<?php echo esc_html__( 'Fetch Categories', 'npcink-abilities-toolkit' ); ?>
 					</button>
 				</p>
 				<div class="npcink-abilities-toolkit-connection-card__ops-folds">
-					<details class="npcink-abilities-toolkit-disclosure npcink-abilities-toolkit-disclosure--quiet npcink-abilities-toolkit-discovery-response">
+					<details class="npcink-abilities-toolkit-disclosure npcink-abilities-toolkit-disclosure--quiet npcink-abilities-toolkit-discovery-response" hidden>
 						<summary><?php echo esc_html__( 'Discovery response', 'npcink-abilities-toolkit' ); ?></summary>
 						<div class="npcink-abilities-toolkit-disclosure__body">
 							<p class="npcink-abilities-toolkit-actions">

@@ -206,9 +206,8 @@ final class Task_Groups {
 			$base = function_exists( 'admin_url' ) ? admin_url( $page . Test_Page::MENU_SLUG ) : ( $page . Test_Page::MENU_SLUG );
 		}
 
-		$args = array_merge( array( 'npcink_abilities_toolkit_tab' => 'overview' ), $query );
 		$args = array_filter(
-			$args,
+			$query,
 			static function ( $value ) {
 				return '' !== $value;
 			}

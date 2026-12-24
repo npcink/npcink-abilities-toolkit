@@ -106,14 +106,9 @@ Developer Tools sub-view keeps **at most one solid primary button**.
 
 **Connection**
 
-- One page heading only: **Connection values** (subnav already says Connection —
-  do not repeat a visible Connection h2);
-- Connection values table (Abilities / Categories / Contract endpoints + Copy);
-- one faint docs-only link row under the table (REST client quickstart · Host
-  Approval Contract) — never share a visual band with discovery actions;
-- a separate ops band: small **Raw discovery fetches** title, then Fetch
-  Abilities · Fetch Categories, then folded Discovery response / Ability ID export
-  as compact text disclosures (not empty gray cards).
+- Use `tab=dev` for Connection and `tab=runtime`, `tab=checks` or `tab=scenarios` for the other sections. Keep old bookmarks readable. The default catalog needs no tab.
+- Use WordPress settings rows with labeled read-only URLs and adjacent Copy buttons, followed by both integration guides.
+- Group the two discovery requests with visible authentication guidance. Show the response only after a result or error; keep ID export independently available.
 
 **Checks**
 

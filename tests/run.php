@@ -437,7 +437,7 @@ foreach (
 		'Copy Abilities Endpoint',
 		'Copy Contract Endpoint',
 		'npcink-abilities-toolkit-contract-endpoint',
-		'Most site operators do not need Connection values.',
+		'npcink-abilities-toolkit-endpoint',
 		'npcink_abilities_toolkit_readonly_check',
 		'data-npcink-abilities-toolkit-readonly-check',
 			'Run Site Info',
@@ -552,7 +552,8 @@ foreach (
 	array(
 		'render_technical_tab',
 		'npcink-abilities-toolkit-ability-table',
-		"=> 'technical'",
+		"array( 'tab' => \$tab )",
+		"'dev' === \$tab",
 		'npcink-abilities-toolkit-ability-catalog',
 		'Developer Tools',
 		'get_technical_subs',
@@ -566,7 +567,7 @@ foreach (
 
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, "esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>" ), 'admin page heading matches the registered menu label so the clicked destination is confirmed on arrival.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'Docs_Links::troubleshooting() ); ?>"' ) && false !== strpos( $admin_test_page, "esc_html__( 'Troubleshooting docs', 'npcink-abilities-toolkit' )" ), 'overview attention notes link the troubleshooting guidance.' );
-npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'The abilities and categories endpoints are public discovery values' ) && false !== strpos( $admin_test_page, 'requires a signed-in admin session' ), 'connection values explain which endpoints are public and which need an authenticated admin session.' );
+npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'External clients should use WordPress REST authentication.' ) && false === strpos( $admin_test_page, 'public discovery values' ), 'connection guidance explains authentication without promising anonymous access.' );
 npcink_abilities_toolkit_assert_true(
 	false !== strpos( $admin_test_page, 'data-npcink-abilities-toolkit-copy="npcink-abilities-toolkit-admin-output"' )
 	&& false !== strpos( $admin_test_page, 'data-npcink-abilities-toolkit-copy="npcink-abilities-toolkit-connection-output"' )
@@ -583,7 +584,8 @@ npcink_abilities_toolkit_assert_true(
 );
 npcink_abilities_toolkit_assert_true(
 	false !== strpos( $admin_test_page, "esc_html__( 'Discovery response', 'npcink-abilities-toolkit' )" )
-	&& false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-discovery-response' )
+	&& false !== strpos( $admin_test_page, 'npcink-abilities-toolkit-discovery-response" hidden' )
+	&& false !== strpos( $admin_js, 'disclosure.hidden = false' )
 	&& false !== strpos( $admin_js, 'function revealOutput' )
 	&& false !== strpos( $admin_js, 'disclosure.open = true' ),
 	'discovery response stays folded until a fetch reveals and opens its disclosure.'
