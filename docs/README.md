@@ -10,6 +10,8 @@ repository owns Toolkit ability contracts and reusable static workflow
 definitions, but it should not become the platform coordination source of
 truth.
 
+Before adding admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](archive/2026-12-24-ability-settings.md#单页后台移除决策先归档基线-17eb3fe). Require a reproduced gap before rebuilding retired UI.
+
 ## Plugin Authors
 
 Use this path when another WordPress plugin wants to provide abilities through

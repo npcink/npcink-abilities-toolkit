@@ -64,3 +64,21 @@ standalone placement verification, CI, user sign-off or production deployment.
 Verify old/new navigation, mobile layout, copy, request success/failure, export, denied access and source gates. Restore only the affected navigation, template, assets and translations from 2d96aab if consumers break; reopen if a real host conflict or usability regression emerges.
 
 Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 strings) passed. Browser fixture using the plugin renderer verified short routes, historical links, unknown tab fallback, denied access, three clipboard targets, ID export, mocked success/network failure and 390/1120 px layouts. 119 plan only: all five runtime files matched prior baselines (JS 115beb5; others 2d96aab). No new live acceptance, settings write or release. Publication awaits independent review.
+
+## 单页后台移除决策（先归档，基线 17eb3fe）
+
+**后续 AI 先读：本节取代上面两次保留独立开发者页的决定。** 不要因旧截图、发布日志、翻译条目或旧测试重新实现这些页面。Toolkit 提供能力和静态定义，不维护 API 调试器、运行控制台或工作流演示。用户确认内部开发阶段优先做减法；没有正式用户不代表没有内部调用。
+
+119 旧版观察：运行环境列出 7 个包；检查在运行前已有说明、空结果及原始响应；工作流展示 12 张卡。代码核对：`Test_Page::render_technical_tab` 是下列子页分发点。在本仓及相邻 npcink 插件 includes 未发现其他代码依赖子页、卡片类、批量 ID 复制目标或私有 AJAX 检查动作（不代表外部客户端普查）。`Plugin` 仍调用 `Task_Groups::catalog_url`；目录仍使用分组、分类、风险过滤和分页。保留这些真实调用。
+
+|拟退役入口及代码（均在 includes/Admin 或 assets）|依据及替代方式|仅在以下新证据出现时重开|
+|---|---|---|
+|`technical`、`tab=dev/runtime/checks/scenarios`、旧长参数及导航|一个菜单页已能承载只读设置、目录和折叠的开发者信息；旧链接忽略 tab 后仍落到本页，无独立路由或重定向|出现单页无法完成的独立操作任务|
+|`Overview_Sections::render_runtime`、`render_package_status`、`Catalog_Presentation` 及包常量|菜单存在与注册计数都不能证明客户端授权。保留注册/回调/路由异常、能力目录、只读限制与排障文档；版本看站点健康，包策略查注册配置|真实缺失能力无法用目录、异常提示和包配置定位|
+|`render_site_checks` 的 site-info 分支、说明表、空状态、`admin.js` 摘要渲染|`rest_do_request` 仅证明站内调用；保留一次手动、限字段的 `wp-diagnostics-summary` 及结果复制，客户端授权在实际调用方验证；`site-info` 能力仍在|脱敏结果无法诊断可复现故障且有明确缺失字段|
+|`render_developer_access` 的分类框、发现 GET 调试器、`render_advanced_checks` ID 导出|保留能力和契约两个地址与接入文档；分类用标准 REST，单个 ID 查目录；审计完整注册 ID 可用 `array_keys( npcink_abilities_toolkit_get_registered() )`，不能拿 REST 可见子集代替|有实际批量交付需求且现有调用方无法读取注册表|
+|`Scenario_Cards`、`Scenario_Translations`、专属样式及多语场景文案|卡片只展示静态示例；改由宿主使用 `list-workflow-recipes`、`get-workflow-recipe` 或 `npcink_abilities_toolkit_get_workflow_definitions()`；入口状态使用 `include_entrypoint_status`|宿主无法通过既有契约完成已验证的发现任务，优先修契约而非复制卡片|
+
+边界：仅本仓后台、专用资源、语言包、文档及相应测试；无跨仓契约变更，不需矩阵。保留 `manage_options`、nonce、能力权限、脱敏、默认 dry-run 和宿主批准；不动能力、配方、注册策略、存储、费用、队列及在途回执。目标是载入时零能力执行；手动诊断每次一条本地请求，不主动外发。禁止为兼容保留第二套实现。
+
+验证计划：旧链接、两种菜单、目录过滤/空结果、只读提醒、无权限、诊断禁用/失败/成功、复制、移动端、配方发现、翻译及源码门禁。若发现未覆盖调用方，停止相关删除；用 `git show 17eb3fe:<path>` 查旧代码，按需反向应用本次实现提交并重跑门禁，禁止覆盖并行改动。119 以实际文件摘要为准，不能把本地基线当已部署版本。
