@@ -17,3 +17,9 @@
 先验证默认行为、伪造字段、无证据、失败与未命中、匹配复用、异步、部分结果、旧版不发请求及无写入。先升级 Toolkit，再升级 Toolbox；回退先撤 Toolbox 实现再撤 Toolkit。仅真实消费者出现不兼容或来源判断错误时重审，不恢复本地候选生成。匿名单篇与批量交付仍按原决策隔离，不以共享读取为由增加插件安装依赖。
 
 结构门禁补充：原 Media_Alt_Caption_Read_Methods.php 1229 行，候选新增分支后超出上限。入选行逐字段复制私有 candidate_quality 的全部返回项，阻塞行仅取子集。计划只将入选行直接合并同一私有结果，阻塞行继续限制字段；用已有清单与视觉用例核对结果，不放宽结构门禁。随实现一起回退。
+
+### 本地验证｜Toolkit 8cb6ff4 + Toolbox 38acaac4
+
+两仓 `composer test:all`、PHPStan、Toolbox 变更服务 PHPCS 通过，未放宽结构门禁。Toolbox 中运行 `NPCINK_TEST_TOOLKIT_ROOT=../visual-once-toolkit php tests/provider-services-behavior.php`（指向配套源码目录）：真实能力定义和 PHP 回调，模拟 WordPress 与识别服务。一张图 1 次识别请求、1 次审核，消费 Toolkit 90 分；独立桩 87 分原样保留。无二次候选评分、提案、执行或写入。元数据混入拒绝，权限不足、缺插件或未声明 visual_only 时 0 次识别；部分结果、已受理后审核失败保留运行号且不重投。查询失败、回执缺失或错配 0 上传/识别；确认未命中可首次识别，相同指纹复用 0 新请求，换图重新识别。普通审核仍接受元数据。Toolbox 已无候选构造评分、上下文分类与视觉证据二次合并方法；仍按最终选中项汇总，Provider_Workflow_Plans_Service 仍复核实际拟采用值。
+
+仅本地离线证据；未测真实 WordPress、费用、部署、CI 或人工验收。
