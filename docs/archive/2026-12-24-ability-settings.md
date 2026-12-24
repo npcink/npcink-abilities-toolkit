@@ -148,3 +148,9 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 ### 目录紧凑化决定（基线 6ce6683）
 
 用户第 4 页截图中，`Catalog_Sections::render_ability_table` 重复输出弹窗描述且把详情操作放在标题下面，5 行已将唯一分页挤出首屏。批准移除表格描述输出，保留原注册数据、描述搜索、异常标记与弹窗全文；操作移至详情列，上下复用同一分页，默认 5 条。仅改 Toolkit 目录、CSS、语言文件、测试及文档；无契约、权限、配置、能力执行变化，不需跨仓矩阵。验证桌面、窄屏、翻页与筛选、弹窗、翻译、源码和 PHPStan。若实际任务无法凭名称辨识，再评估摘要；回退到上述基线对应文件，119 仅按核对过的摘要增量处理。
+
+### 紧凑目录 119 验证（2026-12-24）
+
+决策 `cd37bbc`，实现 `f533d3a`。隔离副本通过 `composer test:core`、`composer test:all`、`composer analyse:phpstan`；以 `6ce6683` 为基线，Catalog 的 PHPStan 四级错误 0 → 0。七语 msgfmt 检查和差异检查通过。119 按旧 SHA 核对、备份并仅增量同步中文 MO、`assets/admin.css`、`includes/Admin/Catalog_Sections.php`，新摘要均匹配，未同步其他会话修改。
+
+119 临时管理员浏览器检查通过：1366×768 第 4 页顶部可翻页，5 行、5 列，描述不在表格，详情列可打开全文并用 Esc 关闭；顶部到第 5 页、底部返回第 4 页。390×844 显示上一页、4 / 34、下一页，无横向溢出。描述片段搜索命中 1 项，无结果时无表格及分页。截图为本机会话附件 compact-119.png、compact-mobile.png。临时账号已移除。未逐一实测其他语言及所有每页条数，未做 CI、生产发布或人工验收。
