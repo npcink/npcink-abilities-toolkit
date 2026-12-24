@@ -609,3 +609,11 @@ foreach ( array( array(), array( 'attachment_id' => 712 ), array( 'attachment_id
 	$visual_input['image_context_evidence']['items'] = $invalid_visual ? array( $invalid_visual + array( 'visual_summary' => 'A bicycle against a brick wall' ) ) : array();
 	npcink_abilities_toolkit_assert_same( array(), $core_read_package->build_media_alt_caption_review_set( $visual_input )['data']['selected_items'], 'Absent, mismatched and pending evidence never use metadata' );
 }
+
+$visual_row = array( 'attachment_id' => 711, 'visual_summary' => 'A red bicycle leans against a brick wall beside a tree.' );
+foreach ( array( null, 'processing', 'ready', 'completed' ) as $raw_status ) {
+	$late_status = $visual_row + array_fill( 0, 98, 'padding' ) + array( 'status' => $raw_status );
+	$visual_input['image_context_evidence']['items'] = array( $visual_row, $late_status );
+	$rows = $core_read_package->build_media_alt_caption_review_set( $visual_input )['data']['selected_items'];
+	npcink_abilities_toolkit_assert_same( in_array( $raw_status, array( 'ready', 'completed' ), true ), ! empty( $rows ), 'Check last raw status before the 100-field payload limit' );
+}

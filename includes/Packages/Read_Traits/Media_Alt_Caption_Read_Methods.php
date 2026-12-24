@@ -41,7 +41,7 @@ trait Media_Alt_Caption_Read_Methods {
 		$visual_only            = true === ( $input['visual_only'] ?? false );
 		$image_context_evidence = is_array( $input['image_context_evidence'] ?? null ) ? $input['image_context_evidence'] : array();
 		$items                  = is_array( $media_snapshot['items'] ?? null ) ? $media_snapshot['items'] : array();
-		$image_context_by_id    = $this->media_alt_caption_index_image_context_evidence( $image_context_evidence );
+		$image_context_by_id    = $this->media_alt_caption_index_image_context_evidence( $image_context_evidence, $visual_only );
 		$source_policy          = $this->media_alt_caption_review_source_policy( $media_snapshot );
 		$media_scope            = sanitize_key( (string) ( $media_snapshot['media_scope'] ?? ( 'current_article_media_metadata_only' === (string) ( $media_snapshot['snapshot_policy'] ?? '' ) ? 'current_article_used_images' : 'media_library_sample' ) ) );
 		$post_context           = is_array( $media_snapshot['post_context'] ?? null ) ? $this->media_alt_caption_sanitize_payload( $media_snapshot['post_context'] ) : array();
@@ -73,9 +73,6 @@ trait Media_Alt_Caption_Read_Methods {
 					if ( 0 === strpos( (string) $field, 'image_context_' ) ) {
 						unset( $item[ $field ] );
 					}
-				}
-				if ( ! in_array( $item_evidence['status'] ?? 'ready', array( 'ready', 'completed' ), true ) ) {
-					$item_evidence = array();
 				}
 			}
 			if ( ! empty( $item_evidence ) ) {
@@ -356,12 +353,13 @@ trait Media_Alt_Caption_Read_Methods {
 	}
 
 	/**
-	 * Indexes reviewed visual context evidence by attachment id.
+	 * Check status before payload truncation; only absent legacy status is implicit.
 	 *
 	 * @param array<string,mixed> $image_context_evidence Evidence payload.
+	 * @param bool                $visual_only Require completed evidence.
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function media_alt_caption_index_image_context_evidence( array $image_context_evidence ) {
+	private function media_alt_caption_index_image_context_evidence( array $image_context_evidence, bool $visual_only ) {
 		if (
 			'image_context_evidence.v1' !== (string) ( $image_context_evidence['contract_version'] ?? '' )
 			|| 'suggestion_only' !== (string) ( $image_context_evidence['write_posture'] ?? '' )
@@ -385,7 +383,8 @@ trait Media_Alt_Caption_Read_Methods {
 			$item['write_posture']            = 'suggestion_only';
 			$item['direct_wordpress_write']   = false;
 			$item['needs_human_visual_check'] = true;
-			$indexed[ $attachment_id ]        = $this->media_alt_caption_sanitize_payload( $item );
+			$invalid = $visual_only && array_key_exists( 'status', $item ) && ! in_array( $item['status'], array( 'ready', 'completed' ), true );
+			$indexed[ $attachment_id ] = $invalid ? array() : $this->media_alt_caption_sanitize_payload( $item );
 		}
 
 		return $indexed;
