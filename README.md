@@ -87,19 +87,11 @@ After activating the plugin with a Npcink AI host plugin, open
 is installed without a Npcink AI host menu, open **Tools -> AI Ability
 Set** instead.
 
-The default page is intended for site operators. It shows site ability status
-and read-only status indicators:
+The Abilities tab shows registration status, the operator read-only setting,
+and a searchable catalog with task group, risk, provider and technical details.
+Registration is not client authorization. Developer Tools → Runtime shows
+package states and discovery metadata. Developer Tools → Checks can:
 
-- WordPress Abilities API support
-- available ability count
-- whether write-like abilities require host approval
-- whether a Npcink AI host menu is detected
-- direct links to available abilities, safe checks, and developer connection information
-
-The Ability Catalog and Checks views under Developer Tools can:
-
-- filter abilities by name, description, category, risk, technical ID, and page size
-- show user-facing ability labels, descriptions, risk posture, availability, and technical details
 - run `npcink-abilities-toolkit/site-info` and a bounded `npcink-abilities-toolkit/wp-diagnostics-summary` as read-only checks
 - explain what each check proves and what it does not prove before it runs
 - show check results as a plain summary table, with raw JSON kept behind a support disclosure

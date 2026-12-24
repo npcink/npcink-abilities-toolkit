@@ -103,7 +103,7 @@ msgstr "复制失败"
 msgid ""
 "Review the WordPress abilities this site exposes to AI clients, including "
 "which actions are read-only and which require host approval."
-msgstr "查看此站点向 AI 客户端开放的 WordPress 能力，包括哪些操作是只读的，哪些操作需要 host 审批。"
+msgstr "查看此站点向 AI 客户端开放的 WordPress 能力，包括哪些操作是只读的，哪些操作需宿主审批。"
 
 #: includes/Admin/Test_Page.php:182
 msgid ""
@@ -117,7 +117,7 @@ msgstr "AI 能在这个网站上做什么"
 
 #: includes/Admin/Test_Page.php:293 includes/Admin/Test_Page.php:1018
 msgid "Requires host approval"
-msgstr "需要 host 审批"
+msgstr "需宿主审批"
 
 #: includes/Admin/Test_Page.php:293 includes/Admin/Test_Page.php:474
 msgid "host approval"
@@ -333,7 +333,7 @@ msgstr "写入与破坏性能力已注册。它们默认保持 dry-run，只有�
 
 #: includes/Admin/Test_Page.php:605
 msgid "Read the host approval contract"
-msgstr "阅读 host 审批契约"
+msgstr "阅读宿主审批契约"
 
 #: includes/Admin/Test_Page.php:698
 msgid "Abilities API registration functions are unavailable."
@@ -1002,7 +1002,7 @@ msgstr "WordPress 写入能力"
 msgid ""
 "Host-governed WordPress write and destructive abilities with dry-run "
 "previews and external approval."
-msgstr "host 治理的 WordPress 写入和破坏能力，具有 dry-run 预览和外部批准。"
+msgstr "host 治理的 WordPress 写入和破坏能力，具有 模拟执行结果和外部批准。"
 
 #: includes/Packages/Core_Destructive_Package.php:80
 msgid "Delete Term"
@@ -1012,7 +1012,7 @@ msgstr "删除术语"
 msgid ""
 "Deletes a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后删除分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后删除分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:106
 msgid "Merge Terms"
@@ -1022,7 +1022,7 @@ msgstr "合并条款"
 msgid ""
 "Moves objects from source terms to a target term, then deletes source terms "
 "after host approval."
-msgstr "将对象从源分类项移动到目标分类项，然后在 host 批准后删除源分类项。"
+msgstr "将对象从源分类项移动到目标分类项，然后经宿主批准后删除源分类项。"
 
 #: includes/Packages/Core_Destructive_Package.php:142
 msgid "Bulk Update Post Terms"
@@ -1032,7 +1032,7 @@ msgstr "批量更新文章条款"
 msgid ""
 "Bulk updates post or page taxonomy terms after host approval, with computed "
 "dry-run previews and per-post before/after audit."
-msgstr "在 host 批准后批量更新文章或页面分类项，并提供计算的 dry-run 预览和每个文章之前/之后的审核。"
+msgstr "经宿主批准后批量更新文章或页面分类项，并提供计算的 模拟执行结果和每个文章之前/之后的审核。"
 
 #: includes/Packages/Core_Destructive_Package.php:242
 msgid "Spam Comment"
@@ -1042,7 +1042,7 @@ msgstr "垃圾评论"
 msgid ""
 "Marks one comment as spam after host approval, or returns a dry-run preview "
 "by default."
-msgstr "在 host 批准后将一条评论标记为垃圾邮件，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一条评论标记为垃圾邮件，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:259
 msgid "Trash Comment"
@@ -1052,7 +1052,7 @@ msgstr "垃圾评论"
 msgid ""
 "Moves one comment to trash after host approval, or returns a dry-run preview"
 " by default."
-msgstr "在 host 批准后将一条评论移至回收站，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一条评论移至回收站，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:276
 msgid "Delete Media Permanently"
@@ -1062,7 +1062,7 @@ msgstr "永久删除媒体"
 msgid ""
 "Permanently deletes one media attachment after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后永久删除一个媒体附件，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后永久删除一个媒体附件，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:301
 msgid "Trash Post"
@@ -1072,7 +1072,7 @@ msgstr "垃圾帖"
 msgid ""
 "Moves one post to trash after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后将一篇文章移至回收站，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一篇文章移至回收站，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:325
 msgid "Delete Post Permanently"
@@ -1082,7 +1082,7 @@ msgstr "永久删除文章"
 msgid ""
 "Permanently deletes one post after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后永久删除一篇文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后永久删除一篇文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:397
 msgid "Term deletion failed."
@@ -2023,7 +2023,7 @@ msgstr "找不到菜单。"
 msgid ""
 "Host-governed WordPress write abilities with dry-run previews and external "
 "approval."
-msgstr "host 治理的 WordPress 写入功能，具有 dry-run 预览和外部批准。"
+msgstr "host 治理的 WordPress 写入功能，具有 模拟执行结果和外部批准。"
 
 #: includes/Packages/Core_Write_Package.php:140
 msgid "Create Draft"
@@ -2033,7 +2033,7 @@ msgstr "创建草稿"
 msgid ""
 "Creates a draft post or page after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后创建草稿文章或页面，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建草稿文章或页面，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:187
 msgid "Update Post"
@@ -2043,7 +2043,7 @@ msgstr "更新文章"
 msgid ""
 "Updates a post title, content, or excerpt after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后更新文章标题、内容或摘录，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章标题、内容或摘录，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:221
 msgid "Set Post SEO Meta"
@@ -2053,7 +2053,7 @@ msgstr "设置文章 SEO 元"
 msgid ""
 "Updates SEO title and description metadata for one post after host approval,"
 " or returns a dry-run preview by default."
-msgstr "在 host 批准后更新一篇文章的 SEO 标题和描述元数据，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新一篇文章的 SEO 标题和描述元数据，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:253
 msgid "Adopt Article Audio"
@@ -2063,7 +2063,7 @@ msgstr "采用文章音频"
 msgid ""
 "Writes reviewed generated narration or audio summary metadata to one post "
 "after host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后，将已审核的生成旁白或音频摘要元数据写入一篇文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后，将已审核的生成旁白或音频摘要元数据写入一篇文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:297
 msgid "Patch Post Content"
@@ -2073,7 +2073,7 @@ msgstr "补丁发布内容"
 msgid ""
 "Applies text patch operations to saved post content after host approval, or "
 "returns a dry-run preview by default."
-msgstr "在 host 批准后将文本修补操作应用于保存的文章内容，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将文本修补操作应用于保存的文章内容，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:348
 msgid "Patch Setting Value"
@@ -2083,7 +2083,7 @@ msgstr "补丁设置值"
 msgid ""
 "Applies exact text replacement operations to one option or theme mod after "
 "host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将精确的文本替换操作应用于一个选项或主题模组，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将精确的文本替换操作应用于一个选项或主题模组，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:401
 msgid "Update Post Blocks"
@@ -2093,7 +2093,7 @@ msgstr "更新文章块"
 msgid ""
 "Writes Gutenberg blocks into post content after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后将 Gutenberg 块写入文章内容，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将 Gutenberg 块写入文章内容，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:442
 msgid "Update Template Blocks"
@@ -2103,7 +2103,7 @@ msgstr "更新模板区块"
 msgid ""
 "Writes reviewed Gutenberg blocks into a wp_template entity after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将已审核的 Gutenberg 区块写入 wp_template 实体，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将已审核的 Gutenberg 区块写入 wp_template 实体，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:486
 msgid "Upsert Template Blocks"
@@ -2113,7 +2113,7 @@ msgstr "创建或更新模板区块"
 msgid ""
 "Creates or updates a reviewed wp_template override after host approval, or "
 "returns a dry-run preview by default."
-msgstr "在 host 批准后创建或更新已审核的 wp_template 覆盖项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建或更新已审核的 wp_template 覆盖项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:537
 msgid "Update Template Part Blocks"
@@ -2123,7 +2123,7 @@ msgstr "更新模板部件区块"
 msgid ""
 "Writes reviewed Gutenberg blocks into a wp_template_part entity after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将已审核的 Gutenberg 区块写入 wp_template_part 实体，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将已审核的 Gutenberg 区块写入 wp_template_part 实体，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:581
 msgid "Set Post Slug"
@@ -2133,7 +2133,7 @@ msgstr "设置柱塞"
 msgid ""
 "Updates a post slug after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:610
 msgid "Set Post Author"
@@ -2143,7 +2143,7 @@ msgstr "设置文章作者"
 msgid ""
 "Updates a post author after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章作者，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章作者，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:638
 msgid "Set Post Template"
@@ -2153,7 +2153,7 @@ msgstr "设置文章模板"
 msgid ""
 "Updates a post template after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后更新文章模板，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章模板，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:666
 msgid "Set Post Format"
@@ -2163,7 +2163,7 @@ msgstr "设置文章格式"
 msgid ""
 "Updates a post format after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章格式，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章格式，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:697
 msgid "Create Term"
@@ -2173,7 +2173,7 @@ msgstr "创建术语"
 msgid ""
 "Creates a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后创建分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:728
 msgid "Update Term"
@@ -2183,7 +2183,7 @@ msgstr "更新期限"
 msgid ""
 "Updates a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后更新分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:763
 msgid "Set Post Terms"
@@ -2193,7 +2193,7 @@ msgstr "设置文章条款"
 msgid ""
 "Updates a post taxonomy terms in replace, append, or remove mode after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后以替换、追加或删除模式更新文章分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后以替换、追加或删除模式更新文章分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:814
 msgid "Update Media Details"
@@ -2203,7 +2203,7 @@ msgstr "更新媒体详细信息"
 msgid ""
 "Updates attachment title, alt, caption, description, and attribution fields "
 "after host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后更新附件标题、替代项、标题、描述和属性字段，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新附件标题、替代项、标题、描述和属性字段，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:866
 msgid "Upload Media From URL"
@@ -2213,7 +2213,7 @@ msgstr "从 URL 上传媒体"
 msgid ""
 "Downloads one remote media asset into the WordPress media library after host"
 " approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将一项远程媒体资源下载到 WordPress 媒体库中，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一项远程媒体资源下载到 WordPress 媒体库中，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:914
 msgid "Optimize Media Asset"
@@ -2223,7 +2223,7 @@ msgstr "优化媒体资产"
 msgid ""
 "Generates an optimized derivative for one image attachment after host "
 "approval, preserving the original file."
-msgstr "在 host 批准后为一个图像附件生成优化的衍生文件，并保留原始文件。"
+msgstr "经宿主批准后为一个图像附件生成优化的衍生文件，并保留原始文件。"
 
 #: includes/Packages/Core_Write_Package.php:951
 msgid "Replace Media File"
@@ -2234,7 +2234,7 @@ msgid ""
 "Replaces one attachment main file with a previously generated optimized "
 "derivative after host approval, preserving backup metadata for restore-"
 "media-backup."
-msgstr "在 host 批准后，将一个附件主文件替换为先前生成的优化衍生文件，并保留用于恢复媒体备份的备份元数据。"
+msgstr "经宿主批准后，将一个附件主文件替换为先前生成的优化衍生文件，并保留用于恢复媒体备份的备份元数据。"
 
 #: includes/Packages/Core_Write_Package.php:996
 msgid "Restore Media Backup"
@@ -2244,7 +2244,7 @@ msgstr "恢复媒体备份"
 msgid ""
 "Restores one attachment by copying a recorded backup back to the original "
 "media path and URL after host approval."
-msgstr "在 host 批准后，通过将录制的备份复制回原始媒体路径和 URL 来恢复一个附件。"
+msgstr "经宿主批准后，通过将录制的备份复制回原始媒体路径和 URL 来恢复一个附件。"
 
 #: includes/Packages/Core_Write_Package.php:1041
 msgid "Clean Up Expired Media Backups"
@@ -2264,7 +2264,7 @@ msgstr "重命名媒体文件"
 msgid ""
 "Renames one attachment main file within its current uploads directory after "
 "host approval, preserving a backup and rollback metadata."
-msgstr "在 host 批准后重命名当前上传目录中的一个附件主文件，保留备份和回滚元数据。"
+msgstr "经宿主批准后重命名当前上传目录中的一个附件主文件，保留备份和回滚元数据。"
 
 #: includes/Packages/Core_Write_Package.php:1107
 msgid "Adopt Cloud Media Derivative"
@@ -2284,7 +2284,7 @@ msgstr "设置文章特色图片"
 msgid ""
 "Sets a post featured image from an attachment ID or approved remote media "
 "URL, or returns a dry-run preview by default."
-msgstr "设置来自附件 ID 或批准的远程媒体 URL 的文章特色图像，或默认返回 dry-run 预览。"
+msgstr "设置来自附件 ID 或批准的远程媒体 URL 的文章特色图像，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1192
 msgid "Schedule Post"
@@ -2294,7 +2294,7 @@ msgstr "安排文章"
 msgid ""
 "Schedules a post for future publication after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后安排文章以便将来发布，或者默认返回 dry-run 预览。"
+msgstr "经宿主批准后安排文章以便将来发布，或者默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1226
 msgid "Publish Post"
@@ -2304,7 +2304,7 @@ msgstr "发布文章"
 msgid ""
 "Publishes a draft or pending post after host approval. Only treat the post "
 "as publicly accessible after this succeeds."
-msgstr "在 host 批准后发布草稿或待处理的文章。仅在成功后才将文章视为可公开访问。"
+msgstr "经宿主批准后发布草稿或待处理的文章。仅在成功后才将文章视为可公开访问。"
 
 #: includes/Packages/Core_Write_Package.php:1253
 msgid "Restore Post"
@@ -2314,7 +2314,7 @@ msgstr "恢复文章"
 msgid ""
 "Restores a trashed post or page after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后恢复已删除的文章或页面，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后恢复已删除的文章或页面，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1279
 msgid "Approve Comment"
@@ -2324,7 +2324,7 @@ msgstr "批准评论"
 msgid ""
 "Approves one comment after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后批准一条评论，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后批准一条评论，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1305
 msgid "Reply Comment"
@@ -2334,7 +2334,7 @@ msgstr "回复评论"
 msgid ""
 "Replies to one comment as the current user after host approval, or returns a"
 " dry-run preview by default."
-msgstr "在 host 批准后以当前用户身份回复一条评论，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后以当前用户身份回复一条评论，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1351
 msgid "Post type is invalid."
@@ -4793,7 +4793,7 @@ msgstr "为 true 时，返回由 host 治理的预览，不修改 WordPress。"
 msgid ""
 "When true, attempt the final commit. Host approval context is still "
 "required."
-msgstr "为 true 时，尝试执行最终提交。仍然需要 host 审批上下文。"
+msgstr "为 true 时，尝试执行最终提交。仍然需宿主审批上下文。"
 
 #: includes/Registry/Contract_Normalizer.php:231
 msgid ""
@@ -5498,7 +5498,7 @@ msgid "Write abilities stay dry-run until host approval"
 msgstr "写入能力在获得 host 审批前保持 dry-run"
 
 msgid "Review the WordPress abilities this site exposes to AI clients, including which actions are read-only and which require host approval. This plugin exposes WordPress abilities; it does not run models, approve proposals, or execute AI workflows by itself."
-msgstr "查看本站向 AI 客户端开放的 WordPress 能力，包括哪些操作为只读、哪些需要 host 审批。本插件只暴露 WordPress 能力，本身不运行模型、不审批提案、也不执行 AI 工作流。"
+msgstr "查看本站向 AI 客户端开放的 WordPress 能力，包括哪些操作为只读、哪些需宿主审批。本插件只暴露 WordPress 能力，本身不运行模型、不审批提案、也不执行 AI 工作流。"
 
 msgid "WordPress %s"
 msgstr "WordPress %s"
@@ -5638,7 +5638,7 @@ msgid "Audit table"
 msgstr "审计表"
 
 msgid "All groups"
-msgstr "全部组别"
+msgstr "全部任务分类"
 
 msgid "Runtime and developer packages"
 msgstr "运行时与开发者包"
@@ -5847,3 +5847,61 @@ msgstr "大尺寸图片宽度"
 #: includes/Support/Site_Settings.php:59
 msgid "Large image height"
 msgstr "大尺寸图片高度"
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "任务分类"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "来源"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "技术详情"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "内置"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "运行环境"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "独立运行"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr "部分能力缺少可调用的处理函数，请检查列表中标记的项目。"
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr "已注册 %d 项能力。注册并不代表 AI 客户端已获授权。"
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "停用写入和删除类能力包"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr "保存后从下一次请求起生效，宿主无法覆盖此限制。读取能力和评论辅助不受影响。关闭只读模式后，实际修改仍需宿主审批。"
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "保存更改"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "工作流定义"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "能力"

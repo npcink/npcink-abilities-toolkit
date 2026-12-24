@@ -143,8 +143,8 @@ Uninstalling removes the plugin's stored options, per-admin notice state (welcom
 
 == Screenshots ==
 
-1. Overview tab: site ability status tiles and metrics, the ability package list with write safeguards, task-grouped capability map, and next actions.
-2. Ability Catalog view under Developer Tools: task-grouped browse with search, plus a developer audit table, availability, and filters.
+1. Abilities tab: registration status and the read-only mode setting.
+2. Ability Catalog: search, group and risk filters, technical details and pagination.
 3. Checks view under Developer Tools: read-only checks explained before running, summary results, and raw responses kept behind a support disclosure.
 4. Connection view under Developer Tools: copyable REST endpoint values, integration guidance, and discovery responses kept in a disclosure.
 

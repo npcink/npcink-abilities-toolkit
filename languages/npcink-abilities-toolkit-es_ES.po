@@ -6545,3 +6545,67 @@ msgstr "No se pudo guardar la imagen procesada como un nuevo medio. Revise el or
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "No se pudo eliminar el nuevo medio tras un error de importación. Revise este adjunto antes de reintentarlo."
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "Grupo de tareas"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "Origen"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "Integrada"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "Entorno de ejecución"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "Independiente"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr ""
+"Algunas capacidades no tienen una función ejecutable. Revisa las filas "
+"marcadas."
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr ""
+"Capacidades registradas: %d. El registro no concede acceso a los clientes."
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "Desactivar los paquetes de escritura y acciones destructivas"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"Se aplica desde la siguiente solicitud. El anfitrión no puede anular esta "
+"restricción. La lectura y los asistentes de comentarios siguen disponibles. "
+"Desactivar el modo de solo lectura no evita la aprobación del anfitrión."
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "Guardar cambios"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "Definiciones de flujos de trabajo"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "Capacidades"

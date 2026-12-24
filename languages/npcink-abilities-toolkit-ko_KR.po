@@ -5686,3 +5686,63 @@ msgstr "처리된 이미지를 새 미디어로 저장하지 못했습니다. �
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "가져오기 실패 후 새 미디어를 삭제하지 못했습니다. 이 첨부 파일을 확인한 후 다시 시도하세요."
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "작업 그룹"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "출처"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "기술 세부 정보"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "기본 제공"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "실행 환경"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "독립 실행"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr "일부 기능에 호출할 수 있는 처리기가 없습니다. 표시된 행을 확인하세요."
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr "등록된 기능: %d개. 등록만으로 클라이언트에 접근 권한이 부여되지는 않습니다."
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "쓰기 및 파괴적 작업 패키지 비활성화"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"다음 요청부터 적용되며 호스트가 이 제한을 무시할 수 없습니다. 읽기와 댓글 도우미는 계속 사용할 수 있습니다. 읽기 전용 모드를 꺼도 "
+"호스트 승인이 필요합니다."
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "변경 사항 저장"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "워크플로 정의"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "기능"

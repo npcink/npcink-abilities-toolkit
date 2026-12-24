@@ -9,8 +9,8 @@ These steps use only wp-admin and are the right first pass for site operators:
 
 1. Open Tools -> AI Ability Set (or Npcink AI -> AI Ability Set when a host
    menu is present).
-2. Read the Site ability status tiles. A tile saying "needs attention" means
-   one of the attention notes below the tiles explains the problem.
+2. Read any warnings above Read-only mode. Search the ability list and
+   expand Technical details to inspect the callback and schema indicators.
 3. If WordPress is older than 6.9, update WordPress first; the Abilities API
    this plugin needs ships with WordPress 6.9.
 4. Open Developer Tools -> Checks and run the two safe checks. They never
@@ -24,7 +24,7 @@ These steps use only wp-admin and are the right first pass for site operators:
 
 ## Turn Ability Packages On Or Off
 
-The Overview page lists the built-in ability bundles and whether each is
+Developer Tools -> Runtime lists the built-in ability bundles and whether each is
 registered. Turning a bundle off is a one-filter change; a small must-use
 plugin is the simplest way to keep it out of your theme:
 

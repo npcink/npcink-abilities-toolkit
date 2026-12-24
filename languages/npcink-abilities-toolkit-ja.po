@@ -5691,3 +5691,62 @@ msgstr "処理済み画像を新しいメディアとして保存できません
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "取り込み失敗後に新しいメディアを削除できませんでした。この添付ファイルを確認してから再試行してください。"
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "タスクグループ"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "提供元"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "技術情報"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "組み込み"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "実行環境"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "単独動作"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr "呼び出せる処理がない機能があります。印の付いた行を確認してください。"
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr "登録済みの機能は %d 件です。登録だけではクライアントにアクセス権は付与されません。"
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "書き込みと破壊的操作のパッケージを無効にする"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"次のリクエストから適用され、ホストはこの制限を解除できません。読み取りとコメント補助は引き続き利用できます。読み取り専用モードを解除してもホストの承認は必要です。"
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "ワークフロー定義"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "機能"

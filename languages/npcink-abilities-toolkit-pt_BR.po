@@ -6457,3 +6457,67 @@ msgstr "Não foi possível salvar a imagem processada como nova mídia. Revise o
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "Não foi possível remover a nova mídia após a falha na importação. Revise este anexo antes de tentar novamente."
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "Grupo de tarefas"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "Origem"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "Detalhes técnicos"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "Integrada"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "Ambiente de execução"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "Independente"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr ""
+"Algumas habilidades não têm uma função executável. Confira as linhas "
+"marcadas."
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr ""
+"Habilidades registradas: %d. O registro não concede acesso aos clientes."
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "Desativar pacotes de escrita e ações destrutivas"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"Válido a partir da próxima solicitação. O host não pode ignorar essa "
+"restrição. A leitura e os auxiliares de comentários continuam disponíveis. "
+"Desativar o modo somente leitura não dispensa a aprovação do host."
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "Salvar alterações"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "Definições de fluxos de trabalho"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "Habilidades"

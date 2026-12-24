@@ -383,7 +383,7 @@
 	});
 
 	/*
-	 * Catalog filter selects submit on change; the visible Apply button stays
+	 * Catalog filter selects submit on change; the visible Search button stays
 	 * as the no-JS fallback and still works with scripting enabled.
 	 */
 	document.querySelectorAll('.npcink-abilities-toolkit-filter select').forEach(function (select) {

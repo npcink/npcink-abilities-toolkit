@@ -6574,3 +6574,68 @@ msgstr "L’image traitée n’a pas pu être enregistrée comme nouveau média.
 #: includes/Packages/Write_Traits/Cloud_Media_Import_Write_Methods.php
 msgid "The new media could not be removed after a failed import. Review this attachment before retrying."
 msgstr "Le nouveau média n’a pas pu être supprimé après l’échec de l’importation. Vérifiez cette pièce jointe avant de réessayer."
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "Groupe de tâches"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "Source"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "Détails techniques"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "Intégrée"
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr "Environnement d’exécution"
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr "Autonome"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr ""
+"Certaines capacités n’ont pas de fonction exécutable. Vérifiez les lignes "
+"signalées."
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr ""
+"Capacités enregistrées : %d. L’enregistrement ne donne aucun droit d’accès "
+"aux clients."
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "Désactiver les modules d’écriture et d’actions destructives"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+"Prend effet à la prochaine requête. L’hôte ne peut pas lever cette "
+"restriction. La lecture et les outils de commentaires restent disponibles. "
+"Désactiver la lecture seule ne dispense pas de l’approbation de l’hôte."
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "Enregistrer les modifications"
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr "Définitions des flux de travail"
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr "Capacités"

@@ -5168,3 +5168,61 @@ msgstr ""
 #: includes/Support/Site_Settings.php:59
 msgid "Large image height"
 msgstr ""
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr ""
+
+#: includes/Admin/Overview_Sections.php:26 includes/Admin/Test_Page.php:266
+msgid "Runtime"
+msgstr ""
+
+#: includes/Admin/Overview_Sections.php:29
+msgid "Standalone"
+msgstr ""
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr ""
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr ""
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr ""
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr ""
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr ""
+
+#: includes/Admin/Test_Page.php:268
+msgid "Workflow definitions"
+msgstr ""
+
+#: includes/Admin/Test_Page.php:314
+msgid "Abilities"
+msgstr ""

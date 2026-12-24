@@ -18,9 +18,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Maps registered abilities onto task groups used for browsing, not API risk categories.
  */
 final class Task_Groups {
-	const VIEW_BROWSE = 'browse';
-	const VIEW_AUDIT  = 'audit';
-
 	const OPERATOR_PACKAGE_SLUGS = array(
 		'core_read',
 		'core_write',
@@ -169,7 +166,6 @@ final class Task_Groups {
 				'label'     => $label,
 				'total'     => 0,
 				'write'     => 0,
-				'abilities' => array(),
 			);
 		}
 
@@ -179,7 +175,6 @@ final class Task_Groups {
 			if ( ! isset( $groups[ $slug ] ) ) {
 				$slug = 'other';
 			}
-			$groups[ $slug ]['abilities'][ $ability_id ] = $definition;
 			++$groups[ $slug ]['total'];
 			if ( in_array( $definition['risk_level'] ?? '', array( 'write', 'destructive' ), true ) ) {
 				++$groups[ $slug ]['write'];
@@ -211,13 +206,7 @@ final class Task_Groups {
 			$base = function_exists( 'admin_url' ) ? admin_url( $page . Test_Page::MENU_SLUG ) : ( $page . Test_Page::MENU_SLUG );
 		}
 
-		$args = array_merge(
-			array(
-				'npcink_abilities_toolkit_tab' => 'technical',
-				'npcink_abilities_toolkit_sub' => 'catalog',
-			),
-			$query
-		);
+		$args = array_merge( array( 'npcink_abilities_toolkit_tab' => 'overview' ), $query );
 		$args = array_filter(
 			$args,
 			static function ( $value ) {
@@ -249,37 +238,5 @@ final class Task_Groups {
 		}
 
 		return false;
-	}
-
-	/**
-	 * Renders the Overview task map.
-	 *
-	 * @param array<string,mixed> $registered Registered abilities.
-	 * @return void
-	 */
-	public static function render_map( array $registered ) {
-		$groups = self::summarize( $registered );
-		if ( empty( $groups ) ) {
-			return;
-		}
-		?>
-		<section id="npcink-abilities-toolkit-capability-summary" class="npcink-abilities-toolkit-capability-summary" aria-labelledby="npcink-abilities-toolkit-capability-summary-title">
-			<h2 id="npcink-abilities-toolkit-capability-summary-title"><?php echo esc_html__( 'What AI can do on this site', 'npcink-abilities-toolkit' ); ?></h2>
-			<p class="description"><?php echo esc_html__( 'Grouped by the work they support. Open a group to review those abilities in the catalog.', 'npcink-abilities-toolkit' ); ?></p>
-			<ul class="npcink-abilities-toolkit-capability-summary__groups">
-				<?php foreach ( $groups as $slug => $group ) : ?>
-					<li>
-						<a href="<?php echo esc_url( self::catalog_url( array( 'npcink_abilities_toolkit_group' => $slug ) ) ); ?>">
-							<strong><?php echo esc_html( $group['label'] ); ?></strong>
-							<span class="npcink-abilities-toolkit-capability-summary__count"><?php echo esc_html( (string) (int) $group['total'] ); ?></span>
-							<?php if ( $group['write'] > 0 ) : ?>
-								<span class="npcink-abilities-toolkit-capability-summary__write" aria-label="<?php echo esc_attr__( 'Requires host approval', 'npcink-abilities-toolkit' ); ?>"><?php echo esc_html( (string) (int) $group['write'] ); ?>&nbsp;<?php echo esc_html__( 'host approval', 'npcink-abilities-toolkit' ); ?></span>
-							<?php endif; ?>
-						</a>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		</section>
-		<?php
 	}
 }
