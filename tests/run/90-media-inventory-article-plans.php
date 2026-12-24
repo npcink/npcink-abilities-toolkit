@@ -495,8 +495,7 @@ $taxonomy_recommendation_labels = array_map(
 npcink_abilities_toolkit_assert_true( in_array( 'Existing tag', $taxonomy_recommendation_labels, true ), 'suggest-post-taxonomy-terms exposes recommendation candidate labels' );
 npcink_abilities_toolkit_assert_true( in_array( 'related_site_knowledge_term', $post_taxonomy_suggestions['data']['tag_candidates'][0]['match_signals'] ?? array(), true ), 'suggest-post-taxonomy-terms keeps related evidence as ranking signal' );
 npcink_abilities_toolkit_assert_same( true, $post_taxonomy_suggestions['data']['selection_policy']['new_terms_deferred'] ?? null, 'suggest-post-taxonomy-terms defers new term creation' );
-$taxonomy_tag_review_set = $core_read_package->build_taxonomy_tag_review_set(
-	array(
+$taxonomy_review_input = array(
 		'taxonomy'              => 'both',
 		'title'                 => 'AI Workflow planning guide',
 		'excerpt'               => 'A workflow operations guide for editorial teams.',
@@ -514,8 +513,13 @@ $taxonomy_tag_review_set = $core_read_package->build_taxonomy_tag_review_set(
 				'max_similarity'  => 0.91,
 			),
 		),
-	)
-);
+	);
+$taxonomy_tag_review_set = $core_read_package->build_taxonomy_tag_review_set( $taxonomy_review_input );
+$editor_review = $core_read_package->build_taxonomy_tag_review_set( $taxonomy_review_input, true );
+npcink_abilities_toolkit_assert_same( false, isset( $taxonomy_tag_review_set['data']['taxonomy_terms'] ), 'ordinary review shape unchanged' );
+npcink_abilities_toolkit_assert_same( $taxonomy_tag_review_set['data']['eligibility_summary']['scanned'], count( $editor_review['data']['taxonomy_terms']['items'] ), 'editor receives all ranked terms before the review limit' );
+unset( $editor_review['data']['taxonomy_terms'] );
+npcink_abilities_toolkit_assert_same( $taxonomy_tag_review_set['data'], $editor_review['data'], 'local composition preserves review decisions' );
 npcink_abilities_toolkit_assert_same( true, $taxonomy_tag_review_set['success'] ?? null, 'build-taxonomy-tag-review-set returns a success envelope' );
 npcink_abilities_toolkit_assert_same( 'taxonomy_tag_review_set.v1', $taxonomy_tag_review_set['data']['contract_version'] ?? '', 'taxonomy/tag review set declares the reusable contract' );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/build-taxonomy-tag-review-set', $taxonomy_tag_review_set['data']['source_ability_id'] ?? '', 'taxonomy/tag review set records Toolkit source ability' );

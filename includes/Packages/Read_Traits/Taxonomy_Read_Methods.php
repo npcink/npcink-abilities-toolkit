@@ -173,7 +173,7 @@ trait Taxonomy_Read_Methods {
 		$candidates = array();
 
 		foreach ( $taxonomies as $taxonomy ) {
-			$query_result = $this->query_taxonomy_inventory_terms( $taxonomy, false, 60, 1 );
+			$query_result = $this->query_taxonomy_inventory_terms( $taxonomy, false, 60, 1, false );
 			$terms = is_array( $query_result['terms'] ?? null ) ? $query_result['terms'] : array();
 			foreach ( $terms as $term ) {
 				if ( ! is_object( $term ) ) {
@@ -308,9 +308,10 @@ trait Taxonomy_Read_Methods {
 	 * Builds a review-only taxonomy/tag candidate set.
 	 *
 	 * @param mixed $input Input args.
+	 * @param bool $include_candidates Local PHP caller needs the same ranked rows, not just review decisions.
 	 * @return array<string,mixed>|\WP_Error
 	 */
-	public function build_taxonomy_tag_review_set( $input ) {
+	public function build_taxonomy_tag_review_set( $input, $include_candidates = false ) {
 		$input = is_array( $input ) ? $input : array();
 		$review_set_limit = max( 1, min( 20, $this->absint_value( $input['review_set_limit'] ?? 8 ) ) );
 		$suggestions      = $this->suggest_post_taxonomy_terms( $input );
@@ -401,6 +402,11 @@ trait Taxonomy_Read_Methods {
 				'operator_review_required'  => true,
 			),
 		);
+
+		// Never take this option or candidate rows from the ability input.
+		if ( true === $include_candidates ) {
+			$data['taxonomy_terms'] = $taxonomy_terms;
+		}
 
 		return $this->build_analysis_success_response(
 			$data,
@@ -1228,9 +1234,10 @@ trait Taxonomy_Read_Methods {
 	 * @param bool   $hide_empty Hide empty terms.
 	 * @param int    $per_page Per page.
 	 * @param int    $page Page.
+	 * @param bool   $with_total Only paginated inventory needs a separate count.
 	 * @return array<string,mixed>
 	 */
-	private function query_taxonomy_inventory_terms( $taxonomy, $hide_empty, $per_page, $page ) {
+	private function query_taxonomy_inventory_terms( $taxonomy, $hide_empty, $per_page, $page, $with_total = true ) {
 		$args = array(
 			'taxonomy'   => $taxonomy,
 			'hide_empty' => (bool) $hide_empty,
@@ -1247,6 +1254,10 @@ trait Taxonomy_Read_Methods {
 					'terms' => array(),
 					'total' => 0,
 				);
+			}
+
+			if ( ! $with_total ) {
+				return array( 'terms' => is_array( $terms ) ? $terms : array() );
 			}
 
 			$count_args = $args;

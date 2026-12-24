@@ -179,31 +179,28 @@ composer check:wporg
 WP_PATH=/path/to/wordpress composer release:verify
 ```
 
-AI review follows the active 2026-11-03 operator policy in
-`npcink-workflow-toolbox` `docs/platform/ai-code-review-standard-v1.md`:
-use locally initiated AI review with the configured operator-approved model
-(Qwen, DeepSeek, or exact `gpt-6.1-sol` authorized on 2026-11-13);
-cloud OpenCodeReview is retired. Do not
-re-enable its workflow, runner canary, provider secrets, or retry comments.
-Required deterministic CI and conversation resolution remain merge gates.
+Toolkit publication requires an independent Codex review for every PR, including
+publisher dry runs. Follow the canonical Toolbox `docs/platform/ai-code-review-standard-v1.md`.
+Use a separate conversation that did not author the change. Verify its source,
+base, head, full diff and findings. Keep the original `independent_codex_review.v1`
+receipt outside Git. Do not expose thread IDs or the JSON in the PR, use a provider,
+or re-enable retired review workflows. Required CI and conversation resolution remain.
+
+Under `## AI Review Triage` include exactly one visible line
+`Independent Codex review SHA256: <lowercase SHA256 of the original JSON bytes>`
+and a `- F1 fix: ...` or `- F1 accept: ...` line for each actual finding ID.
+The legacy filename below is a verifier only. From this repository, with private
+receipt and completed PR body paths set, run:
 
 ```bash
-TOOLKIT_REVIEW_TOOLBOX=/absolute/path/to/npcink-workflow-toolbox
+export TOOLKIT_REVIEW_TOOLBOX=/absolute/path/to/npcink-workflow-toolbox
 python3 "$TOOLKIT_REVIEW_TOOLBOX/scripts/local-qwen-review.py" \
-  --base origin/master --head HEAD --output /tmp/toolkit-local-review.json
+  --verify "$RECEIPT" --base origin/master --head HEAD --body-file "$PR_BODY"
 ```
 
-Keep the receipt locally and record its model/hash plus one `fix:` or `accept:`
-line per finding under `## AI Review Triage` in the completed PR template.
-Verify the final committed diff and triage with that script's `--verify`,
-`--head HEAD`, and `--body-file` options before `composer pr:publish`.
-Set `TOOLKIT_REVIEW_TOOLBOX` to the canonical Toolbox checkout and pass
-`--local-review /tmp/toolkit-local-review.json` to `composer pr:publish`.
-The publisher requires a receipt for the currently fetched target base and
-runs the central verifier before any push, including in `--dry-run` mode.
-Missing, failed, malformed, stale or untriaged receipts block publication.
-Material fixes require a fresh final-diff review. An unsuccessful reviewer
-response is not a passed review. The platform document owns the full policy.
+Pass the same `--local-review "$RECEIPT"` and `--body-file "$PR_BODY"` to
+`composer pr:publish`. Missing, failed, stale or untriaged receipts block
+publication. A base, head or diff change requires a new review.
 
 Release-facing gate:
 

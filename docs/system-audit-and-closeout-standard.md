@@ -425,23 +425,11 @@ through GitHub before changing CI names or declaring the protection current.
 
 ## Advisory Review Delivery
 
-The active 2026-11-03 operator policy retires GitHub/cloud OpenCodeReview and
-uses locally initiated AI review with the configured Qwen or DeepSeek model.
-Required deterministic checks remain
-mandatory; do not wait for a cloud review, post retry comments, add provider
-secrets, or re-enable the retired workflow or runner canary.
-
-Use the canonical Toolbox `scripts/local-qwen-review.py` from a local checkout.
-Retain the successful receipt binding base SHA, head SHA and diff hash; record
-the model/receipt hash and a `fix:` or `accept:` line for every finding under
-`## AI Review Triage` in the PR body. Verify the final committed diff and body
-before publishing. A failed, malformed, truncated or stale response does not
-establish review delivery. Material fixes require a new review.
-
-See `AGENTS.md` for this repository's commands and publisher compatibility,
-and `npcink-workflow-toolbox` `docs/platform/ai-code-review-standard-v1.md`
-for authoritative policy. The old PR #185 cloud failure is historical evidence,
-not a requirement to restore that delivery channel.
+Toolkit requires independent Codex review before publication. Use the
+[Toolkit instructions](../AGENTS.md) and the central Toolbox
+`docs/platform/ai-code-review-standard-v1.md`. Verify the original conversation,
+exact base/head/diff and dispositions. Keep the receipt private. Do not restore
+retired external review or skip deterministic checks.
 
 ## Worktree Cleanup Decision
 
@@ -522,3 +510,9 @@ is possible.
 - [Local WP-CLI Smoke Test](local-wpcli-smoke.md)
 - [WordPress.org Release Runbook](wordpress-org-release-runbook.md)
 - [GitHub Publication And Continuous Gates](github-publication-and-continuous-gates.md)
+
+### Review instruction correction record — 2026-12-24
+
+At `e5ec250`, AGENTS, CONTRIBUTING and the review delivery section still direct authors to model-based receipt generation, while the PR template lacks the required triage section. Toolkit `scripts/publish-pr.sh` already requires a receipt and delegates validation to Toolbox `scripts/local-qwen-review.py` (checked at `61453dc9`), which accepts independent Codex receipts and has no generation mode. Correct the instructions and template only; retain the mandatory publisher check, exact Git binding, private records, finding triage and CI. Recheck verifier help, publisher fixtures and template headings. Revert the documentation change on a verified contract mismatch and stop publication; do not restore external review. Reopen only on a change to the central contract or publisher.
+
+Local verification after `4311b94`: five publisher fixture checks passed, central verifier help confirmed the verification arguments, template headings were unique and stale generator instructions were absent from active review instructions. No independent receipt was issued or verified for this change; no publication was attempted.

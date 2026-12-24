@@ -22,6 +22,11 @@
 - Residual risk:
 - Rollback plan:
 
+## AI Review Triage
+
+<!-- Replace this note with the single visible receipt digest line from AGENTS.md
+and a fix or accept disposition per finding. Never include private JSON or thread IDs. -->
+
 ## Release Impact
 
 - [ ] No release needed

@@ -30,12 +30,12 @@ branch and request protected squash auto-merge:
 TOOLKIT_REVIEW_TOOLBOX=/absolute/path/to/npcink-workflow-toolbox composer pr:publish -- \
   --title "fix: describe the focused change" \
   --body-file /absolute/path/to/completed-pr-body.md \
-  --local-review /absolute/path/to/local-qwen-review.json
+  --local-review /absolute/path/to/independent-codex-review.json
 ```
 
-The publisher validates the local AI review receipt (Qwen or DeepSeek) and finding triage before pushing.
-Generate the final committed-diff receipt with the central Toolbox reviewer;
-see `AGENTS.md`. The receipt must cover the latest fetched target base and HEAD.
+Before publishing, obtain a private independent Codex receipt from a separate
+non-author conversation and verify its source. Follow [AGENTS.md](AGENTS.md)
+for exact-base, head, diff and finding checks. The verifier cannot generate a receipt.
 
 The publisher requires `Scope`, `Boundary`, `Verification`, and `Risk`, checks
 that the branch includes the latest `origin/master`, and does not delete
