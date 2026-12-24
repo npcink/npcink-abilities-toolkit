@@ -115,3 +115,14 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 用户确认按审查顺序落实六项低成本补强：限定 REST 检查到 Toolkit 命名空间；在单项技术详情显示 REST/MCP 声明；提供单项能力 ID 复制；给只读设置保存结果反馈；仅在写入能力缺失且只读未开启时提示可能的宿主/注册配置限制；提供回调异常快速过滤。均复用当前单页、目录、Nonce、注册元数据和既有查询，不新增页面、存储、能力执行、模型调用或共享配置。批量 ID 导出、分类请求、运行环境面板、场景卡和通用调试器不恢复。每项保留其能力边界：声明不等于授权；REST 检查不等于 MCP；限制提示不推断过滤器来源；异常过滤只读注册表。
 
 目标文件：`includes/Admin/Test_Page.php`、`includes/Admin/Catalog_Sections.php`、`includes/Admin/Overview_Sections.php`、`includes/Admin/Read_Only_Mode.php`、`includes/Admin/Read_Only_Mode_View.php`、`assets/admin.js`、翻译、测试和用户文档。回滚点 `2013396`；遇到未覆盖调用方先停，不把六项扩成第二套控制台。119 只做计划与候选验收，文件摘要漂移即停止。
+
+### 六项补强的本地结果（决策 e2ec7e7，实现 6e72b2d）
+
+1. 手动检查仅取 `namespace=npcink-abilities-toolkit&per_page=1&_fields=name`。核对名称前缀，有 `X-WP-Total` 时显示数量，缺头不猜数量。Chrome 夹具覆盖 11 种响应，包括其他命名空间、空列表、拒绝及断网。载入/展开零请求，双击一次 GET，不显示原文，诊断仍独立。
+2. 详情复用 `Entrypoint_Status::describe()` 展示 REST/MCP 声明及授权区别，不执行能力。
+3. 单项 ID 与地址共用复制逻辑。模拟剪贴板写入与拒绝，分别核对 ID 和失败后选中的文字。未恢复批量导出。
+4. 只读表单仍需 POST、nonce 和管理权限。PHP 夹具验证开启、关闭的读回及跳转、拒绝和过期 nonce 不改值；浏览器验证成功、失败、未知或状态不符、JS 清理 `atk_saved` 后刷新不重复。未模拟实际数据库故障。
+5. 直接使用最终注册结果，未再调用宿主过滤器。`core_read` 且本地只读关闭时显示可能的限制；正常或已开启只读时不显示。
+6. 告警、行标记和筛选共用回调判断。注入 29 项异常验证 `atk_callback=missing`、25+4 分页及重置，无第二份目录。
+
+共享工作区另有工作流文件超出结构门禁上限，未改动或纳入。基于 e2ec7e7 的隔离副本通过 core/all、PHPStan、增量检查（四文件 6→6）、七语编译及中文 1,032 条校验；另验 JS 语法、390/1280 REST 布局和 diff 空白。无跨仓契约变更，无模型请求。未同步 119、未验真实站点保存、外部客户端或生产，未推送或独立审查。需要回退时仅反向应用 6e72b2d，保留决策及站点设置；不因此重开已删除控制台。
