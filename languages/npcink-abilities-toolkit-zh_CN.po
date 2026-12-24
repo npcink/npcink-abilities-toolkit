@@ -84,10 +84,6 @@ msgid "Copied"
 msgstr "已复制"
 
 #: includes/Admin/Test_Page.php:179
-msgid "Requesting"
-msgstr "正在请求"
-
-#: includes/Admin/Test_Page.php:179
 msgid "Running"
 msgstr "正在运行"
 
@@ -103,7 +99,7 @@ msgstr "复制失败"
 msgid ""
 "Review the WordPress abilities this site exposes to AI clients, including "
 "which actions are read-only and which require host approval."
-msgstr "查看此站点向 AI 客户端开放的 WordPress 能力，包括哪些操作是只读的，哪些操作需要 host 审批。"
+msgstr "查看此站点向 AI 客户端开放的 WordPress 能力，包括哪些操作是只读的，哪些操作需宿主审批。"
 
 #: includes/Admin/Test_Page.php:182
 msgid ""
@@ -117,49 +113,23 @@ msgstr "AI 能在这个网站上做什么"
 
 #: includes/Admin/Test_Page.php:293 includes/Admin/Test_Page.php:1018
 msgid "Requires host approval"
-msgstr "需要 host 审批"
+msgstr "需宿主审批"
 
 #: includes/Admin/Test_Page.php:293 includes/Admin/Test_Page.php:474
 msgid "host approval"
 msgstr "host 审批"
 
-#: includes/Admin/Test_Page.php:331
-msgid "Connection"
-msgstr "连接"
-
 #: includes/Admin/Test_Page.php:332
 msgid "Ability Catalog"
 msgstr "能力目录"
-
-#: includes/Admin/Test_Page.php:333
-msgid "Checks"
-msgstr "检查"
-
-#: includes/Admin/Test_Page.php:334 includes/Admin/Test_Page.php:522
-#: includes/Admin/Test_Page.php:530
-msgid "Workflow scenarios"
-msgstr "工作流场景"
 
 #: includes/Admin/Test_Page.php:394
 msgid "Overview"
 msgstr "概览"
 
-#: includes/Admin/Test_Page.php:395
-msgid "Developer Tools"
-msgstr "开发者工具"
-
-#: includes/Admin/Test_Page.php:407
-msgid "Abilities page sections"
-msgstr "能力页面分区"
-
 #: includes/Admin/Test_Page.php:470
 msgid "Site ability status"
 msgstr "站点能力状态"
-
-#: includes/Admin/Test_Page.php:472 includes/Admin/Test_Page.php:1205
-#: includes/Admin/Test_Page.php:1330
-msgid "Status"
-msgstr "状态"
 
 #: includes/Admin/Test_Page.php:472
 msgid "working"
@@ -222,18 +192,9 @@ msgstr "独立运行"
 
 #. translators: %d: write or destructive ability count.
 #: includes/Admin/Test_Page.php:475
-msgid "A Npcink AI host menu is available."
-msgstr "已检测到 Npcink AI host 菜单。"
-
-#. translators: %d: write or destructive ability count.
-#: includes/Admin/Test_Page.php:475
 msgid ""
 "This package provides abilities; use a host product to run AI workflows."
 msgstr "此包提供能力；请使用 host 产品来运行 AI 工作流。"
-
-#: includes/Admin/Test_Page.php:476 includes/Admin/Test_Page.php:1208
-msgid "WordPress"
-msgstr "WordPress"
 
 #: includes/Admin/Test_Page.php:476
 msgid "Runtime version detected."
@@ -262,55 +223,6 @@ msgstr[0] "查看 %d 个工作流场景"
 msgid "View Connection Info"
 msgstr "查看接入信息"
 
-#: includes/Admin/Test_Page.php:523
-msgid ""
-"No workflow scenarios are published on this site yet. Scenarios appear here "
-"when the bundled recipe catalog provides them."
-msgstr "此站点尚未发布任何工作流场景。当内置方案目录提供场景后，它们会显示在这里。"
-
-#: includes/Admin/Test_Page.php:532
-msgid ""
-"Recommended ability chains a host product can run for common site tasks. "
-"This page lists them for review only; hosts own execution, approvals, and "
-"final writes."
-msgstr "宿主产品可为常见站点任务运行的能力链建议。此页面仅作展示；执行、审批与最终写入均由宿主负责。"
-
-#: includes/Admin/Test_Page.php:545
-msgid "Entry ability:"
-msgstr "入口能力："
-
-#: includes/Admin/Test_Page.php:570
-msgid "Read abilities"
-msgstr "读取能力"
-
-#: includes/Admin/Test_Page.php:571
-msgid "Write abilities"
-msgstr "写入能力"
-
-#: includes/Admin/Test_Page.php:572
-msgid "Destructive abilities"
-msgstr "破坏性能力"
-
-#: includes/Admin/Test_Page.php:573
-msgid "Comment helpers"
-msgstr "评论辅助"
-
-#: includes/Admin/Test_Page.php:574
-msgid "Npcink catalog bridge"
-msgstr "Npcink 目录桥接"
-
-#: includes/Admin/Test_Page.php:575
-msgid "Admin status page"
-msgstr "管理状态页面"
-
-#: includes/Admin/Test_Page.php:576
-msgid "Read cache refresh"
-msgstr "读取缓存刷新"
-
-#: includes/Admin/Test_Page.php:591
-msgid "Ability packages"
-msgstr "能力包"
-
 #: includes/Admin/Test_Page.php:592
 msgid ""
 "Built-in ability bundles currently registered by this plugin. A host product"
@@ -330,10 +242,6 @@ msgid ""
 "Write and destructive abilities are registered. They stay dry-run by default"
 " and only change content after a host product approves the commit."
 msgstr "写入与破坏性能力已注册。它们默认保持 dry-run，只有在 host 产品批准提交后才会真正改动内容。"
-
-#: includes/Admin/Test_Page.php:605
-msgid "Read the host approval contract"
-msgstr "阅读 host 审批契约"
 
 #: includes/Admin/Test_Page.php:698
 msgid "Abilities API registration functions are unavailable."
@@ -466,242 +374,13 @@ msgstr "未提供描述。"
 msgid "available"
 msgstr "可用"
 
-#: includes/Admin/Test_Page.php:1086
-msgid "Site Checks"
-msgstr "站点检查"
-
-#: includes/Admin/Test_Page.php:1088
-msgid ""
-"Run safe checks to confirm the site can return basic ability information. "
-"These checks do not write content, call models, or contact external "
-"services."
-msgstr "运行安全检查，确认站点可以返回基础能力信息。这些检查不会写入内容、调用模型或联系外部服务。"
-
-#: includes/Admin/Test_Page.php:1092
-msgid "Safe checks"
-msgstr "安全检查"
-
-#: includes/Admin/Test_Page.php:1094
-msgid ""
-"Use these checks when a host product or AI client cannot see site abilities."
-msgstr "当 host 产品或 AI 客户端看不到站点能力时，使用这些检查。"
-
-#: includes/Admin/Test_Page.php:1099 includes/Admin/Test_Page.php:1178
-msgid "Check"
-msgstr "检查"
-
-#: includes/Admin/Test_Page.php:1100
-msgid "What it proves"
-msgstr "能说明什么"
-
-#: includes/Admin/Test_Page.php:1101
-msgid "What it does not prove"
-msgstr "不能说明什么"
-
-#: includes/Admin/Test_Page.php:1106
-msgid "Site info"
-msgstr "站点信息"
-
-#: includes/Admin/Test_Page.php:1107
-msgid ""
-"The site can safely return basic WordPress information to an authorized "
-"ability client."
-msgstr "站点可以安全地向已授权的能力客户端返回基础 WordPress 信息。"
-
-#: includes/Admin/Test_Page.php:1108
-msgid "It does not call an AI model, generate content, or change the site."
-msgstr "它不会调用 AI 模型、生成内容或更改站点。"
-
-#: includes/Admin/Test_Page.php:1111
-msgid "Redacted diagnostics"
-msgstr "脱敏诊断"
-
-#: includes/Admin/Test_Page.php:1112
-msgid ""
-"The site can return a support-friendly environment summary with sensitive "
-"fields omitted."
-msgstr "站点可以返回已省略敏感字段、便于支持排查的环境摘要。"
-
-#: includes/Admin/Test_Page.php:1113
-msgid ""
-"It does not expose secrets, inspect private files, or fix configuration by "
-"itself."
-msgstr "它不会暴露密钥、检查私有文件，也不会自行修复配置。"
-
-#: includes/Admin/Test_Page.php:1118
-msgid ""
-"Together, these checks confirm that this ability package is reachable and "
-"safe to inspect. Use Ability Catalog to review what the site exposes, "
-"and Connection when a host or client needs connection values."
-msgstr ""
-"这两个检查一起说明：这个能力包可以被访问，并且可以安全检查。要查看站点暴露了什么，请使用“能力目录”；host "
-"或客户端需要连接信息时，请使用“连接信息”。"
-
-#: includes/Admin/Test_Page.php:1122
-msgid "Run Site Info"
-msgstr "运行站点信息"
-
 #: includes/Admin/Test_Page.php:1125
 msgid "Run Redacted Diagnostics"
 msgstr "运行脱敏诊断"
 
-#: includes/Admin/Test_Page.php:1131
-msgid "Check results"
-msgstr "检查结果"
-
-#: includes/Admin/Test_Page.php:1133
-msgid ""
-"Results appear as a plain summary table after a check runs. Raw response "
-"details are still available for support."
-msgstr "检查运行后，结果会以简明摘要表显示。原始响应细节仍可供支持排查使用。"
-
-#: includes/Admin/Test_Page.php:1136
-msgid "No check has run yet."
-msgstr "尚未运行检查。"
-
-#: includes/Admin/Test_Page.php:1142 includes/Admin/Test_Page.php:1187
-msgid "Item"
-msgstr "项目"
-
-#: includes/Admin/Test_Page.php:1143 includes/Admin/Test_Page.php:1198
-msgid "Result"
-msgstr "结果"
-
-#: includes/Admin/Test_Page.php:1144 includes/Admin/Test_Page.php:1181
-msgid "Details"
-msgstr "详情"
-
 #: includes/Admin/Test_Page.php:1152 includes/Admin/Test_Page.php:1197
 msgid "Raw response for support"
 msgstr "供支持排查使用的原始响应"
-
-#: includes/Admin/Test_Page.php:1154
-msgid "Full JSON is kept here for support and developer troubleshooting."
-msgstr "完整 JSON 会保留在这里，供支持人员和开发者排查使用。"
-
-#: includes/Admin/Test_Page.php:1173
-msgid "Abilities API"
-msgstr "Abilities API"
-
-#: includes/Admin/Test_Page.php:1174
-msgid "Abilities routes found"
-msgstr "已找到能力路由"
-
-#: includes/Admin/Test_Page.php:1175
-msgid "Available"
-msgstr "可用"
-
-#: includes/Admin/Test_Page.php:1176
-msgid "Block theme"
-msgstr "区块主题"
-
-#: includes/Admin/Test_Page.php:1177
-msgid "Category registration"
-msgstr "分类注册"
-
-#: includes/Admin/Test_Page.php:1179
-msgid "Configured"
-msgstr "已配置"
-
-#: includes/Admin/Test_Page.php:1180
-msgid "Debug logging"
-msgstr "调试日志"
-
-#: includes/Admin/Test_Page.php:1182
-msgid "Disabled"
-msgstr "已停用"
-
-#: includes/Admin/Test_Page.php:1183
-msgid "Enabled"
-msgstr "已启用"
-
-#: includes/Admin/Test_Page.php:1184
-msgid "External cache active"
-msgstr "外部缓存已启用"
-
-#: includes/Admin/Test_Page.php:1185
-msgid "Diagnostics check"
-msgstr "诊断检查"
-
-#: includes/Admin/Test_Page.php:1186
-msgid "HTTPS"
-msgstr "HTTPS"
-
-#: includes/Admin/Test_Page.php:1188
-msgid "Language and timezone"
-msgstr "语言和时区"
-
-#: includes/Admin/Test_Page.php:1189
-msgid "Needs attention"
-msgstr "需要处理"
-
-#: includes/Admin/Test_Page.php:1190
-msgid "No"
-msgstr "否"
-
-#: includes/Admin/Test_Page.php:1191
-msgid "Not configured"
-msgstr "未配置"
-
-#: includes/Admin/Test_Page.php:1192
-msgid "Object cache"
-msgstr "对象缓存"
-
-#: includes/Admin/Test_Page.php:1193
-msgid "Sensitive data"
-msgstr "敏感数据"
-
-#: includes/Admin/Test_Page.php:1194
-msgid "Sensitive fields are omitted from this check."
-msgstr "此检查已省略敏感字段。"
-
-#: includes/Admin/Test_Page.php:1195
-msgid "Passed"
-msgstr "通过"
-
-#: includes/Admin/Test_Page.php:1196
-msgid "Permalinks"
-msgstr "固定链接"
-
-#: includes/Admin/Test_Page.php:1199
-msgid "REST API"
-msgstr "REST API"
-
-#: includes/Admin/Test_Page.php:1200
-msgid "Routes"
-msgstr "路由"
-
-#: includes/Admin/Test_Page.php:1201
-msgid "Runtime cache only"
-msgstr "仅运行时缓存"
-
-#: includes/Admin/Test_Page.php:1202
-msgid "Site host"
-msgstr "站点主机"
-
-#: includes/Admin/Test_Page.php:1203
-msgid "Site name"
-msgstr "站点信息"
-
-#: includes/Admin/Test_Page.php:1204
-msgid "Site URL"
-msgstr "站点 URL"
-
-#: includes/Admin/Test_Page.php:1206
-msgid "Theme"
-msgstr "主题"
-
-#: includes/Admin/Test_Page.php:1207
-msgid "Unavailable"
-msgstr "不可用"
-
-#: includes/Admin/Test_Page.php:1209
-msgid "WordPress HTTPS"
-msgstr "WordPress HTTPS"
-
-#: includes/Admin/Test_Page.php:1210
-msgid "Yes"
-msgstr "是"
 
 #: includes/Admin/Test_Page.php:1225
 msgid "Browse by task"
@@ -713,29 +392,17 @@ msgid ""
 "ability IDs. Most site operators do not need Connection values."
 msgstr "复制 REST 端点、检查原始发现响应，并导出技术能力 ID。大多数站点管理员不需要连接信息。"
 
-#: includes/Admin/Test_Page.php:1229
-msgid "Connection values"
-msgstr "连接值"
-
 #: includes/Admin/Test_Page.php:1233
 msgid "Abilities Endpoint"
-msgstr "能力端点"
+msgstr "能力列表"
 
 #: includes/Admin/Test_Page.php:1237
 msgid "Copy Abilities Endpoint"
 msgstr "复制能力端点"
 
-#: includes/Admin/Test_Page.php:1242
-msgid "Categories Endpoint"
-msgstr "分类端点"
-
-#: includes/Admin/Test_Page.php:1246
-msgid "Copy Categories Endpoint"
-msgstr "复制分类端点"
-
 #: includes/Admin/Test_Page.php:1251
 msgid "Contract Endpoint"
-msgstr "契约端点"
+msgstr "能力契约"
 
 #: includes/Admin/Test_Page.php:1255
 msgid "Copy Contract Endpoint"
@@ -749,49 +416,12 @@ msgstr "集成指南："
 msgid "REST client quickstart"
 msgstr "REST 客户端快速开始"
 
-#: includes/Admin/Test_Page.php:1267
-msgid "Host Approval Contract"
-msgstr "宿主批准契约"
-
-#: includes/Admin/Test_Page.php:1271
-msgid "Raw discovery fetches"
-msgstr "发现请求"
-
-#: includes/Admin/Test_Page.php:1272
-msgid ""
-"These buttons use the current wp-admin session with an X-WP-Nonce header. "
-"External clients should use WordPress REST authentication."
-msgstr "这些按钮使用当前 wp-admin 会话和 X-WP-Nonce 请求头。外部客户端应使用 WordPress REST 认证。"
-
-#: includes/Admin/Test_Page.php:1275
-msgid "Fetch Abilities"
-msgstr "获取能力"
-
-#: includes/Admin/Test_Page.php:1278
-msgid "Fetch Categories"
-msgstr "获取分类"
-
 #: includes/Admin/Test_Page.php:1298
 msgid "Catalog export"
 msgstr "导出"
 
-msgid "Discovery response"
-msgstr "响应"
-
 msgid "Copy filtered ability metadata for reviews, tickets, or client wiring."
 msgstr "复制筛选后的能力元数据，用于评审、工单或客户端接线。"
-
-#: includes/Admin/Test_Page.php:1302
-msgid "Ability ID export"
-msgstr "能力 ID 导出"
-
-#: includes/Admin/Test_Page.php:1303
-msgid "Copyable ID list for host and catalog audits."
-msgstr "供 host 和目录审计复制使用的 ID 列表。"
-
-#: includes/Admin/Test_Page.php:1308
-msgid "Copy IDs"
-msgstr "复制 ID"
 
 #: includes/Admin/Test_Page.php:1317
 msgid "Ability technical catalog"
@@ -1002,7 +632,7 @@ msgstr "WordPress 写入能力"
 msgid ""
 "Host-governed WordPress write and destructive abilities with dry-run "
 "previews and external approval."
-msgstr "host 治理的 WordPress 写入和破坏能力，具有 dry-run 预览和外部批准。"
+msgstr "host 治理的 WordPress 写入和破坏能力，具有 模拟执行结果和外部批准。"
 
 #: includes/Packages/Core_Destructive_Package.php:80
 msgid "Delete Term"
@@ -1012,7 +642,7 @@ msgstr "删除术语"
 msgid ""
 "Deletes a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后删除分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后删除分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:106
 msgid "Merge Terms"
@@ -1022,7 +652,7 @@ msgstr "合并条款"
 msgid ""
 "Moves objects from source terms to a target term, then deletes source terms "
 "after host approval."
-msgstr "将对象从源分类项移动到目标分类项，然后在 host 批准后删除源分类项。"
+msgstr "将对象从源分类项移动到目标分类项，然后经宿主批准后删除源分类项。"
 
 #: includes/Packages/Core_Destructive_Package.php:142
 msgid "Bulk Update Post Terms"
@@ -1032,7 +662,7 @@ msgstr "批量更新文章条款"
 msgid ""
 "Bulk updates post or page taxonomy terms after host approval, with computed "
 "dry-run previews and per-post before/after audit."
-msgstr "在 host 批准后批量更新文章或页面分类项，并提供计算的 dry-run 预览和每个文章之前/之后的审核。"
+msgstr "经宿主批准后批量更新文章或页面分类项，并提供计算的 模拟执行结果和每个文章之前/之后的审核。"
 
 #: includes/Packages/Core_Destructive_Package.php:242
 msgid "Spam Comment"
@@ -1042,7 +672,7 @@ msgstr "垃圾评论"
 msgid ""
 "Marks one comment as spam after host approval, or returns a dry-run preview "
 "by default."
-msgstr "在 host 批准后将一条评论标记为垃圾邮件，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一条评论标记为垃圾邮件，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:259
 msgid "Trash Comment"
@@ -1052,7 +682,7 @@ msgstr "垃圾评论"
 msgid ""
 "Moves one comment to trash after host approval, or returns a dry-run preview"
 " by default."
-msgstr "在 host 批准后将一条评论移至回收站，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一条评论移至回收站，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:276
 msgid "Delete Media Permanently"
@@ -1062,7 +692,7 @@ msgstr "永久删除媒体"
 msgid ""
 "Permanently deletes one media attachment after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后永久删除一个媒体附件，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后永久删除一个媒体附件，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:301
 msgid "Trash Post"
@@ -1072,7 +702,7 @@ msgstr "垃圾帖"
 msgid ""
 "Moves one post to trash after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后将一篇文章移至回收站，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一篇文章移至回收站，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:325
 msgid "Delete Post Permanently"
@@ -1082,7 +712,7 @@ msgstr "永久删除文章"
 msgid ""
 "Permanently deletes one post after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后永久删除一篇文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后永久删除一篇文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Destructive_Package.php:397
 msgid "Term deletion failed."
@@ -2023,7 +1653,7 @@ msgstr "找不到菜单。"
 msgid ""
 "Host-governed WordPress write abilities with dry-run previews and external "
 "approval."
-msgstr "host 治理的 WordPress 写入功能，具有 dry-run 预览和外部批准。"
+msgstr "host 治理的 WordPress 写入功能，具有 模拟执行结果和外部批准。"
 
 #: includes/Packages/Core_Write_Package.php:140
 msgid "Create Draft"
@@ -2033,7 +1663,7 @@ msgstr "创建草稿"
 msgid ""
 "Creates a draft post or page after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后创建草稿文章或页面，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建草稿文章或页面，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:187
 msgid "Update Post"
@@ -2043,7 +1673,7 @@ msgstr "更新文章"
 msgid ""
 "Updates a post title, content, or excerpt after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后更新文章标题、内容或摘录，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章标题、内容或摘录，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:221
 msgid "Set Post SEO Meta"
@@ -2053,7 +1683,7 @@ msgstr "设置文章 SEO 元"
 msgid ""
 "Updates SEO title and description metadata for one post after host approval,"
 " or returns a dry-run preview by default."
-msgstr "在 host 批准后更新一篇文章的 SEO 标题和描述元数据，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新一篇文章的 SEO 标题和描述元数据，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:253
 msgid "Adopt Article Audio"
@@ -2063,7 +1693,7 @@ msgstr "采用文章音频"
 msgid ""
 "Writes reviewed generated narration or audio summary metadata to one post "
 "after host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后，将已审核的生成旁白或音频摘要元数据写入一篇文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后，将已审核的生成旁白或音频摘要元数据写入一篇文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:297
 msgid "Patch Post Content"
@@ -2073,7 +1703,7 @@ msgstr "补丁发布内容"
 msgid ""
 "Applies text patch operations to saved post content after host approval, or "
 "returns a dry-run preview by default."
-msgstr "在 host 批准后将文本修补操作应用于保存的文章内容，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将文本修补操作应用于保存的文章内容，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:348
 msgid "Patch Setting Value"
@@ -2083,7 +1713,7 @@ msgstr "补丁设置值"
 msgid ""
 "Applies exact text replacement operations to one option or theme mod after "
 "host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将精确的文本替换操作应用于一个选项或主题模组，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将精确的文本替换操作应用于一个选项或主题模组，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:401
 msgid "Update Post Blocks"
@@ -2093,7 +1723,7 @@ msgstr "更新文章块"
 msgid ""
 "Writes Gutenberg blocks into post content after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后将 Gutenberg 块写入文章内容，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将 Gutenberg 块写入文章内容，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:442
 msgid "Update Template Blocks"
@@ -2103,7 +1733,7 @@ msgstr "更新模板区块"
 msgid ""
 "Writes reviewed Gutenberg blocks into a wp_template entity after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将已审核的 Gutenberg 区块写入 wp_template 实体，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将已审核的 Gutenberg 区块写入 wp_template 实体，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:486
 msgid "Upsert Template Blocks"
@@ -2113,7 +1743,7 @@ msgstr "创建或更新模板区块"
 msgid ""
 "Creates or updates a reviewed wp_template override after host approval, or "
 "returns a dry-run preview by default."
-msgstr "在 host 批准后创建或更新已审核的 wp_template 覆盖项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建或更新已审核的 wp_template 覆盖项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:537
 msgid "Update Template Part Blocks"
@@ -2123,7 +1753,7 @@ msgstr "更新模板部件区块"
 msgid ""
 "Writes reviewed Gutenberg blocks into a wp_template_part entity after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将已审核的 Gutenberg 区块写入 wp_template_part 实体，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将已审核的 Gutenberg 区块写入 wp_template_part 实体，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:581
 msgid "Set Post Slug"
@@ -2133,7 +1763,7 @@ msgstr "设置柱塞"
 msgid ""
 "Updates a post slug after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:610
 msgid "Set Post Author"
@@ -2143,7 +1773,7 @@ msgstr "设置文章作者"
 msgid ""
 "Updates a post author after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章作者，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章作者，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:638
 msgid "Set Post Template"
@@ -2153,7 +1783,7 @@ msgstr "设置文章模板"
 msgid ""
 "Updates a post template after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后更新文章模板，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章模板，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:666
 msgid "Set Post Format"
@@ -2163,7 +1793,7 @@ msgstr "设置文章格式"
 msgid ""
 "Updates a post format after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后更新文章格式，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新文章格式，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:697
 msgid "Create Term"
@@ -2173,7 +1803,7 @@ msgstr "创建术语"
 msgid ""
 "Creates a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后创建分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后创建分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:728
 msgid "Update Term"
@@ -2183,7 +1813,7 @@ msgstr "更新期限"
 msgid ""
 "Updates a taxonomy term after host approval, or returns a dry-run preview by"
 " default."
-msgstr "在 host 批准后更新分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:763
 msgid "Set Post Terms"
@@ -2193,7 +1823,7 @@ msgstr "设置文章条款"
 msgid ""
 "Updates a post taxonomy terms in replace, append, or remove mode after host "
 "approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后以替换、追加或删除模式更新文章分类项，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后以替换、追加或删除模式更新文章分类项，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:814
 msgid "Update Media Details"
@@ -2203,7 +1833,7 @@ msgstr "更新媒体详细信息"
 msgid ""
 "Updates attachment title, alt, caption, description, and attribution fields "
 "after host approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后更新附件标题、替代项、标题、描述和属性字段，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后更新附件标题、替代项、标题、描述和属性字段，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:866
 msgid "Upload Media From URL"
@@ -2213,7 +1843,7 @@ msgstr "从 URL 上传媒体"
 msgid ""
 "Downloads one remote media asset into the WordPress media library after host"
 " approval, or returns a dry-run preview by default."
-msgstr "在 host 批准后将一项远程媒体资源下载到 WordPress 媒体库中，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后将一项远程媒体资源下载到 WordPress 媒体库中，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:914
 msgid "Optimize Media Asset"
@@ -2223,7 +1853,7 @@ msgstr "优化媒体资产"
 msgid ""
 "Generates an optimized derivative for one image attachment after host "
 "approval, preserving the original file."
-msgstr "在 host 批准后为一个图像附件生成优化的衍生文件，并保留原始文件。"
+msgstr "经宿主批准后为一个图像附件生成优化的衍生文件，并保留原始文件。"
 
 #: includes/Packages/Core_Write_Package.php:951
 msgid "Replace Media File"
@@ -2234,7 +1864,7 @@ msgid ""
 "Replaces one attachment main file with a previously generated optimized "
 "derivative after host approval, preserving backup metadata for restore-"
 "media-backup."
-msgstr "在 host 批准后，将一个附件主文件替换为先前生成的优化衍生文件，并保留用于恢复媒体备份的备份元数据。"
+msgstr "经宿主批准后，将一个附件主文件替换为先前生成的优化衍生文件，并保留用于恢复媒体备份的备份元数据。"
 
 #: includes/Packages/Core_Write_Package.php:996
 msgid "Restore Media Backup"
@@ -2244,7 +1874,7 @@ msgstr "恢复媒体备份"
 msgid ""
 "Restores one attachment by copying a recorded backup back to the original "
 "media path and URL after host approval."
-msgstr "在 host 批准后，通过将录制的备份复制回原始媒体路径和 URL 来恢复一个附件。"
+msgstr "经宿主批准后，通过将录制的备份复制回原始媒体路径和 URL 来恢复一个附件。"
 
 #: includes/Packages/Core_Write_Package.php:1041
 msgid "Clean Up Expired Media Backups"
@@ -2264,7 +1894,7 @@ msgstr "重命名媒体文件"
 msgid ""
 "Renames one attachment main file within its current uploads directory after "
 "host approval, preserving a backup and rollback metadata."
-msgstr "在 host 批准后重命名当前上传目录中的一个附件主文件，保留备份和回滚元数据。"
+msgstr "经宿主批准后重命名当前上传目录中的一个附件主文件，保留备份和回滚元数据。"
 
 #: includes/Packages/Core_Write_Package.php:1107
 msgid "Adopt Cloud Media Derivative"
@@ -2284,7 +1914,7 @@ msgstr "设置文章特色图片"
 msgid ""
 "Sets a post featured image from an attachment ID or approved remote media "
 "URL, or returns a dry-run preview by default."
-msgstr "设置来自附件 ID 或批准的远程媒体 URL 的文章特色图像，或默认返回 dry-run 预览。"
+msgstr "设置来自附件 ID 或批准的远程媒体 URL 的文章特色图像，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1192
 msgid "Schedule Post"
@@ -2294,7 +1924,7 @@ msgstr "安排文章"
 msgid ""
 "Schedules a post for future publication after host approval, or returns a "
 "dry-run preview by default."
-msgstr "在 host 批准后安排文章以便将来发布，或者默认返回 dry-run 预览。"
+msgstr "经宿主批准后安排文章以便将来发布，或者默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1226
 msgid "Publish Post"
@@ -2304,7 +1934,7 @@ msgstr "发布文章"
 msgid ""
 "Publishes a draft or pending post after host approval. Only treat the post "
 "as publicly accessible after this succeeds."
-msgstr "在 host 批准后发布草稿或待处理的文章。仅在成功后才将文章视为可公开访问。"
+msgstr "经宿主批准后发布草稿或待处理的文章。仅在成功后才将文章视为可公开访问。"
 
 #: includes/Packages/Core_Write_Package.php:1253
 msgid "Restore Post"
@@ -2314,7 +1944,7 @@ msgstr "恢复文章"
 msgid ""
 "Restores a trashed post or page after host approval, or returns a dry-run "
 "preview by default."
-msgstr "在 host 批准后恢复已删除的文章或页面，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后恢复已删除的文章或页面，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1279
 msgid "Approve Comment"
@@ -2324,7 +1954,7 @@ msgstr "批准评论"
 msgid ""
 "Approves one comment after host approval, or returns a dry-run preview by "
 "default."
-msgstr "在 host 批准后批准一条评论，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后批准一条评论，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1305
 msgid "Reply Comment"
@@ -2334,7 +1964,7 @@ msgstr "回复评论"
 msgid ""
 "Replies to one comment as the current user after host approval, or returns a"
 " dry-run preview by default."
-msgstr "在 host 批准后以当前用户身份回复一条评论，或默认返回 dry-run 预览。"
+msgstr "经宿主批准后以当前用户身份回复一条评论，或默认返回 模拟执行结果。"
 
 #: includes/Packages/Core_Write_Package.php:1351
 msgid "Post type is invalid."
@@ -4793,7 +4423,7 @@ msgstr "为 true 时，返回由 host 治理的预览，不修改 WordPress。"
 msgid ""
 "When true, attempt the final commit. Host approval context is still "
 "required."
-msgstr "为 true 时，尝试执行最终提交。仍然需要 host 审批上下文。"
+msgstr "为 true 时，尝试执行最终提交。仍然需宿主审批上下文。"
 
 #: includes/Registry/Contract_Normalizer.php:231
 msgid ""
@@ -5140,226 +4770,6 @@ msgstr "派生处理警告无效。"
 #~ msgid "Media optimization plans require derivative_artifact evidence."
 #~ msgstr "媒体优化计划需要 derivative_artifact 证据。"
 
-#: includes/Admin/Scenario_Cards.php
-msgid "Article draft handoff"
-msgstr "文章草稿交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article publish preflight"
-msgstr "文章发布预检"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Existing article optimization"
-msgstr "现有文章优化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Governed media optimization"
-msgstr "受治理的媒体优化"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article media handoff"
-msgstr "文章媒体交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Old article refresh discovery"
-msgstr "旧文章更新发现"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Article production mainline"
-msgstr "文章生产主线"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media alt and SEO enrichment"
-msgstr "媒体替代文本与 SEO 增强"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Comment compliance handoff"
-msgstr "评论合规交接"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Media governance scan"
-msgstr "媒体治理扫描"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Site operations scan"
-msgstr "站点运营扫描"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Diagnostics triage"
-msgstr "诊断分诊"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed article draft plan."
-msgstr "准备一份经过评审的文章草稿计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Compose article metadata, links, media SEO, and review signals before "
-"creating a draft."
-msgstr "在创建草稿前编排文章元数据、链接、媒体 SEO 与评审信号。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a local article draft handoff without using cloud writing."
-msgstr "不使用云端写作，构建本地的文章草稿交接。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Check whether this draft is ready to publish."
-msgstr "检查这份草稿是否已准备好发布。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review the article before scheduling it."
-msgstr "在排期发布前评审这篇文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find publication risks and calendar pressure for this post."
-msgstr "发现这篇文章的发布风险与日历排期压力。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Review this existing article for optimization opportunities."
-msgstr "评审这篇现有文章的优化机会。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare SEO, GEO, excerpt, and slug suggestions for a post."
-msgstr "为文章准备 SEO、GEO、摘要与别名建议。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a safe apply plan before asking a host to patch article content."
-msgstr "在请求宿主修补文章内容之前，构建一份安全的应用计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare a reviewed media optimization plan for one attachment."
-msgstr "为单个附件准备一份经过评审的媒体优化计划。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build metadata and derivative adoption actions before asking Core for "
-"approval."
-msgstr "在请求 Core 审批之前，构建元数据与衍生文件采用操作。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Preview media replacement and content reference repairs without "
-"changing WordPress."
-msgstr "预览媒体替换与内容引用修复，而不改动 WordPress。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare media SEO assets for this article."
-msgstr "为这篇文章准备媒体 SEO 资产。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build inline image blocks and placement guidance before importing "
-"media."
-msgstr "在导入媒体之前，构建内联图片区块与摆放指引。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Create a media handoff that a host can review before any upload or "
-"metadata write."
-msgstr "创建可由宿主评审的媒体交接，在任何上传或元数据写入之前。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find old articles that need refreshing."
-msgstr "找出需要更新的旧文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Discover SEO and GEO gaps across existing posts."
-msgstr "发现现有文章中的 SEO 与 GEO 间隙。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Choose candidate posts for an article refresh plan."
-msgstr "为文章更新计划挑选候选文章。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run the article production mainline with duplicate guard and quality "
-"review."
-msgstr "运行带查重防护与质量评审的文章生产主线。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Build the production fingerprint and check duplicate candidates before "
-"drafting continues."
-msgstr "在继续起草之前，构建生产指纹并检查重复候选。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Resolve the publication decision and stop before any host governed "
-"publish write."
-msgstr "定夺发布决策，并在任何宿主管控的发布写入之前停下。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Find attachments with missing alt text in the media library."
-msgstr "在媒体库中找出缺少替代文本的附件。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize media inventory health gaps for alt and caption enrichment."
-msgstr "汇总媒体库存健康间隙，用于替代文本与说明文字增强。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Prepare deterministic title, alt, and caption suggestions for "
-"attachment metadata."
-msgstr "为附件元数据准备确定性的标题、替代文本与说明文字建议。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Triage comments waiting for moderation."
-msgstr "分诊等待审核的评论。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Prepare moderation suggestions without approving anything."
-msgstr "准备审核建议，但不批准任何内容。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Build a reply or moderation handoff for a selected comment."
-msgstr "为选定的评论构建回复或审核交接。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Find media library cleanup opportunities such as unused attachments and "
-"orphans."
-msgstr "找出媒体库的清理机会，例如未使用的附件与孤立文件。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Plan inventory fixes, renames, and derivative batch cleanup for "
-"governed media files."
-msgstr "为受治理的媒体文件规划库存修复、重命名与衍生文件批量清理。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Draft a media governance review without deleting or renaming anything "
-"yet."
-msgstr "起草媒体治理评审，暂不删除或重命名任何内容。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Run a site operations scan across content, taxonomy, and page "
-"structure."
-msgstr "跨内容、分类法与页面结构运行站点运营扫描。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Show site-wide attention areas from the operations dashboard."
-msgstr "从运营仪表盘展示全站需要关注的区域。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid ""
-"Check operations readiness for content, taxonomy, and pages in one "
-"pass."
-msgstr "一次性检查内容、分类法与页面的运营就绪状态。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Collect redacted WordPress diagnostics for a support ticket."
-msgstr "为支持工单收集脱敏的 WordPress 诊断信息。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Run an environment triage before deeper agent work."
-msgstr "在更深入的 agent 工作之前运行环境分诊。"
-
-#: includes/Admin/Scenario_Cards.php
-msgid "Summarize runtime, plugin, and cache diagnostics for support triage."
-msgstr "汇总运行时、插件与缓存诊断，用于支持分诊。"
-
 #: includes/Admin/Welcome_Notice.php
 msgid "Open AI Ability Set"
 msgstr "打开 AI 能力集"
@@ -5398,10 +4808,6 @@ msgstr "被禁用的检查表示其能力未在此站点注册。宿主产品或
 #: includes/Admin/Test_Page.php:1233
 msgid "Copy response"
 msgstr "复制响应"
-
-#: includes/Admin/Test_Page.php:529
-msgid "See how to turn ability packages on or off"
-msgstr "了解如何开启或关闭能力包"
 
 #: includes/Admin/Read_Only_Mode.php:82
 msgid "Read-only mode"
@@ -5469,9 +4875,6 @@ msgid "%d scenario"
 msgid_plural "%d scenarios"
 msgstr[0] "%d 个场景"
 
-msgid "Check details"
-msgstr "检查说明"
-
 msgid "%d package enabled"
 msgid_plural "%d packages enabled"
 msgstr[0] "已启用 %d 个能力包"
@@ -5498,7 +4901,7 @@ msgid "Write abilities stay dry-run until host approval"
 msgstr "写入能力在获得 host 审批前保持 dry-run"
 
 msgid "Review the WordPress abilities this site exposes to AI clients, including which actions are read-only and which require host approval. This plugin exposes WordPress abilities; it does not run models, approve proposals, or execute AI workflows by itself."
-msgstr "查看本站向 AI 客户端开放的 WordPress 能力，包括哪些操作为只读、哪些需要 host 审批。本插件只暴露 WordPress 能力，本身不运行模型、不审批提案、也不执行 AI 工作流。"
+msgstr "查看本站向 AI 客户端开放的 WordPress 能力，包括哪些操作为只读、哪些需宿主审批。本插件只暴露 WordPress 能力，本身不运行模型、不审批提案、也不执行 AI 工作流。"
 
 msgid "WordPress %s"
 msgstr "WordPress %s"
@@ -5507,12 +4910,6 @@ msgstr "WordPress %s"
 #: includes/Admin/Test_Page.php:1119
 msgid "Copy"
 msgstr "复制"
-
-#: includes/Admin/Test_Page.php:1186
-#, php-format
-msgid "%d ID"
-msgid_plural "%d IDs"
-msgstr[0] "%d 个 ID"
 
 #: includes/Admin/Test_Page.php:1210
 #, php-format
@@ -5562,27 +4959,6 @@ msgstr "Toolkit 注册表"
 msgid "The Toolkit registry is ready for inspection."
 msgstr "可查看 Toolkit 注册表。"
 
-#: includes/Admin/Catalog_Presentation.php
-#, php-format
-msgid "%1$d bundled, %2$d from other providers. Exposure metadata: REST %3$d, MCP %4$d."
-msgstr "内置 %1$d 项，其他提供方 %2$d 项。标记为可发现：REST %3$d 项，MCP %4$d 项。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry not registered with the current configuration."
-msgstr "当前配置未注册此入口。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry marked for MCP discovery."
-msgstr "此入口已标记为可通过 MCP 发现。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry marked for REST, not default MCP."
-msgstr "此入口可通过 REST 发现，未标记为默认 MCP 入口。"
-
-#: includes/Admin/Catalog_Presentation.php
-msgid "Entry registered without REST or MCP exposure."
-msgstr "此入口已注册，未标记为通过 REST 或 MCP 公开。"
-
 #: includes/Support/Site_Settings.php
 #, php-format
 msgid "Homepage: %s"
@@ -5611,10 +4987,6 @@ msgstr "评论"
 msgid "This plugin exposes WordPress abilities. Host products run models, approve proposals, and execute workflows."
 msgstr "本插件提供 WordPress 能力。模型调用、审批提案和执行工作流由宿主产品负责。"
 
-#: includes/Admin/Test_Page.php
-msgid "Write and destructive abilities default to dry-run. Changes require host approval."
-msgstr "写入和破坏性能力默认只做预演。实际变更需经宿主审批。"
-
 #: includes/Admin/Read_Only_Mode_View.php
 msgid "Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work."
 msgstr "从下次请求起停止注册写入和破坏性能力，宿主无法覆盖此设置。读取能力、评论辅助及本页面不受影响。"
@@ -5638,10 +5010,7 @@ msgid "Audit table"
 msgstr "审计表"
 
 msgid "All groups"
-msgstr "全部组别"
-
-msgid "Runtime and developer packages"
-msgstr "运行时与开发者包"
+msgstr "全部任务分类"
 
 msgid "Grouped by the work they support. Open a group to review those abilities in the catalog."
 msgstr "按它们支持的工作分组。打开一组即可在目录中查看这些能力。"
@@ -5656,3 +5025,328 @@ msgstr "查看已注册的能力，以及 AI 客户端如何发现这些能力�
 msgid "%d ability."
 msgid_plural "%d abilities."
 msgstr[0] "%d 项能力。"
+
+#: includes/Packages/Core_Destructive_Package.php:814
+msgid "Reversible trash is not available for this item."
+msgstr "此项目不支持移至回收站后再恢复。"
+
+#: includes/Packages/Core_Destructive_Package.php:834
+msgid "Article trash requires current manual review for this article."
+msgstr "将文章移至回收站前，请先人工复核该文章的当前内容。"
+
+#: includes/Packages/Core_Read_Package.php:1989
+msgid ""
+"Lists detected nonproduction articles for review and proposes governed "
+"cleanup actions only for comments and unused terms."
+msgstr "列出检测到的非生产环境文章供复核，仅针对评论和未使用的分类法项提出需经授权的清理建议。"
+
+#: includes/Packages/Core_Write_Package.php:407
+msgid "Change one WordPress setting"
+msgstr "修改单项 WordPress 设置"
+
+#: includes/Packages/Core_Write_Package.php:408
+msgid ""
+"Updates one supported site setting if its current value still matches the "
+"review."
+msgstr "仅当当前值仍与复核时一致时，才更新一项受支持的站点设置。"
+
+#: includes/Packages/Core_Write_Package.php:426
+msgid "Set Site Time Zone"
+msgstr "设置站点时区"
+
+#: includes/Packages/Core_Write_Package.php:427
+msgid ""
+"Changes only the current site time zone after approval, if it still matches "
+"the reviewed value."
+msgstr "仅在获得批准且当前时区仍与复核时一致时，才修改当前站点的时区。"
+
+#: includes/Packages/Core_Write_Package.php:1889
+msgid "You cannot change this site setting."
+msgstr "您无权修改此站点设置。"
+
+#: includes/Packages/Core_Write_Package.php:1894
+msgid "Choose a valid named time zone."
+msgstr "请选择有效的命名时区。"
+
+#: includes/Packages/Core_Write_Package.php:1898
+msgid ""
+"The site time zone changed. Review its current value before trying again."
+msgstr "站点时区已更改。请复核当前值后重试。"
+
+#: includes/Packages/Core_Write_Package.php:1911
+msgid "The new time zone could not be verified."
+msgstr "无法验证新时区。"
+
+#: includes/Packages/Core_Write_Package.php:3498
+#: includes/Security/Article_Trash_Guard.php:49
+msgid "Use the article trash or restore action instead of editing its status."
+msgstr "请使用移至回收站或恢复文章的操作，不要直接编辑文章状态。"
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:21
+msgid "Get environment snapshot"
+msgstr "获取环境快照"
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:22
+msgid ""
+"Reads only the requested sections: runtime (WordPress, PHP, upload/memory "
+"limits, HTTPS), theme, plugins, volume (content, cron and autoload totals), "
+"cache_and_debug (WordPress settings), load (1/5/15 minute system load) or "
+"opcache (PHP opcode cache state). Use runtime, load and opcache for a short "
+"current system overview."
+msgstr ""
+"仅读取指定部分：运行环境（runtime：WordPress、PHP、上传和内存限制、HTTPS）、主题（theme）、插件（plugins）、数据量（volume：内容、定时任务和自动加载项总量）、缓存与调试（cache_and_debug：WordPress"
+" 设置）、系统负载（load：近 1、5、15 分钟）或操作码缓存（opcache：PHP 操作码缓存状态）。如需快速了解当前系统状况，请选择 "
+"runtime、load 和 opcache。"
+
+#: includes/Packages/Read_Definitions/Media_Governance_Read_Definitions.php:41
+msgid ""
+"True selects attachments whose caption is empty after trimming ordinary "
+"spaces. Tabs and newlines are not trimmed. False does not filter."
+msgstr "设为 true 时，仅选择去除首尾普通空格后图注为空的附件。制表符和换行符不会被去除。设为 false 时不筛选。"
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:27
+msgid "Build Media Replacement Plan"
+msgstr "生成媒体替换计划"
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:28
+msgid ""
+"Reviews existing WebP results against the current media and article "
+"references without changing WordPress."
+msgstr "对照当前媒体和文章引用检查已有的 WebP 结果，不更改 WordPress 中的数据。"
+
+#: includes/Packages/Read_Traits/Content_Inventory_Read_Methods.php:311
+msgid ""
+"Posts are review-only. Comments may be moved to Trash; only unused terms are"
+" proposed for deletion."
+msgstr "文章仅供复核。评论可移至回收站；仅建议删除未使用的分类法项。"
+
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:35
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:39
+msgid "Select one or more environment sections."
+msgstr "请选择一个或多个环境信息部分。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:44
+msgid "List Post Image References"
+msgstr "列出文章图片引用"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:45
+msgid ""
+"Reads saved image references and featured images in selected posts, with "
+"local file sizes and explicit scan limits."
+msgstr "读取所选文章中已保存的图片引用和特色图片，同时提供本地文件大小并明确扫描范围限制。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:72
+msgid "The selected posts cannot be inspected."
+msgstr "无法检查所选文章。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:84
+msgid "Provide a bounded list of post IDs and valid image filters."
+msgstr "请提供数量不超过上限的文章 ID 列表和有效的图片筛选条件。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:297
+msgid "The shared post list does not accept a statistics window."
+msgstr "共用文章列表不支持指定统计时间范围。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:311
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:318
+msgid "The local statistics window is not available."
+msgstr "本地统计时间范围不可用。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:314
+msgid ""
+"The local statistics window requires a public first-page post or page scope."
+msgstr "本地统计时间范围仅适用于公开文章或公开页面列表的第一页。"
+
+#: includes/Packages/Read_Traits/Taxonomy_Read_Methods.php:1627
+msgid "The taxonomy term count could not be verified."
+msgstr "无法验证分类法项的计数。"
+
+#: includes/Support/Site_Settings.php:27
+msgid "Blog pages show at most"
+msgstr "博客页面最多显示的文章数"
+
+#: includes/Support/Site_Settings.php:28
+msgid "Syndication feeds show the most recent"
+msgstr "订阅源显示的最新文章数"
+
+#: includes/Support/Site_Settings.php:41
+msgid "Maximum links in a comment before moderation"
+msgstr "评论进入审核前允许的最大链接数"
+
+#: includes/Support/Site_Settings.php:43
+msgid "Days before comments close"
+msgstr "文章发布多少天后关闭评论"
+
+#: includes/Support/Site_Settings.php:45
+msgid "Threaded comment depth"
+msgstr "嵌套评论层数"
+
+#: includes/Support/Site_Settings.php:47
+msgid "Comments per page"
+msgstr "每页评论数"
+
+#: includes/Support/Site_Settings.php:48
+msgid "Default comments page"
+msgstr "默认显示的评论页"
+
+#: includes/Support/Site_Settings.php:49
+msgid "Comment order"
+msgstr "评论排序方式"
+
+#: includes/Support/Site_Settings.php:53
+msgid "Thumbnail width"
+msgstr "缩略图宽度"
+
+#: includes/Support/Site_Settings.php:54
+msgid "Thumbnail height"
+msgstr "缩略图高度"
+
+#: includes/Support/Site_Settings.php:56
+msgid "Medium image width"
+msgstr "中等尺寸图片宽度"
+
+#: includes/Support/Site_Settings.php:57
+msgid "Medium image height"
+msgstr "中等尺寸图片高度"
+
+#: includes/Support/Site_Settings.php:58
+msgid "Large image width"
+msgstr "大尺寸图片宽度"
+
+#: includes/Support/Site_Settings.php:59
+msgid "Large image height"
+msgstr "大尺寸图片高度"
+
+#: includes/Admin/Catalog_Sections.php:131
+#: includes/Admin/Catalog_Sections.php:341
+msgid "Task group"
+msgstr "任务分类"
+
+#: includes/Admin/Catalog_Sections.php:343
+msgid "Source"
+msgstr "来源"
+
+#: includes/Admin/Catalog_Sections.php:360
+msgid "Technical details"
+msgstr "技术详情"
+
+#: includes/Admin/Catalog_Sections.php:371
+msgid "Built-in"
+msgstr "内置"
+
+#: includes/Admin/Overview_Sections.php:54
+msgid "Some abilities have no callable handler. Check the marked rows below."
+msgstr "部分能力缺少可调用的处理函数，请检查列表中标记的项目。"
+
+#. translators: %d: total registrations, not client permissions.
+#: includes/Admin/Overview_Sections.php:62
+#, php-format
+msgid "%d abilities registered. Registration does not grant client access."
+msgstr "已注册 %d 项能力。注册并不代表 AI 客户端已获授权。"
+
+#: includes/Admin/Read_Only_Mode_View.php:34
+msgid "Disable write and destructive packages"
+msgstr "停用写入和删除类能力包"
+
+#: includes/Admin/Read_Only_Mode_View.php:36
+msgid ""
+"Takes effect on the next request. Hosts cannot override this restriction. "
+"Reads and comment helpers remain available. Turning off read-only mode does "
+"not bypass host approval."
+msgstr "保存后从下一次请求起生效，宿主无法覆盖此限制。读取能力和评论辅助不受影响。关闭只读模式后，实际修改仍需宿主审批。"
+
+#: includes/Admin/Read_Only_Mode_View.php:40
+msgid "Save Changes"
+msgstr "保存更改"
+
+#: includes/Admin/Test_Page.php
+msgid "Developer information"
+msgstr "开发者信息"
+
+#: includes/Admin/Test_Page.php
+msgid "Ability list received."
+msgstr "已获取能力列表。"
+
+#: includes/Admin/Test_Page.php
+msgid "Check REST API"
+msgstr "检查 REST API"
+
+#: includes/Admin/Test_Page.php
+msgid "Check your session and REST permissions."
+msgstr "请检查登录状态和 REST 访问权限。"
+
+#: includes/Admin/Test_Page.php
+msgid "Expected a JSON list of abilities."
+msgstr "返回内容不是有效的能力列表，请检查 REST 路由。"
+
+#: includes/Admin/Test_Page.php
+msgid "No response. Check the site address and network."
+msgstr "未收到响应，请检查站点地址和网络连接。"
+
+#: includes/Admin/Test_Page.php
+msgid "The REST check uses your admin session. It does not verify external client or MCP access."
+msgstr "检查使用当前管理员的登录身份，不能验证外部客户端或 MCP 的访问权限。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr "复制 ID"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr "声明通过 REST API 提供"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr "声明通过 MCP 公开"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr "这些声明不代表用户或客户端已获授权。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr "只读模式已关闭，但未注册写入或破坏性能力。宿主或注册配置可能限制了这些能力。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr "查看回调异常的能力"
+
+#: includes/Admin/Test_Page.php
+msgid "Could not save read-only mode. Reload and try again."
+msgstr "只读模式保存失败，请刷新页面后重试。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr "已开启只读模式。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr "已关闭只读模式。"
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr "发现的 Toolkit 能力数："
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
+msgstr "未发现 Toolkit 能力。"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "View details"
+msgstr "查看详情"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Ability details"
+msgstr "能力详情"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Close"
+msgstr "关闭"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Callback"
+msgstr "回调"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Details"
+msgstr "详情"

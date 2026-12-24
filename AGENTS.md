@@ -18,6 +18,8 @@ repository remains the ability contract owner; do not expand platform,
 governance, runtime, connector, product-surface, or release-coordination rules
 here beyond Toolkit-owned ability contracts.
 
+Before adding, restoring or removing functionality, follow [the decision history rule](docs/solo-ai-development-workflow.md#decision-history). Search for prior decisions by task, old names and symbols. For admin tabs, checks, API tools or workflow cards, read the [single-page removal decisions](docs/archive/2026-12-24-ability-settings.md#single-page-removals).
+
 ## Startup Checklist
 
 Before changing files:

@@ -25,19 +25,19 @@ final class Read_Only_Mode_View {
 			<input type="hidden" name="action" value="<?php echo esc_attr( Read_Only_Mode::TOGGLE_ACTION ); ?>" />
 			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( menu_page_url( Test_Page::MENU_SLUG, false ) ); ?>" />
 			<?php echo wp_nonce_field( Read_Only_Mode::TOGGLE_ACTION, '_wpnonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			<div class="npcink-abilities-toolkit-setting-row">
-				<div class="npcink-abilities-toolkit-setting-row__copy">
-					<label class="npcink-abilities-toolkit-setting-row__title" for="npcink-abilities-toolkit-readonly-mode"><?php echo esc_html__( 'Read-only mode', 'npcink-abilities-toolkit' ); ?></label>
-					<p class="description"><?php echo esc_html__( 'Stop registering write and destructive abilities on the next request. Hosts cannot override this choice. Reads, comment helpers, and this page still work.', 'npcink-abilities-toolkit' ); ?></p>
-					<?php if ( $enabled ) : ?>
-						<p class="description npcink-abilities-toolkit-readonly-mode__note"><?php echo esc_html__( 'Read-only mode is on: the write and destructive packages above show as Disabled.', 'npcink-abilities-toolkit' ); ?></p>
-					<?php endif; ?>
-				</div>
-				<div class="npcink-abilities-toolkit-setting-row__control">
-					<input id="npcink-abilities-toolkit-readonly-mode" type="checkbox" name="read_only_mode" value="1" <?php checked( $enabled ); ?> />
-					<button type="submit" class="button"><?php echo esc_html__( 'Apply', 'npcink-abilities-toolkit' ); ?></button>
-				</div>
-			</div>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php echo esc_html__( 'Read-only mode', 'npcink-abilities-toolkit' ); ?></th>
+					<td>
+						<label for="npcink-abilities-toolkit-readonly-mode">
+							<input id="npcink-abilities-toolkit-readonly-mode" type="checkbox" name="read_only_mode" value="1" aria-describedby="npcink-readonly-help" <?php checked( $enabled ); ?> />
+							<?php echo esc_html__( 'Disable write and destructive packages', 'npcink-abilities-toolkit' ); ?>
+						</label>
+						<p class="description" id="npcink-readonly-help"><?php echo esc_html__( 'Takes effect on the next request. Hosts cannot override this restriction. Reads and comment helpers remain available. Turning off read-only mode does not bypass host approval.', 'npcink-abilities-toolkit' ); ?></p>
+					</td>
+				</tr>
+			</table>
+			<p class="submit"><button type="submit" class="button button-primary"><?php echo esc_html__( 'Save Changes', 'npcink-abilities-toolkit' ); ?></button></p>
 		</form>
 		<?php
 	}

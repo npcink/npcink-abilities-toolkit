@@ -64,9 +64,6 @@ if ( isset( $abilities['npcink-abilities-toolkit/list-workflow-recipes'] ) ) {
 	$check( array( 'registered' => true, 'rest_exposed' => true, 'mcp_public' => false ) === $rows['media_optimization']['entrypoint_status'], 'media plan is registered for REST but not default MCP' );
 	$check( ( 'media' !== $mode ) === $rows['diagnostics_triage']['entrypoint_status']['registered'], 'disabled diagnostics remains visible as an unregistered entrypoint' );
 	$check( $manifest === npcink_abilities_toolkit_get_workflow_definitions(), 'optional status never alters the static provider' );
-	$check( false !== strpos( Npcink_Abilities_Toolkit\Admin\Catalog_Presentation::registry_summary( $abilities ), '1 from other providers' ), 'the overview counts the independent provider separately' );
-	$label = Npcink_Abilities_Toolkit\Admin\Catalog_Presentation::entrypoint_label( $rows['diagnostics_triage']['entrypoint_ability_id'], $abilities );
-	$check( ( 'media' === $mode ) === ( false !== strpos( $label, 'not registered' ) ), 'the overview explains when the entrypoint was not registered' );
 }
 if ( $failures ) {
 	fwrite( STDERR, implode( "\n", $failures ) . "\n" );

@@ -13,12 +13,12 @@ abilities from a WordPress site where `npcink-abilities-toolkit` is active.
 
 ## Find The Endpoints
 
-After activation, open the admin page and switch to the Developer Access tab:
+After activation, open the admin page and expand Developer information below the catalog:
 
-- With a Npcink AI host menu: `Npcink AI -> AI Ability Set -> Developer Access`
-- Standalone fallback: `Tools -> AI Ability Set -> Developer Access`
+- With a Npcink AI host menu: `Npcink AI -> AI Ability Set -> Developer information`
+- Standalone fallback: `Tools -> AI Ability Set -> Developer information`
 
-The Developer Access tab exposes copyable endpoint values for the current site.
+The Developer information section exposes copyable ability and contract URLs for the current site.
 The standard REST routes are:
 
 ```text

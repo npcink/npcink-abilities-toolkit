@@ -41,15 +41,6 @@ final class Docs_Links {
 	}
 
 	/**
-	 * Returns the host approval contract URL.
-	 *
-	 * @return string
-	 */
-	public static function host_contract() {
-		return self::url( '/docs/host-approval-contract.md' );
-	}
-
-	/**
 	 * Returns one documentation URL under the filtered base.
 	 *
 	 * @param string $path Repository-relative blob path, starting with a slash.

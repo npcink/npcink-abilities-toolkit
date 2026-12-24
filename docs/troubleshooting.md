@@ -9,23 +9,27 @@ These steps use only wp-admin and are the right first pass for site operators:
 
 1. Open Tools -> AI Ability Set (or Npcink AI -> AI Ability Set when a host
    menu is present).
-2. Read the Site ability status tiles. A tile saying "needs attention" means
-   one of the attention notes below the tiles explains the problem.
+2. Read any warnings above Read-only mode. Search the ability list and
+   select View details to open one ability dialog, copy its ID, or inspect callback, schema and
+   REST/MCP declarations. These declarations do not grant access. Use Show
+   missing callbacks to isolate issues, then Reset to return to all abilities.
+   If writes are missing with read-only mode off, check host registration settings.
 3. If WordPress is older than 6.9, update WordPress first; the Abilities API
    this plugin needs ships with WordPress 6.9.
-4. Open Developer Tools -> Checks and run the two safe checks. They never
-   write content, call models, or contact external services.
-5. If a check fails, open "Raw response for support", use the Copy response
-   button, and paste that JSON into your support ticket or host product
-   support channel.
+4. Expand Developer information and click Check REST API. This tests browser
+   access to the Toolkit namespace as the current administrator, not the external client's credentials.
+   Check session and permissions for 401/403; check REST routing for 404 or
+   unexpected HTML. An empty list is not a network failure. Run redacted
+   diagnostics separately for local environment details.
+5. If needed, review the result before copying it to a trusted support channel.
+   On failure, record the error instead of assuming the ability is missing.
 6. If a health notice on the Plugins or Dashboard screen brought you here,
    follow its "Review ability status" button first; the notice text names the
    exact failure mode.
 
 ## Turn Ability Packages On Or Off
 
-The Overview page lists the built-in ability bundles and whether each is
-registered. Turning a bundle off is a one-filter change; a small must-use
+Check the ability list and the configured package filters. Turning a bundle off is a one-filter change; a small must-use
 plugin is the simplest way to keep it out of your theme:
 
 ```php
