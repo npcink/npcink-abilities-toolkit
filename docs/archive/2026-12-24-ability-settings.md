@@ -126,3 +126,9 @@ Local follow-up to 4b8f420: core, full source suite, PHPStan and zh_CN (1,162 st
 6. 告警、行标记和筛选共用回调判断。注入 29 项异常验证 `atk_callback=missing`、25+4 分页及重置，无第二份目录。
 
 共享工作区另有工作流文件超出结构门禁上限，未改动或纳入。基于 e2ec7e7 的隔离副本通过 core/all、PHPStan、增量检查（四文件 6→6）、七语编译及中文 1,032 条校验；另验 JS 语法、390/1280 REST 布局和 diff 空白。无跨仓契约变更，无模型请求。未同步 119、未验真实站点保存、外部客户端或生产，未推送或独立审查。需要回退时仅反向应用 6e72b2d，保留决策及站点设置；不因此重开已删除控制台。
+
+### 119 受控同步与真实后台验收（2026-12-24）
+
+用户确认后，先运行 `wp119 option get home`（`http://127.0.0.1:18020`）和 `npcink119-check`，再逐文件执行 `wp119-sync` 计划。远端基线按旧现场文件分别核对：Test_Page `e32d9490`、Overview `ec982e3d`、Catalog `5d02d627`、Task_Groups `70a0f727`、Read_Only_Mode `6bb77bd3`、Docs_Links `af2bb392`、CSS `dd8b0237`、JS `79cae5ef`、中文 MO `9bda9f3f`；EntryPoint_Status 与 Read_Only_Mode_View 已与本地目标一致。摘要无漂移后，仅同步本次必要运行文件；Test_Page 先用兼容桥接完成安全切换，再收敛到提交 `6e72b2d` 的精确版本，最终远端摘要与本地一致。未同步文档、POT/PO 或其他会话文件，未覆盖共享 dirty work。
+
+真实 `wp119-browser --admin` 临时管理员验证：页面标题“AI 能力集”、25 行目录、无旧 TAB、只读开关默认关闭；技术详情显示 REST/MCP 声明和授权边界，单项 ID 复制成功；REST 请求实际为当前站点同源 GET，`namespace=npcink-abilities-toolkit`、`per_page=1`、`_fields=name`，HTTP 200，`X-WP-Total: 165`；脱敏诊断成功；搜索/重置、390px 宽度（文档流宽度 390）无报错、无横向溢出；全程 `admin-post.php` 写入请求为 0。临时管理员已自动移除。未修改只读设置，未执行能力、未调用模型、未发布内容、未验证外部客户端/MCP 授权或生产环境。
