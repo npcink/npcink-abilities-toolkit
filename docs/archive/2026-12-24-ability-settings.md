@@ -56,3 +56,9 @@ media link, second page and write filter, and navigation to all four developer
 sections. Temporary accounts removed. No save, diagnostic execution or MCP
 changes; read-only option remained off. This is not a full-site revision check,
 standalone placement verification, CI, user sign-off or production deployment.
+
+## Developer Tools follow-up — decision before implementation (2d96aab)
+
+119 inspection of `admin.php?page=npcink-abilities-toolkit&npcink_abilities_toolkit_tab=technical` showed a striped endpoint table with distant copy links, muted guides and a response disclosure before any request. Test_Page generated plugin-prefixed tab and sub keys; Task_Groups repeated the default overview key. Replace that presentation with native read-only settings rows and adjacent buttons, visible authentication guidance, and response disclosure on completion. Generate one `tab` (dev/runtime/checks/scenarios), none for overview. Keep legacy input, menu parent, fragments, endpoint URLs, ID export, REST authentication, capabilities and all checks unchanged. No cross-repo contract or matrix change.
+
+Verify old/new navigation, mobile layout, copy, request success/failure, export, denied access and source gates. Restore only the affected navigation, template, assets and translations from 2d96aab if consumers break; reopen if a real host conflict or usability regression emerges.
