@@ -522,3 +522,7 @@ is possible.
 - [Local WP-CLI Smoke Test](local-wpcli-smoke.md)
 - [WordPress.org Release Runbook](wordpress-org-release-runbook.md)
 - [GitHub Publication And Continuous Gates](github-publication-and-continuous-gates.md)
+
+### Review instruction correction record — 2026-12-24
+
+At `e5ec250`, AGENTS, CONTRIBUTING and the review delivery section still direct authors to model-based receipt generation, while the PR template lacks the required triage section. Toolkit `scripts/publish-pr.sh` already requires a receipt and delegates validation to Toolbox `scripts/local-qwen-review.py` (checked at `61453dc9`), which accepts independent Codex receipts and has no generation mode. Correct the instructions and template only; retain the mandatory publisher check, exact Git binding, private records, finding triage and CI. Recheck verifier help, publisher fixtures and template headings. Revert the documentation change on a verified contract mismatch and stop publication; do not restore external review. Reopen only on a change to the central contract or publisher.
