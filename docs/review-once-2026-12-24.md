@@ -23,3 +23,7 @@
 两仓 `composer test:all`、PHPStan、Toolbox 变更服务 PHPCS 通过，未放宽结构门禁。Toolbox 中运行 `NPCINK_TEST_TOOLKIT_ROOT=../visual-once-toolkit php tests/provider-services-behavior.php`（指向配套源码目录）：真实能力定义和 PHP 回调，模拟 WordPress 与识别服务。一张图 1 次识别请求、1 次审核，消费 Toolkit 90 分；独立桩 87 分原样保留。无二次候选评分、提案、执行或写入。元数据混入拒绝，权限不足、缺插件或未声明 visual_only 时 0 次识别；部分结果、已受理后审核失败保留运行号且不重投。查询失败、回执缺失或错配 0 上传/识别；确认未命中可首次识别，相同指纹复用 0 新请求，换图重新识别。普通审核仍接受元数据。Toolbox 已无候选构造评分、上下文分类与视觉证据二次合并方法；仍按最终选中项汇总，Provider_Workflow_Plans_Service 仍复核实际拟采用值。
 
 仅本地离线证据；未测真实 WordPress、费用、部署、CI 或人工验收。
+
+### 视觉状态 F1｜修复前归档
+
+02581ae 的 visual_only 在清洗后才读状态，超过 100 字段的 processing 或显式 null 会按缺字段处理，错误入选。改在原始证据索引时判断；仅真正缺省的旧证据、ready、completed 可进入此模式，拒绝无效状态且保留最后一条同 ID 的语义。普通审核、费用、写入不变。测晚到字段、显式 null、正常和缺省状态；若来源合同改变再重审。回退先停用配套消费端，不单独恢复错误判断。
