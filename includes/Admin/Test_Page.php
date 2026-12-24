@@ -177,6 +177,7 @@ final class Test_Page {
 			<h1><?php echo esc_html__( 'AI Ability Set', 'npcink-abilities-toolkit' ); ?></h1>
 			<?php
 			$this->render_status_attention( $this->get_environment_status(), $registered );
+			$this->render_save_notice( $this->get_admin_query_arg( 'atk_saved' ) );
 			Read_Only_Mode::render();
 			$this->render_ability_catalog( $registered );
 			$this->render_developer_info( $registered );
@@ -196,23 +197,17 @@ final class Test_Page {
 		return is_string( $value ) ? sanitize_text_field( $value ) : '';
 	}
 
-	/**
-	 * Counts registered abilities without callable execute callbacks.
-	 *
-	 * @param array<string,mixed> $registered Registered abilities.
-	 * @return int
-	 */
-	private function get_callback_issue_count( array $registered ) {
-		$issues = 0;
-
-		foreach ( $registered as $definition ) {
-			$definition = is_array( $definition ) ? $definition : array();
-			if ( ! is_callable( $definition['execute_callback'] ?? null ) ) {
-				++$issues;
-			}
+	private function render_save_notice( string $result ): void {
+		$enabled = Read_Only_Mode::is_enabled();
+		if ( 'failed' === $result ) {
+			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Could not save read-only mode. Reload and try again.', 'npcink-abilities-toolkit' ) . '</p></div>';
+		} elseif ( ( $enabled ? 'on' : 'off' ) === $result ) {
+			echo '<div class="notice notice-success inline"><p>' . esc_html( $enabled ? __( 'Read-only mode enabled.', 'npcink-abilities-toolkit' ) : __( 'Read-only mode disabled.', 'npcink-abilities-toolkit' ) ) . '</p></div>';
 		}
+	}
 
-		return $issues;
+	private static function missing_callback( array $definition ): bool {
+		return ! is_callable( $definition['execute_callback'] ?? null );
 	}
 
 	/**
@@ -263,7 +258,8 @@ final class Test_Page {
 					data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
 					data-unreachable="<?php echo esc_attr__( 'No response. Check the site address and network.', 'npcink-abilities-toolkit' ); ?>"
 					data-ok="<?php echo esc_attr__( 'Ability list received.', 'npcink-abilities-toolkit' ); ?>"
-					data-empty="<?php echo esc_attr__( 'The ability list is empty.', 'npcink-abilities-toolkit' ); ?>"
+					data-count="<?php echo esc_attr__( 'Toolkit abilities found:', 'npcink-abilities-toolkit' ); ?>"
+					data-empty="<?php echo esc_attr__( 'No Toolkit abilities found.', 'npcink-abilities-toolkit' ); ?>"
 					data-invalid="<?php echo esc_attr__( 'Expected a JSON list of abilities.', 'npcink-abilities-toolkit' ); ?>"
 					data-denied="<?php echo esc_attr__( 'Check your session and REST permissions.', 'npcink-abilities-toolkit' ); ?>">
 					<?php echo esc_html__( 'Check REST API', 'npcink-abilities-toolkit' ); ?>

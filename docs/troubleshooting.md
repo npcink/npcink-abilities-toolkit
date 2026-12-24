@@ -10,11 +10,14 @@ These steps use only wp-admin and are the right first pass for site operators:
 1. Open Tools -> AI Ability Set (or Npcink AI -> AI Ability Set when a host
    menu is present).
 2. Read any warnings above Read-only mode. Search the ability list and
-   expand Technical details to inspect the callback and schema indicators.
+   expand Technical details to copy one ID or inspect callback, schema and
+   REST/MCP declarations. These declarations do not grant access. Use Show
+   missing callbacks to isolate issues, then Reset to return to all abilities.
+   If writes are missing with read-only mode off, check host registration settings.
 3. If WordPress is older than 6.9, update WordPress first; the Abilities API
    this plugin needs ships with WordPress 6.9.
 4. Expand Developer information and click Check REST API. This tests browser
-   access as the current administrator, not the external client's credentials.
+   access to the Toolkit namespace as the current administrator, not the external client's credentials.
    Check session and permissions for 401/403; check REST routing for 404 or
    unexpected HTML. An empty list is not a network failure. Run redacted
    diagnostics separately for local environment details.

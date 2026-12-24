@@ -5287,6 +5287,46 @@ msgstr "未收到响应，请检查站点地址和网络连接。"
 msgid "The REST check uses your admin session. It does not verify external client or MCP access."
 msgstr "检查使用当前管理员的登录身份，不能验证外部客户端或 MCP 的访问权限。"
 
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr "复制 ID"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr "声明通过 REST API 提供"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr "声明通过 MCP 公开"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr "这些声明不代表用户或客户端已获授权。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr "只读模式已关闭，但未注册写入或破坏性能力。宿主或注册配置可能限制了这些能力。"
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr "查看回调异常的能力"
+
 #: includes/Admin/Test_Page.php
-msgid "The ability list is empty."
-msgstr "接口已响应，但能力列表为空。"
+msgid "Could not save read-only mode. Reload and try again."
+msgstr "只读模式保存失败，请刷新页面后重试。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr "已开启只读模式。"
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr "已关闭只读模式。"
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr "发现的 Toolkit 能力数："
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
+msgstr "未发现 Toolkit 能力。"

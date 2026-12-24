@@ -7,6 +7,8 @@
 
 namespace Npcink_Abilities_Toolkit\Admin;
 
+use Npcink_Abilities_Toolkit\Workflow\Entrypoint_Status;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -55,7 +57,7 @@ trait Catalog_Sections {
 				</p>
 				<?php
 				if ( $total > 0 ) {
-					$this->render_ability_table( $paged_results );
+					$this->render_ability_table( $paged_results, $registered );
 					$this->render_catalog_pagination( $current_page, $total_pages, $filters );
 				}
 				?>
@@ -83,6 +85,7 @@ trait Catalog_Sections {
 		$group        = sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_group' ) );
 
 		return array(
+			'callback' => 'missing' === $this->get_admin_query_arg( 'atk_callback' ) ? 'missing' : '',
 			'query'    => $this->get_admin_query_arg( 'npcink_abilities_toolkit_query' ),
 			'risk'     => in_array( $risk, $allowed_risks, true ) ? $risk : '',
 			'category' => sanitize_key( $this->get_admin_query_arg( 'npcink_abilities_toolkit_category' ) ),
@@ -100,6 +103,7 @@ trait Catalog_Sections {
 	 */
 	private function get_catalog_view_query( array $filters ) {
 		return array(
+			'atk_callback' => $filters['callback'],
 			'npcink_abilities_toolkit_query'    => (string) $filters['query'],
 			'npcink_abilities_toolkit_risk'     => (string) $filters['risk'],
 			'npcink_abilities_toolkit_category' => (string) $filters['category'],
@@ -123,6 +127,10 @@ trait Catalog_Sections {
 		?>
 		<form class="npcink-abilities-toolkit-filter" method="get" action="<?php echo esc_url( $base_url ); ?>#npcink-abilities-toolkit-ability-catalog">
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::MENU_SLUG ); ?>" />
+			<?php if ( 'missing' === $filters['callback'] ) : ?>
+				<input type="hidden" name="atk_callback" value="missing" />
+				<strong><?php echo esc_html__( 'Callback missing', 'npcink-abilities-toolkit' ); ?></strong>
+			<?php endif; ?>
 			<div class="npcink-abilities-toolkit-filter__primary">
 				<label>
 					<span class="screen-reader-text"><?php echo esc_html__( 'Search', 'npcink-abilities-toolkit' ); ?></span>
@@ -213,6 +221,10 @@ trait Catalog_Sections {
 		$filtered = array();
 
 		foreach ( $registered as $ability_id => $definition ) {
+			if ( 'missing' === $filters['callback'] && ! self::missing_callback( $definition ) ) {
+				continue;
+			}
+
 			$definition_risk     = (string) ( $definition['risk_level'] ?? 'other' );
 			$definition_category = (string) ( $definition['category'] ?? '' );
 			$definition_group    = Task_Groups::classify( (string) $ability_id, $definition );
@@ -331,9 +343,10 @@ trait Catalog_Sections {
 	 * Renders one ability table.
 	 *
 	 * @param array<string,array<string,mixed>> $abilities Ability definitions.
+	 * @param array<string,array<string,mixed>> $registered Full registered ability map.
 	 * @return void
 	 */
-	private function render_ability_table( array $abilities ) {
+	private function render_ability_table( array $abilities, array $registered ) {
 		?>
 		<table class="widefat striped npcink-abilities-toolkit-ability-table">
 			<thead><tr>
@@ -345,10 +358,12 @@ trait Catalog_Sections {
 			<tbody>
 				<?php foreach ( $abilities as $ability_id => $definition ) : ?>
 					<?php
+					$channels = Entrypoint_Status::describe( (string) $ability_id, $registered );
+					$copy_id  = 'atk-id-' . rawurlencode( (string) $ability_id );
 					$label  = (string) ( $definition['label'] ?? '' );
 					$risk   = (string) ( $definition['risk_level'] ?? 'other' );
 					$source = explode( '/', (string) $ability_id )[0];
-					$ready  = is_callable( $definition['execute_callback'] ?? null );
+					$ready  = ! self::missing_callback( $definition );
 					?>
 					<tr>
 						<td>
@@ -359,12 +374,17 @@ trait Catalog_Sections {
 							<p><?php echo esc_html( (string) ( $definition['description'] ?? '' ) ); ?></p>
 							<details>
 								<summary><?php echo esc_html__( 'Technical details', 'npcink-abilities-toolkit' ); ?></summary>
-								<code><?php echo esc_html( (string) $ability_id ); ?></code>
+								<code id="<?php echo esc_attr( $copy_id ); ?>"><?php echo esc_html( (string) $ability_id ); ?></code>
+								<button type="button" class="button button-small" data-npcink-abilities-toolkit-copy="<?php echo esc_attr( $copy_id ); ?>"><?php echo esc_html__( 'Copy ID', 'npcink-abilities-toolkit' ); ?></button>
 								<code><?php echo esc_html( (string) ( $definition['category'] ?? '-' ) ); ?></code>
 								<p><?php echo esc_html( $ready ? __( 'Callback ready', 'npcink-abilities-toolkit' ) : __( 'Callback missing', 'npcink-abilities-toolkit' ) ); ?></p>
 								<?php foreach ( array( 'input_schema' => __( 'Input', 'npcink-abilities-toolkit' ), 'output_schema' => __( 'Output', 'npcink-abilities-toolkit' ) ) as $key => $title ) : ?>
 									<p><?php echo esc_html( $title . ': ' . ( is_array( $definition[ $key ] ?? null ) ? __( 'yes', 'npcink-abilities-toolkit' ) : __( 'no', 'npcink-abilities-toolkit' ) ) ); ?></p>
 								<?php endforeach; ?>
+								<?php foreach ( array( 'rest_exposed' => __( 'REST API declared', 'npcink-abilities-toolkit' ), 'mcp_public' => __( 'MCP public access declared', 'npcink-abilities-toolkit' ) ) as $key => $title ) : ?>
+									<p><?php echo esc_html( $title . ': ' . ( $channels[ $key ] ? __( 'yes', 'npcink-abilities-toolkit' ) : __( 'no', 'npcink-abilities-toolkit' ) ) ); ?></p>
+								<?php endforeach; ?>
+								<p class="description"><?php echo esc_html__( 'Declarations do not grant user or client access.', 'npcink-abilities-toolkit' ); ?></p>
 							</details>
 						</td>
 						<td><?php echo esc_html( Task_Groups::label( Task_Groups::classify( (string) $ability_id, $definition ) ) ); ?></td>

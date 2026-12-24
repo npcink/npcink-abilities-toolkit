@@ -5156,6 +5156,46 @@ msgstr "응답이 없습니다. 사이트 주소와 네트워크를 확인하세
 msgid "The REST check uses your admin session. It does not verify external client or MCP access."
 msgstr "현재 관리자 세션으로 확인합니다. 외부 클라이언트 또는 MCP의 접근 권한은 확인하지 않습니다."
 
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr "ID 복사"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr "REST API 공개 선언"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr "MCP 공개 선언"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr "선언만으로 사용자나 클라이언트에 접근 권한이 부여되지는 않습니다."
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr "읽기 전용 모드가 꺼져 있지만 쓰기 또는 파괴적 기능이 등록되지 않았습니다. 호스트나 등록 설정이 제한할 수 있습니다."
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr "콜백이 없는 기능 보기"
+
 #: includes/Admin/Test_Page.php
-msgid "The ability list is empty."
-msgstr "기능 목록이 비어 있습니다."
+msgid "Could not save read-only mode. Reload and try again."
+msgstr "읽기 전용 모드를 저장하지 못했습니다. 새로고침 후 다시 시도하세요."
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr "읽기 전용 모드를 켰습니다."
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr "읽기 전용 모드를 껐습니다."
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr "발견된 Toolkit 기능 수:"
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
+msgstr "Toolkit 기능을 찾지 못했습니다."

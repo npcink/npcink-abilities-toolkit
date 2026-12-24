@@ -11,6 +11,12 @@
 		});
 	});
 
+	const current = new URL(location.href);
+	if (current.searchParams.has('atk_saved')) {
+		current.searchParams.delete('atk_saved');
+		history.replaceState(history.state, '', current);
+	}
+
 	const panel = document.querySelector('.npcink-abilities-toolkit-developer');
 	if (!panel) {
 		return;
@@ -28,6 +34,8 @@
 		feedback.textContent = panel.dataset.running;
 		try {
 			const url = new URL(endpoint.defaultValue, location.href);
+			const namespace = 'npcink-abilities-toolkit';
+			url.searchParams.set('namespace', namespace);
 			url.searchParams.set('per_page', '1');
 			url.searchParams.set('_fields', 'name');
 			const response = await fetch(url, {
@@ -41,11 +49,13 @@
 				return;
 			}
 			const list = await response.json().catch(() => null);
-			const valid = Array.isArray(list) && list.every(item =>
-				item && typeof item.name === 'string' && item.name.trim() !== ''
-			);
-			feedback.textContent = prefix + (!valid ? check.dataset.invalid :
-				(list.length ? check.dataset.ok : check.dataset.empty));
+			const total = response.headers.get('X-WP-Total');
+			const name = Array.isArray(list) && list.length === 1 && list[0]?.name;
+			const empty = Array.isArray(list) && !list.length && (total === null || total === '0');
+			const valid = typeof name === 'string' && name.startsWith(namespace + '/') &&
+				name.length > namespace.length + 1 && (total === null || /^[1-9]\d*$/.test(total));
+			feedback.textContent = prefix + (empty ? check.dataset.empty : !valid ? check.dataset.invalid :
+				(total === null ? check.dataset.ok : check.dataset.count + ' ' + total));
 		} catch (error) {
 			feedback.textContent = check.dataset.unreachable;
 		} finally {
@@ -87,24 +97,31 @@
 		}
 	});
 
-	panel.querySelectorAll('[data-npcink-abilities-toolkit-copy]').forEach((button) => {
+	document.querySelectorAll('.npcink-abilities-toolkit-admin [data-npcink-abilities-toolkit-copy]').forEach((button) => {
 		const target = document.getElementById(button.dataset.npcinkAbilitiesToolkitCopy);
 		const label = button.textContent;
+		const selectTarget = () => {
+			if (target.select) {
+				target.focus();
+				target.select();
+			} else {
+				window.getSelection().selectAllChildren(target);
+			}
+		};
 		let timer;
 		button.addEventListener('click', async () => {
 			try {
 				if (navigator.clipboard && navigator.clipboard.writeText) {
-					await navigator.clipboard.writeText(target.value);
+					await navigator.clipboard.writeText(target.value ?? target.textContent);
 				} else {
-					target.select();
+					selectTarget();
 					if (!document.execCommand('copy')) {
 						throw new Error();
 					}
 				}
 				button.textContent = panel.dataset.copiedLabel;
 			} catch (error) {
-				target.focus();
-				target.select();
+				selectTarget();
 				button.textContent = panel.dataset.copyFailedLabel;
 			}
 			clearTimeout(timer);

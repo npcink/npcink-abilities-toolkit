@@ -13,16 +13,18 @@ Show the available ability count or actionable registration, REST, callback
 and routing warnings. Registration does not grant client access. Keep the
 write-safeguard posture visible in the read-only form above search. Require
 manage_options, explicit Save Changes, admin-post nonce and narrowing only.
-Keep stable, shareable admin URLs for filters. Old tab parameters have no
+Read back the option before reporting success. Show possible host restrictions
+only when reads remain, neither write nor destructive abilities are registered
+and the site toggle is off. Keep stable, shareable admin URLs for filters. Old tab parameters have no
 effect. Neither navigation nor opening a disclosure executes an ability.
 
 ## Developer information
 
 After the catalog, use one native details element, closed by default. Include
 copyable ability and contract URLs, REST authentication guidance, a client
-guide and two manual actions. Check REST API samples one ability name via a
+guide and two manual actions. Check REST API samples one `npcink-abilities-toolkit` name via a
 same-origin REST GET with the current admin nonce, without redirects or raw
-output. Report empty, invalid and denied responses separately. Never infer
+output. Report X-WP-Total if present. Report empty, invalid and denied responses separately. Never infer
 MCP access. Keep the bounded redacted diagnostic separate. Verify nonce, admin and
 ability permissions. Disable unavailable diagnostics with an explanation.
 Only show copyable JSON after success. A local result cannot prove external
@@ -46,7 +48,9 @@ Link troubleshooting only from warnings.
 The old **Audit table** and grouped browse URLs use the same paginated list.
 Show name, description, task group, risk and provider namespace. Keep missing
 callbacks visible. Row details provide ID, internal category, schema availability
-and callback status. Search includes technical IDs; group and risk are primary
+and callback status. Allow copying one ID. REST and MCP declarations are not
+authorization. Link callback warnings to the same filtered catalog; preserve
+the filter when paging and drop it on reset. Search includes technical IDs; group and risk are primary
 filters. **More filters** holds internal category and page size. Preserve group,
 query, risk, category and page size across pagination. Default to 25 rows (legacy
 page-only links: 10). Do not use the catalog to configure MCP access.

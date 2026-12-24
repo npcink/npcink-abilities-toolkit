@@ -4644,6 +4644,46 @@ msgstr ""
 msgid "The REST check uses your admin session. It does not verify external client or MCP access."
 msgstr ""
 
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr ""
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr ""
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr ""
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr ""
+
 #: includes/Admin/Test_Page.php
-msgid "The ability list is empty."
+msgid "Could not save read-only mode. Reload and try again."
+msgstr ""
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr ""
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr ""
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr ""
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
 msgstr ""

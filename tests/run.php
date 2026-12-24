@@ -381,7 +381,7 @@ foreach ( array( 'vendor/get-page', 'vendor/update-page', 'vendor/delete-page' )
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'admin.php?page=' ) && false !== strpos( $admin_test_page, 'tools.php?page=' ) && false !== strpos( $admin_test_page, 'Task_Groups::catalog_url()' ), 'plugin and catalog reset share the Ability Catalog target, including the standalone Tools fallback.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, '$hook_suffixes' ), 'admin test page stores real WordPress hook suffixes for asset loading.' );
 npcink_abilities_toolkit_assert_true( false === strpos( $admin_test_page, 'Next actions' ) && false === strpos( $admin_test_page, 'render_map(' ), 'admin overview does not duplicate the catalog navigation.' );
-npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'get_callback_issue_count' ), 'admin overview summarizes callback readiness before catalog inspection.' );
+npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'missing_callback' ), 'admin overview summarizes callback readiness before catalog inspection.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $plugin_source, 'function get_enabled_packages' ), 'plugin exposes the resolved package enable map for admin display.' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'add_submenu_page' ), 'admin test page can attach to the shared Npcink AI menu' );
 npcink_abilities_toolkit_assert_true( false !== strpos( $admin_test_page, 'add_management_page' ), 'admin test page keeps the standalone Tools fallback' );
@@ -404,6 +404,9 @@ foreach (
 		'Raw response for support',
 		'Task group',
 		'Technical details',
+		'Entrypoint_Status::describe',
+		'Copy ID',
+		'atk_callback',
 		'input_schema',
 		'output_schema',
 		'Copy Abilities Endpoint',
@@ -433,11 +436,31 @@ npcink_abilities_toolkit_assert_true(
 	&& false !== strpos( $admin_js, "'X-WP-Nonce': check.dataset.nonce" )
 	&& false !== strpos( $admin_js, "mode: 'same-origin'" )
 	&& false !== strpos( $admin_js, "redirect: 'error'" )
+	&& false !== strpos( $admin_js, "url.searchParams.set('namespace', namespace)" )
+	&& false !== strpos( $admin_js, "response.headers.get('X-WP-Total')" )
 	&& false !== strpos( $admin_js, "url.searchParams.set('per_page', '1')" )
 	&& false !== strpos( $admin_js, "url.searchParams.set('_fields', 'name')" ),
 	'REST probe uses the admin session only for a same-origin, bounded discovery sample.'
 );
 npcink_abilities_toolkit_assert_true( 2 === substr_count( $admin_js, 'fetch(' ) && false === strpos( $admin_js, 'innerHTML' ) && false !== strpos( $admin_js, 'aria-busy' ), 'only the discovery check and redacted diagnostic may request data; no HTML injection.' );
+$catalog_page = new Npcink_Abilities_Toolkit\Admin\Test_Page( Plugin::instance()->abilities(), Plugin::instance()->categories() );
+$check_catalog = Closure::bind(
+	function () {
+		$filters = $this->get_catalog_filters();
+		$rows    = array(
+			'fixture/ready'   => array( 'execute_callback' => 'strlen' ),
+			'fixture/missing' => array(),
+			'fixture/invalid' => array( 'execute_callback' => 'not_a_handler' ),
+		);
+		npcink_abilities_toolkit_assert_same( $rows, $this->filter_ability_catalog( $rows, $filters ), 'Default catalog includes all callback states.' );
+		$filters['callback'] = 'missing';
+		npcink_abilities_toolkit_assert_same( array( 'fixture/missing', 'fixture/invalid' ), array_keys( $this->filter_ability_catalog( $rows, $filters ) ), 'Callback filter excludes callable rows without executing them.' );
+		npcink_abilities_toolkit_assert_same( 'missing', $this->get_catalog_view_query( $filters )['atk_callback'], 'Callback filter survives paging.' );
+	},
+	$catalog_page,
+	get_class( $catalog_page )
+);
+$check_catalog();
 $admin_docs_links = file_get_contents( __DIR__ . '/../includes/Support/Docs_Links.php' );
 foreach (
 	array(

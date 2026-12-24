@@ -5864,6 +5864,46 @@ msgstr "Sem resposta. Verifique o endereço do site e a rede."
 msgid "The REST check uses your admin session. It does not verify external client or MCP access."
 msgstr "A verificação usa sua sessão de administrador. Ela não verifica o acesso de clientes externos ou do MCP."
 
+#: includes/Admin/Catalog_Sections.php
+msgid "Copy ID"
+msgstr "Copiar ID"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "REST API declared"
+msgstr "Acesso REST declarado"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "MCP public access declared"
+msgstr "Acesso público MCP declarado"
+
+#: includes/Admin/Catalog_Sections.php
+msgid "Declarations do not grant user or client access."
+msgstr "Declarações não concedem acesso a usuários ou clientes."
+
+#: includes/Admin/Overview_Sections.php
+msgid "No write or destructive abilities are registered. The host or registration settings may restrict them even with read-only mode off."
+msgstr "Nenhuma habilidade de escrita ou destrutiva registrada. O host ou as configurações de registro podem restringi-las mesmo fora do modo somente leitura."
+
+#: includes/Admin/Overview_Sections.php
+msgid "Show missing callbacks"
+msgstr "Mostrar callbacks ausentes"
+
 #: includes/Admin/Test_Page.php
-msgid "The ability list is empty."
-msgstr "A lista de habilidades está vazia."
+msgid "Could not save read-only mode. Reload and try again."
+msgstr "Não foi possível salvar o modo somente leitura. Recarregue e tente novamente."
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode enabled."
+msgstr "Modo somente leitura ativado."
+
+#: includes/Admin/Test_Page.php
+msgid "Read-only mode disabled."
+msgstr "Modo somente leitura desativado."
+
+#: includes/Admin/Test_Page.php
+msgid "Toolkit abilities found:"
+msgstr "Habilidades do Toolkit encontradas:"
+
+#: includes/Admin/Test_Page.php
+msgid "No Toolkit abilities found."
+msgstr "Nenhuma habilidade do Toolkit encontrada."
