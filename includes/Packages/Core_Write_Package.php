@@ -404,8 +404,8 @@ final class Core_Write_Package {
 				'execute_callback' => array( $this, 'patch_setting_value' ),
 			),
 			Site_Settings::ABILITY => array(
-				'label'            => __( 'Change one WordPress setting' ),
-				'description'      => __( 'Updates one supported site setting if its current value still matches the review.' ),
+				'label'            => __( 'Change one WordPress setting', 'npcink-abilities-toolkit' ),
+				'description'      => __( 'Updates one supported site setting if its current value still matches the review.', 'npcink-abilities-toolkit' ),
 				'category'         => 'npcink-abilities-toolkit-write',
 				'capability'       => 'manage_options',
 				'required_scopes'  => array( 'site.write' ),

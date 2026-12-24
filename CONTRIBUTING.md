@@ -136,6 +136,16 @@ host-governed write behavior:
 composer test:all
 ```
 
+Both `composer test:core` and `composer test:all` run `composer check:zh-cn`.
+Install WP-CLI with `wp i18n` and Python 3 with `polib` (`python3 -m pip install
+polib==1.2.0` in a virtual environment). The check extracts strings locally;
+it does not require a WordPress site. When changing plugin strings, update the
+POT and Chinese PO, then rebuild the bundled binary with GNU gettext:
+
+```bash
+msgfmt --check languages/npcink-abilities-toolkit-zh_CN.po -o languages/npcink-abilities-toolkit-zh_CN.mo
+```
+
 Use targeted gates while iterating:
 
 ```bash

@@ -5656,3 +5656,194 @@ msgstr "查看已注册的能力，以及 AI 客户端如何发现这些能力�
 msgid "%d ability."
 msgid_plural "%d abilities."
 msgstr[0] "%d 项能力。"
+
+#: includes/Packages/Core_Destructive_Package.php:814
+msgid "Reversible trash is not available for this item."
+msgstr "此项目不支持移至回收站后再恢复。"
+
+#: includes/Packages/Core_Destructive_Package.php:834
+msgid "Article trash requires current manual review for this article."
+msgstr "将文章移至回收站前，请先人工复核该文章的当前内容。"
+
+#: includes/Packages/Core_Read_Package.php:1989
+msgid ""
+"Lists detected nonproduction articles for review and proposes governed "
+"cleanup actions only for comments and unused terms."
+msgstr "列出检测到的非生产环境文章供复核，仅针对评论和未使用的分类法项提出需经授权的清理建议。"
+
+#: includes/Packages/Core_Write_Package.php:407
+msgid "Change one WordPress setting"
+msgstr "修改单项 WordPress 设置"
+
+#: includes/Packages/Core_Write_Package.php:408
+msgid ""
+"Updates one supported site setting if its current value still matches the "
+"review."
+msgstr "仅当当前值仍与复核时一致时，才更新一项受支持的站点设置。"
+
+#: includes/Packages/Core_Write_Package.php:426
+msgid "Set Site Time Zone"
+msgstr "设置站点时区"
+
+#: includes/Packages/Core_Write_Package.php:427
+msgid ""
+"Changes only the current site time zone after approval, if it still matches "
+"the reviewed value."
+msgstr "仅在获得批准且当前时区仍与复核时一致时，才修改当前站点的时区。"
+
+#: includes/Packages/Core_Write_Package.php:1889
+msgid "You cannot change this site setting."
+msgstr "您无权修改此站点设置。"
+
+#: includes/Packages/Core_Write_Package.php:1894
+msgid "Choose a valid named time zone."
+msgstr "请选择有效的命名时区。"
+
+#: includes/Packages/Core_Write_Package.php:1898
+msgid ""
+"The site time zone changed. Review its current value before trying again."
+msgstr "站点时区已更改。请复核当前值后重试。"
+
+#: includes/Packages/Core_Write_Package.php:1911
+msgid "The new time zone could not be verified."
+msgstr "无法验证新时区。"
+
+#: includes/Packages/Core_Write_Package.php:3498
+#: includes/Security/Article_Trash_Guard.php:49
+msgid "Use the article trash or restore action instead of editing its status."
+msgstr "请使用移至回收站或恢复文章的操作，不要直接编辑文章状态。"
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:21
+msgid "Get environment snapshot"
+msgstr "获取环境快照"
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:22
+msgid ""
+"Reads only the requested sections: runtime (WordPress, PHP, upload/memory "
+"limits, HTTPS), theme, plugins, volume (content, cron and autoload totals), "
+"cache_and_debug (WordPress settings), load (1/5/15 minute system load) or "
+"opcache (PHP opcode cache state). Use runtime, load and opcache for a short "
+"current system overview."
+msgstr ""
+"仅读取指定部分：运行环境（runtime：WordPress、PHP、上传和内存限制、HTTPS）、主题（theme）、插件（plugins）、数据量（volume：内容、定时任务和自动加载项总量）、缓存与调试（cache_and_debug：WordPress"
+" 设置）、系统负载（load：近 1、5、15 分钟）或操作码缓存（opcache：PHP 操作码缓存状态）。如需快速了解当前系统状况，请选择 "
+"runtime、load 和 opcache。"
+
+#: includes/Packages/Read_Definitions/Media_Governance_Read_Definitions.php:41
+msgid ""
+"True selects attachments whose caption is empty after trimming ordinary "
+"spaces. Tabs and newlines are not trimmed. False does not filter."
+msgstr "设为 true 时，仅选择去除首尾普通空格后图注为空的附件。制表符和换行符不会被去除。设为 false 时不筛选。"
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:27
+msgid "Build Media Replacement Plan"
+msgstr "生成媒体替换计划"
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:28
+msgid ""
+"Reviews existing WebP results against the current media and article "
+"references without changing WordPress."
+msgstr "对照当前媒体和文章引用检查已有的 WebP 结果，不更改 WordPress 中的数据。"
+
+#: includes/Packages/Read_Traits/Content_Inventory_Read_Methods.php:311
+msgid ""
+"Posts are review-only. Comments may be moved to Trash; only unused terms are"
+" proposed for deletion."
+msgstr "文章仅供复核。评论可移至回收站；仅建议删除未使用的分类法项。"
+
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:35
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:39
+msgid "Select one or more environment sections."
+msgstr "请选择一个或多个环境信息部分。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:44
+msgid "List Post Image References"
+msgstr "列出文章图片引用"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:45
+msgid ""
+"Reads saved image references and featured images in selected posts, with "
+"local file sizes and explicit scan limits."
+msgstr "读取所选文章中已保存的图片引用和特色图片，同时提供本地文件大小并明确扫描范围限制。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:72
+msgid "The selected posts cannot be inspected."
+msgstr "无法检查所选文章。"
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:84
+msgid "Provide a bounded list of post IDs and valid image filters."
+msgstr "请提供数量不超过上限的文章 ID 列表和有效的图片筛选条件。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:297
+msgid "The shared post list does not accept a statistics window."
+msgstr "共用文章列表不支持指定统计时间范围。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:311
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:318
+msgid "The local statistics window is not available."
+msgstr "本地统计时间范围不可用。"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:314
+msgid ""
+"The local statistics window requires a public first-page post or page scope."
+msgstr "本地统计时间范围仅适用于公开文章或公开页面列表的第一页。"
+
+#: includes/Packages/Read_Traits/Taxonomy_Read_Methods.php:1627
+msgid "The taxonomy term count could not be verified."
+msgstr "无法验证分类法项的计数。"
+
+#: includes/Support/Site_Settings.php:27
+msgid "Blog pages show at most"
+msgstr "博客页面最多显示的文章数"
+
+#: includes/Support/Site_Settings.php:28
+msgid "Syndication feeds show the most recent"
+msgstr "订阅源显示的最新文章数"
+
+#: includes/Support/Site_Settings.php:41
+msgid "Maximum links in a comment before moderation"
+msgstr "评论进入审核前允许的最大链接数"
+
+#: includes/Support/Site_Settings.php:43
+msgid "Days before comments close"
+msgstr "文章发布多少天后关闭评论"
+
+#: includes/Support/Site_Settings.php:45
+msgid "Threaded comment depth"
+msgstr "嵌套评论层数"
+
+#: includes/Support/Site_Settings.php:47
+msgid "Comments per page"
+msgstr "每页评论数"
+
+#: includes/Support/Site_Settings.php:48
+msgid "Default comments page"
+msgstr "默认显示的评论页"
+
+#: includes/Support/Site_Settings.php:49
+msgid "Comment order"
+msgstr "评论排序方式"
+
+#: includes/Support/Site_Settings.php:53
+msgid "Thumbnail width"
+msgstr "缩略图宽度"
+
+#: includes/Support/Site_Settings.php:54
+msgid "Thumbnail height"
+msgstr "缩略图高度"
+
+#: includes/Support/Site_Settings.php:56
+msgid "Medium image width"
+msgstr "中等尺寸图片宽度"
+
+#: includes/Support/Site_Settings.php:57
+msgid "Medium image height"
+msgstr "中等尺寸图片高度"
+
+#: includes/Support/Site_Settings.php:58
+msgid "Large image width"
+msgstr "大尺寸图片宽度"
+
+#: includes/Support/Site_Settings.php:59
+msgid "Large image height"
+msgstr "大尺寸图片高度"

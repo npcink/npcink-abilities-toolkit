@@ -4980,3 +4980,191 @@ msgid "%d ability."
 msgid_plural "%d abilities."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/Packages/Core_Destructive_Package.php:814
+msgid "Reversible trash is not available for this item."
+msgstr ""
+
+#: includes/Packages/Core_Destructive_Package.php:834
+msgid "Article trash requires current manual review for this article."
+msgstr ""
+
+#: includes/Packages/Core_Read_Package.php:1989
+msgid ""
+"Lists detected nonproduction articles for review and proposes governed "
+"cleanup actions only for comments and unused terms."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:407
+msgid "Change one WordPress setting"
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:408
+msgid ""
+"Updates one supported site setting if its current value still matches the "
+"review."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:426
+msgid "Set Site Time Zone"
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:427
+msgid ""
+"Changes only the current site time zone after approval, if it still matches "
+"the reviewed value."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:1889
+msgid "You cannot change this site setting."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:1894
+msgid "Choose a valid named time zone."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:1898
+msgid ""
+"The site time zone changed. Review its current value before trying again."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:1911
+msgid "The new time zone could not be verified."
+msgstr ""
+
+#: includes/Packages/Core_Write_Package.php:3498
+#: includes/Security/Article_Trash_Guard.php:49
+msgid "Use the article trash or restore action instead of editing its status."
+msgstr ""
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:21
+msgid "Get environment snapshot"
+msgstr ""
+
+#: includes/Packages/Read_Definitions/Environment_Snapshot_Definition.php:22
+msgid ""
+"Reads only the requested sections: runtime (WordPress, PHP, upload/memory "
+"limits, HTTPS), theme, plugins, volume (content, cron and autoload totals), "
+"cache_and_debug (WordPress settings), load (1/5/15 minute system load) or "
+"opcache (PHP opcode cache state). Use runtime, load and opcache for a short "
+"current system overview."
+msgstr ""
+
+#: includes/Packages/Read_Definitions/Media_Governance_Read_Definitions.php:41
+msgid ""
+"True selects attachments whose caption is empty after trimming ordinary "
+"spaces. Tabs and newlines are not trimmed. False does not filter."
+msgstr ""
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:27
+msgid "Build Media Replacement Plan"
+msgstr ""
+
+#: includes/Packages/Read_Definitions/Media_Replacement_Plan_Read_Definitions.php:28
+msgid ""
+"Reviews existing WebP results against the current media and article "
+"references without changing WordPress."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Content_Inventory_Read_Methods.php:311
+msgid ""
+"Posts are review-only. Comments may be moved to Trash; only unused terms are"
+" proposed for deletion."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:35
+#: includes/Packages/Read_Traits/Environment_Snapshot_Methods.php:39
+msgid "Select one or more environment sections."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:44
+msgid "List Post Image References"
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:45
+msgid ""
+"Reads saved image references and featured images in selected posts, with "
+"local file sizes and explicit scan limits."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:72
+msgid "The selected posts cannot be inspected."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Image_Reference_Read_Methods.php:84
+msgid "Provide a bounded list of post IDs and valid image filters."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:297
+msgid "The shared post list does not accept a statistics window."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:311
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:318
+msgid "The local statistics window is not available."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php:314
+msgid ""
+"The local statistics window requires a public first-page post or page scope."
+msgstr ""
+
+#: includes/Packages/Read_Traits/Taxonomy_Read_Methods.php:1627
+msgid "The taxonomy term count could not be verified."
+msgstr ""
+
+#: includes/Support/Site_Settings.php:27
+msgid "Blog pages show at most"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:28
+msgid "Syndication feeds show the most recent"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:41
+msgid "Maximum links in a comment before moderation"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:43
+msgid "Days before comments close"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:45
+msgid "Threaded comment depth"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:47
+msgid "Comments per page"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:48
+msgid "Default comments page"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:49
+msgid "Comment order"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:53
+msgid "Thumbnail width"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:54
+msgid "Thumbnail height"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:56
+msgid "Medium image width"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:57
+msgid "Medium image height"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:58
+msgid "Large image width"
+msgstr ""
+
+#: includes/Support/Site_Settings.php:59
+msgid "Large image height"
+msgstr ""
