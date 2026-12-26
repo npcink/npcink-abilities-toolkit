@@ -432,6 +432,26 @@ npcink_abilities_toolkit_assert_true( is_wp_error( $invalid_integrity_artifact )
 $valid_transform_facts_artifact = \Npcink_Abilities_Toolkit\Support\Cloud_Derivative_Artifact::normalize( npcink_abilities_toolkit_cloud_artifact_fixture() );
 npcink_abilities_toolkit_assert_true( ! is_wp_error( $valid_transform_facts_artifact ), 'shared derivative artifact contract accepts complete Cloud v3 scalar transformation facts' );
 npcink_abilities_toolkit_assert_same( npcink_abilities_toolkit_cloud_artifact_fixture()['transform_facts'], $valid_transform_facts_artifact['transform_facts'] ?? array(), 'shared derivative artifact normalization preserves Cloud v3 transformation facts' );
+$review_input = array(
+	'attachment_id' => 42,
+	'derivative_artifact' => $valid_transform_facts_artifact,
+	'expected_current_media_fingerprint' => $valid_transform_facts_artifact['transform_facts']['source_checksum'],
+	'expected_derivative_mime_type' => 'image/webp',
+	'expected_content_reference_post_ids' => array( 7, 9 ),
+	'expected_content_reference_post_count' => 2,
+	'expected_content_reference_replacement_count' => 3,
+	'expected_content_reference_counting' => 'exact.v1',
+	'backup_lifecycle' => 'temporary_7_days.v1',
+	'dry_run' => true,
+	'commit' => false,
+);
+$review_class = \Npcink_Abilities_Toolkit\Support\Media_Replacement_Review::class;
+$review_row = $review_class::row( $review_input );
+npcink_abilities_toolkit_assert_same( array( 7, 9 ), $review_row['reference_posts'] ?? null, 'review projects exact ordered references' );
+npcink_abilities_toolkit_assert_same( 3, $review_row['reference_count'] ?? null, 'review distinguishes post and replacement counts' );
+foreach ( array( 'commit' => true, 'expected_current_media_fingerprint' => 'changed', 'expected_content_reference_post_ids' => array( 9, 7 ), 'extra' => false ) as $key => $value ) {
+	npcink_abilities_toolkit_assert_same( null, $review_class::row( array( $key => $value ) + $review_input ), 'review rejects changed ' . $key );
+}
 $invalid_transform_fact_type = npcink_abilities_toolkit_cloud_artifact_fixture();
 $invalid_transform_fact_type['transform_facts']['source_checksum'] = array();
 $invalid_transform_fact_type = \Npcink_Abilities_Toolkit\Support\Cloud_Derivative_Artifact::normalize( $invalid_transform_fact_type );
