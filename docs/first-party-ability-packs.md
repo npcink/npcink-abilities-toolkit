@@ -507,3 +507,10 @@ No registration, ability schema, writer, site, UI or billing changes. Test
 fixtures and paired intake, source gates, ratchet and central matrix. Upgrade
 Toolkit first; roll back the host before this provider. Reopen only on proven
 review evidence gaps, not to expose unreviewed caller fields.
+
+Plan scope correction: `6722c5f` Core_Read_Package::build_plan_action used
+sanitize_key, turning media.write into mediawrite. Preserve dotted identifiers
+as the registry does. Core `cfb5a01` also needs the paired intake correction.
+No new grants, callback or schema changes. Test actual rename output, paired
+Core, source gates and matrix. Revert the pair together, never rewrite history;
+revisit only for a provider scope contract change.
