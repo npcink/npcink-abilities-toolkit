@@ -175,3 +175,17 @@ The next additions should be small and explicit:
 
 Do not start by adding a generic visual DSL, arbitrary CSS input, custom block
 dependencies, or a new editor surface.
+
+## Draft validation ownership — pre-change record
+
+Toolkit `54847bc`, Core `89ab6dd`: Page_Pattern_Read_Methods owns the class
+list, but Core only compares className against caller declarations. Template,
+pattern and preset choices are also copied into schema and host. Move those
+choices and the existing class list into Support/Draft_Block_Contract, shared
+by both draft planners and schema. Validate the reviewed artifact without
+running a planner, consulting WordPress data or authorizing writes. Preserve
+Core's independent two-action and draft restrictions. No new ability, write,
+UI or schema values. Verify producer outputs, nested/self-listed denials,
+paired Core gates, PHPStan ratchet and matrix. Upgrade provider first; revert
+Core before Toolkit with affected intake suspended. Revisit only for a proven
+producer change or a missed validation case.
