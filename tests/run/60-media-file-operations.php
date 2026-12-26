@@ -907,6 +907,7 @@ npcink_abilities_toolkit_assert_same( 'batch', $media_rename_plan['data']['propo
 npcink_abilities_toolkit_assert_same( true, $media_rename_plan['data']['batch_approval'] ?? null, 'media rename plan requests one approval for rename and reference updates' );
 npcink_abilities_toolkit_assert_same( 2, count( (array) ( $media_rename_plan['data']['write_actions'] ?? array() ) ), 'media rename plan includes rename and post reference patch actions' );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/rename-media-file', $media_rename_plan['data']['write_actions'][0]['target_ability_id'] ?? '', 'media rename plan targets rename-media-file' );
+npcink_abilities_toolkit_assert_same( array( 'media.write' ), $media_rename_plan['data']['write_actions'][0]['required_scopes'] ?? null, 'rename planner preserves dotted scope metadata' );
 npcink_abilities_toolkit_assert_same( 'workflow-diagram-image-reviewed.jpg', $media_rename_plan['data']['write_actions'][0]['input']['target_file_name'] ?? '', 'media rename plan appends the current extension when omitted' );
 npcink_abilities_toolkit_assert_same( md5( 'original-jpeg-bytes' ), $media_rename_plan['data']['write_actions'][0]['input']['expected_current_md5'] ?? '', 'media rename plan carries MD5 guard into write action' );
 npcink_abilities_toolkit_assert_same( 'npcink-abilities-toolkit/patch-post-content', $media_rename_plan['data']['write_actions'][1]['target_ability_id'] ?? '', 'media rename plan patches post content references after rename' );

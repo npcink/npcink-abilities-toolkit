@@ -3715,7 +3715,7 @@ final class Core_Read_Package {
 			),
 			'requires_approval'  => true,
 			'commit_execution'   => false,
-			'required_scopes'    => array_values( array_map( 'sanitize_key', $required_scopes ) ),
+			'required_scopes'    => array_values( array_map( 'sanitize_text_field', $required_scopes ) ),
 			'risk'               => sanitize_key( (string) $risk ),
 			'reason'             => sanitize_text_field( (string) $reason ),
 			'requires_input'     => array_values( array_map( 'sanitize_key', $requires_input ) ),
