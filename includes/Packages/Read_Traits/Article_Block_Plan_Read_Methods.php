@@ -7,8 +7,6 @@
 
 namespace Npcink_Abilities_Toolkit\Packages;
 
-use Npcink_Abilities_Toolkit\Support\Draft_Block_Contract;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,8 +29,8 @@ trait Article_Block_Plan_Read_Methods {
 
 		$post_type          = sanitize_key( (string) ( $input['post_type'] ?? 'post' ) );
 		$status             = sanitize_key( (string) ( $input['status'] ?? 'draft' ) );
-		$article_template   = sanitize_key( (string) ( $input['article_template'] ?? Draft_Block_Contract::ARTICLE_TEMPLATES[0] ) );
-		$responsive_profile = sanitize_key( (string) ( $input['responsive_profile'] ?? Draft_Block_Contract::ARTICLE_PROFILE ) );
+		$article_template   = sanitize_key( (string) ( $input['article_template'] ?? \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::ARTICLE_TEMPLATES[0] ) );
+		$responsive_profile = sanitize_key( (string) ( $input['responsive_profile'] ?? \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::ARTICLE_PROFILE ) );
 		$media_strategy     = sanitize_key( (string) ( $input['media_strategy'] ?? 'none' ) );
 		$target_post_id     = absint( $input['target_post_id'] ?? 0 );
 
@@ -42,10 +40,10 @@ trait Article_Block_Plan_Read_Methods {
 		if ( 'draft' !== $status ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_article_block_status_invalid', __( 'Article block plans currently support status=draft only.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
-		if ( ! in_array( $article_template, Draft_Block_Contract::ARTICLE_TEMPLATES, true ) ) {
+		if ( ! in_array( $article_template, \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::ARTICLE_TEMPLATES, true ) ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_article_block_template_invalid', __( 'Article template is not supported.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
-		if ( Draft_Block_Contract::ARTICLE_PROFILE !== $responsive_profile ) {
+		if ( \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::ARTICLE_PROFILE !== $responsive_profile ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_article_block_responsive_profile_invalid', __( 'Responsive profile is not supported.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
 		if ( ! in_array( $media_strategy, array( 'none', 'existing_media_url' ), true ) ) {
