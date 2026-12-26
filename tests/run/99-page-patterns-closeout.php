@@ -55,6 +55,13 @@ $pattern_page_plan = $core_read_package->build_pattern_page_plan(
 	)
 );
 npcink_abilities_toolkit_assert_same( true, $pattern_page_plan['success'] ?? null, 'build-pattern-page-plan returns a success envelope' );
+$review_artifact = $pattern_page_plan['data'];
+$review_blocks = $review_artifact['write_actions'][1]['input']['blocks'];
+npcink_abilities_toolkit_assert_same( true, \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::check( 'pattern_page', $review_artifact, $review_blocks ), 'Actual pattern_page output matches installed review contract' );
+$review_blocks[0]['innerBlocks'][] = array( 'attrs' => array( 'className' => 'unlisted' ) );
+npcink_abilities_toolkit_assert_same( 'pattern_class', \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::check( 'pattern_page', $review_artifact, $review_blocks )['reason'], 'Reject unlisted nested pattern classes' );
+$review_artifact['allowed_classes'][] = 'unlisted';
+npcink_abilities_toolkit_assert_same( 'pattern_class', \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::check( 'pattern_page', $review_artifact, $review_blocks )['reason'], 'Submitted declarations cannot expand the installed class list' );
 npcink_abilities_toolkit_assert_same( 'pattern_page_plan', $pattern_page_plan['data']['artifact_type'] ?? '', 'build-pattern-page-plan declares a pattern page artifact type' );
 npcink_abilities_toolkit_assert_same( 'openai-style-landing', $pattern_page_plan['data']['pattern_id'] ?? '', 'build-pattern-page-plan preserves the selected pattern id' );
 npcink_abilities_toolkit_assert_same( 'minimal-dark-light', $pattern_page_plan['data']['style_preset'] ?? '', 'build-pattern-page-plan preserves the selected style preset' );

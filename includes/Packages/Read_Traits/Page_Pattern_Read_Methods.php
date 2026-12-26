@@ -7,6 +7,8 @@
 
 namespace Npcink_Abilities_Toolkit\Packages;
 
+use Npcink_Abilities_Toolkit\Support\Draft_Block_Contract;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -27,8 +29,8 @@ trait Page_Pattern_Read_Methods {
 			return new \WP_Error( 'npcink_abilities_toolkit_permission_denied', __( 'You do not have permission to plan page drafts.', 'npcink-abilities-toolkit' ), array( 'status' => 403 ) );
 		}
 
-		$pattern_id         = sanitize_key( (string) ( $input['pattern_id'] ?? 'openai-style-landing' ) );
-		$style_preset       = sanitize_key( (string) ( $input['style_preset'] ?? 'minimal-dark-light' ) );
+		$pattern_id         = sanitize_key( (string) ( $input['pattern_id'] ?? Draft_Block_Contract::PATTERN ) );
+		$style_preset       = sanitize_key( (string) ( $input['style_preset'] ?? Draft_Block_Contract::PRESET ) );
 		$variables          = is_array( $input['variables'] ?? null ) ? $input['variables'] : array();
 		$has_explicit_color_story = array_key_exists( 'color_story', $input ) || array_key_exists( 'color_story', $variables );
 		$color_story        = sanitize_key( (string) ( $input['color_story'] ?? ( $variables['color_story'] ?? 'minimal-dark-light' ) ) );
@@ -40,10 +42,10 @@ trait Page_Pattern_Read_Methods {
 		if ( 'page' !== $post_type ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_pattern_page_post_type_invalid', __( 'Pattern page plans currently support post_type=page only.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
-		if ( 'openai-style-landing' !== $pattern_id ) {
+		if ( Draft_Block_Contract::PATTERN !== $pattern_id ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_pattern_page_pattern_invalid', __( 'Pattern id is not supported.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
-		if ( 'minimal-dark-light' !== $style_preset ) {
+		if ( Draft_Block_Contract::PRESET !== $style_preset ) {
 			return new \WP_Error( 'npcink_abilities_toolkit_pattern_page_style_invalid', __( 'Style preset is not supported.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
 		if ( ! in_array( $color_story, array( 'minimal-dark-light', 'editorial-accent' ), true ) ) {
@@ -186,7 +188,7 @@ trait Page_Pattern_Read_Methods {
 				'media_strategy'         => $media_strategy,
 				'section_variant_hints'  => $section_variant_hints,
 				'research_brief'         => $this->pattern_research_brief_summary( $research_brief ),
-				'allowed_classes'        => $this->pattern_allowed_classes(),
+				'allowed_classes'        => Draft_Block_Contract::PATTERN_CLASSES,
 				'media_slots'            => $media_slots,
 				'block_editor_surface'   => array(
 					'surface_kind'      => 'post_content',
@@ -1260,84 +1262,6 @@ trait Page_Pattern_Read_Methods {
 		);
 
 		return $blocks;
-	}
-
-	/**
-	 * Returns allowed pattern classes.
-	 *
-	 * @return string[]
-	 */
-	private function pattern_allowed_classes() {
-		return array(
-			'npcink-ai-page',
-			'npcink-ai-hero',
-			'npcink-ai-eyebrow',
-			'npcink-ai-title',
-			'npcink-ai-lede',
-			'npcink-ai-cta',
-			'npcink-ai-button-primary',
-			'npcink-ai-button-secondary',
-			'npcink-ai-hero-layout',
-			'npcink-ai-hero-copy',
-			'npcink-ai-hero-dashboard',
-			'npcink-ai-dashboard-card',
-			'npcink-ai-dashboard-mock',
-			'npcink-ai-hero-media-card',
-			'npcink-ai-dashboard-label',
-			'npcink-ai-dashboard-value',
-			'npcink-ai-dashboard-row',
-			'npcink-ai-proof-strip',
-			'npcink-ai-proof-card',
-			'npcink-ai-media-section',
-			'npcink-ai-media-text',
-			'npcink-ai-feature-grid',
-			'npcink-ai-feature-bento',
-			'npcink-ai-feature-card',
-			'npcink-ai-feature-spotlight',
-			'npcink-ai-visual-delta',
-			'npcink-ai-section-title-light',
-			'npcink-ai-feature-proof',
-			'npcink-ai-feature-proof-row',
-			'npcink-ai-feature-rail',
-			'npcink-ai-workflow',
-			'npcink-ai-workflow-step',
-			'npcink-ai-comparison',
-			'npcink-ai-comparison-grid',
-			'npcink-ai-comparison-card',
-			'npcink-ai-section-title-center',
-			'npcink-ai-faq',
-			'npcink-ai-faq-list',
-			'npcink-ai-faq-item',
-			'npcink-ai-final-cta',
-			'npcink-ai-section-title',
-			'npcink-ai-card-title',
-			'npcink-ai-card-text',
-			'openclaw-template-layout',
-			'openclaw-template-layout-article_standard',
-			'openclaw-template-layout-page_standard',
-			'openclaw-template-layout-homepage_landing',
-			'openclaw-template-title-stack',
-			'openclaw-template-page-title-band',
-			'openclaw-template-meta',
-			'openclaw-template-meta-label',
-			'openclaw-template-meta-separator',
-			'openclaw-template-featured-image',
-			'openclaw-template-media-band',
-			'openclaw-template-content-stack',
-			'openclaw-template-page-content-panel',
-			'openclaw-template-section-title',
-			'openclaw-template-related',
-			'openclaw-template-post-navigation',
-			'openclaw-home-hero',
-			'openclaw-home-hero-title',
-			'openclaw-home-hero-description',
-			'openclaw-home-cta',
-			'openclaw-home-cta-button',
-			'openclaw-home-latest-posts',
-			'openclaw-home-categories',
-			'openclaw-home-content',
-			'openclaw-home-empty-fallback',
-		);
 	}
 
 	/**
@@ -4556,7 +4480,7 @@ trait Page_Pattern_Read_Methods {
 	 * @return string
 	 */
 	private function pattern_class_names( $class_names ) {
-		$allowed = array_flip( $this->pattern_allowed_classes() );
+		$allowed = array_flip( Draft_Block_Contract::PATTERN_CLASSES );
 		$classes = preg_split( '/\s+/', (string) $class_names );
 		$kept    = array();
 		foreach ( is_array( $classes ) ? $classes : array() as $class_name ) {
