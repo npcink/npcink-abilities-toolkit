@@ -976,3 +976,12 @@ foreach ( array(
     $entry = $parse_log_entry->invoke( $core_read_package, $secret_log_line );
     npcink_abilities_toolkit_assert_true( false === strpos( wp_json_encode( $entry ), 'audit-secret-123' ), 'diagnostics removes credentials and Windows paths from all response projections' );
 }
+
+// Review projection is not a request-controlled callback or write decision.
+$review_facts = \Npcink_Abilities_Toolkit\Support\Plan_Review_Facts::class;
+foreach ( array( 'media_optimization', 'media_adoption_enhancement', 'media_rename', 'article_optimization', 'article_block', 'pattern_page', 'block_theme_site', 'content_metadata_apply', 'article_audio_adoption' ) as $section ) {
+	$facts = $review_facts::project( $section, array( 'artifact_type' => 'sample', 'final_write_path' => 'execute', 'direct_wordpress_write' => true, 'unknown' => 'ignored' ) );
+	npcink_abilities_toolkit_assert_same( 'sample', $facts['artifact_type'] ?? null, 'review projects ' . $section );
+	npcink_abilities_toolkit_assert_same( array(), array_intersect( array_keys( $facts ), array( 'final_write_path', 'direct_wordpress_write', 'unknown' ) ), 'review never grants authority: ' . $section );
+}
+npcink_abilities_toolkit_assert_same( null, $review_facts::project( 'unknown', array() ), 'unknown review section is not projected' );
