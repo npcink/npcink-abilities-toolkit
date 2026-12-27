@@ -62,3 +62,14 @@ Matching Core and Adapter contracts are required for one manual replacement
 approval and per-item write results. Recovery uses the existing Toolkit
 `list-media-backups` and governed `restore-media-backup` abilities and the actual
 replacement record, not the planner's result or conversation history.
+
+### Review evidence ownership — 2026-12-26
+
+Change envelope: Toolkit `3844c89` and Governance Core `5e02761`. The planner
+already produces normalized evidence; Core duplicates the descriptor parser
+and preview projection. Move that pure review into Toolkit Support and test
+it with media fixtures. Core keeps target, authorization and receipt binding.
+No planner or writer request shape, live reads, approval, UI or billing
+changes. Run Toolkit source gates and paired Core fault tests; matrix and
+isolated WP verification before deployment. Upgrade Toolkit first. Roll back
+Core first; retain evidence. Do not fork another parser for host clients.

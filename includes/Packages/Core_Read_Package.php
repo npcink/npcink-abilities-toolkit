@@ -7,6 +7,8 @@
 
 namespace Npcink_Abilities_Toolkit\Packages;
 
+use Npcink_Abilities_Toolkit\Support\Draft_Block_Contract;
+
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Agent_Usage_Metadata;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Core_WordPress_Read_Definitions;
 use Npcink_Abilities_Toolkit\Packages\Read_Definitions\Media_Governance_Read_Definitions;
@@ -1361,8 +1363,8 @@ final class Core_Read_Package {
 							'status'             => array( 'type' => 'string', 'enum' => array( 'draft' ), 'default' => 'draft' ),
 							'title'              => array( 'type' => 'string', 'minLength' => 1 ),
 							'target_post_id'     => array( 'type' => 'integer', 'minimum' => 1 ),
-							'article_template'   => array( 'type' => 'string', 'enum' => array( 'editorial-longform', 'how-to-guide', 'comparison-review' ), 'default' => 'editorial-longform' ),
-							'responsive_profile' => array( 'type' => 'string', 'enum' => array( 'article_standard' ), 'default' => 'article_standard' ),
+							'article_template'   => array( 'type' => 'string', 'enum' => Draft_Block_Contract::ARTICLE_TEMPLATES, 'default' => Draft_Block_Contract::ARTICLE_TEMPLATES[0] ),
+							'responsive_profile' => array( 'type' => 'string', 'enum' => array( Draft_Block_Contract::ARTICLE_PROFILE ), 'default' => Draft_Block_Contract::ARTICLE_PROFILE ),
 							'media_strategy'     => array( 'type' => 'string', 'enum' => array( 'none', 'existing_media_url' ), 'default' => 'none' ),
 						'variables'          => array(
 							'type'                 => 'object',
@@ -1576,8 +1578,8 @@ final class Core_Read_Package {
 						'status'             => array( 'type' => 'string', 'enum' => array( 'draft' ), 'default' => 'draft' ),
 						'title'              => array( 'type' => 'string', 'minLength' => 1 ),
 						'target_post_id'     => array( 'type' => 'integer', 'minimum' => 1 ),
-						'pattern_id'         => array( 'type' => 'string', 'enum' => array( 'openai-style-landing' ), 'default' => 'openai-style-landing' ),
-						'style_preset'       => array( 'type' => 'string', 'enum' => array( 'minimal-dark-light' ), 'default' => 'minimal-dark-light' ),
+						'pattern_id'         => array( 'type' => 'string', 'enum' => array( Draft_Block_Contract::PATTERN ), 'default' => Draft_Block_Contract::PATTERN ),
+						'style_preset'       => array( 'type' => 'string', 'enum' => array( Draft_Block_Contract::PRESET ), 'default' => Draft_Block_Contract::PRESET ),
 						'color_story'        => array( 'type' => 'string', 'enum' => array( 'minimal-dark-light', 'editorial-accent' ), 'default' => 'minimal-dark-light' ),
 						'responsive_profile' => array( 'type' => 'string', 'enum' => array( 'landing_standard' ), 'default' => 'landing_standard' ),
 						'visual_density'     => array( 'type' => 'string', 'enum' => array( 'balanced' ), 'default' => 'balanced' ),
@@ -3715,7 +3717,7 @@ final class Core_Read_Package {
 			),
 			'requires_approval'  => true,
 			'commit_execution'   => false,
-			'required_scopes'    => array_values( array_map( 'sanitize_key', $required_scopes ) ),
+			'required_scopes'    => array_values( array_map( 'sanitize_text_field', $required_scopes ) ),
 			'risk'               => sanitize_key( (string) $risk ),
 			'reason'             => sanitize_text_field( (string) $reason ),
 			'requires_input'     => array_values( array_map( 'sanitize_key', $requires_input ) ),

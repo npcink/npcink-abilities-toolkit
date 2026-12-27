@@ -495,3 +495,22 @@ editor state only; normal author Save/Update remains the persistence owner.
 - `npcink-abilities-toolkit/compose-article-draft-result`
 - `npcink-abilities-toolkit/resolve-article-publication-decision`
 - `npcink-abilities-toolkit/build-article-style-profile`
+
+### Plan review facts — change envelope, 2026-12-26
+
+Toolkit `7b8b787` and Core `ee55135`: move the selection of reviewable
+media, editorial, metadata, audio and block-plan fields from Core's duplicate
+action and batch projection paths to a pure Support helper here. Reuse the
+admitted plan, not a second ability call. The host chooses the section,
+validates plans and owns redaction, policy, approvals and final write labels.
+No registration, ability schema, writer, site, UI or billing changes. Test
+fixtures and paired intake, source gates, ratchet and central matrix. Upgrade
+Toolkit first; roll back the host before this provider. Reopen only on proven
+review evidence gaps, not to expose unreviewed caller fields.
+
+Plan scope correction: `6722c5f` Core_Read_Package::build_plan_action used
+sanitize_key, turning media.write into mediawrite. Preserve dotted identifiers
+as the registry does. Core `cfb5a01` also needs the paired intake correction.
+No new grants, callback or schema changes. Test actual rename output, paired
+Core, source gates and matrix. Revert the pair together, never rewrite history;
+revisit only for a provider scope contract change.

@@ -882,6 +882,11 @@ $article_block_plan = $core_read_package->build_article_block_plan(
 	)
 );
 npcink_abilities_toolkit_assert_same( true, $article_block_plan['success'] ?? null, 'build-article-block-plan returns a success envelope' );
+$review_artifact = $article_block_plan['data'];
+$review_blocks = $review_artifact['write_actions'][1]['input']['blocks'];
+npcink_abilities_toolkit_assert_same( true, \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::check( 'article_block', $review_artifact, $review_blocks ), 'Actual article_block output matches installed review contract' );
+$review_artifact['editorial_quality']['uses_native_blocks'] = 'false';
+npcink_abilities_toolkit_assert_same( 'editorial', \Npcink_Abilities_Toolkit\Support\Draft_Block_Contract::check( 'article_block', $review_artifact, $review_blocks )['reason'], 'Non-boolean quality hints cannot satisfy native block review' );
 npcink_abilities_toolkit_assert_same( 'article_block_plan', $article_block_plan['data']['artifact_type'] ?? '', 'build-article-block-plan declares an article block artifact type' );
 npcink_abilities_toolkit_assert_same( 'comparison-review', $article_block_plan['data']['article_template'] ?? '', 'build-article-block-plan preserves the article template' );
 npcink_abilities_toolkit_assert_same( 'article_standard', $article_block_plan['data']['responsive_profile'] ?? '', 'build-article-block-plan preserves the responsive profile' );
