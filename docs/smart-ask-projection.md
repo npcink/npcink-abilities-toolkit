@@ -15,6 +15,10 @@
 
 `fields` 是 CSV 标量，明确选择字段后只投影该子集及必要的范围、引用和覆盖元数据。字段必须属于该分区或检查，重复、空项、越界一律失败；不透传到原能力。`list-posts` 默认仅标题，按需附上发布时间、修改时间、直接分类名、WordPress 保存的评论数。评论字段和指标额外要求 `moderate_comments`。这些计数不是历史评论流水。单项环境、检查、评论数、图片引用等亦可独立补查。
 
+按近期主题取证时，先按发布日期列文章及直接分类，页面单独列。需要核对某分类或标签时，以本次 `list-taxonomy-terms` 的引用加日期筛选文章，不用目录关联数代替近期篇数。[WordPress 分类筛选默认含后代](https://developer.wordpress.org/reference/classes/wp_tax_query/__construct/)，与直接分类分组不同。公开列表无法应用指定词项的分类体系时返回错误，不执行无条件查询。单篇分类读取失败时保留其他已核实字段和引用，该行省略 `categories`，顶层 `unavailable_fields` 提醒覆盖不全；`categories: []` 才表示确认无分类。正文筛选同样保留缺失标记，分类聚合遇到未知成员关系不报排名。
+
+本机回归 `tests/smart-ask.php` 用两篇样本验证直接分类计数 2 和 1、目录关联数 90、引用按需取标签/正文/链接标记；`tests/audit-regressions.php` 验证分类和标签各一次列表查询，失效分类体系零次。均使用替身，不证明实库筛选、模型选工具或正式站可用性。
+
 `list-posts` 共享 v1 保留 `public_titles_only` 窄列表：只搜标题、发布且无密码，常规分页最多 50 条。它不接受 `public_statistics_window=true`。合规分组和正文扫描由 `prepare()` 返回宿主专用的本地读取决定，不写进模型参数或共享 ability 输入；`read_post_window()` 仅在 local/development、`manage_options` 和已注册列表能力权限通过时取公开 post/page 首窗，最多 500 条，不能拼页。`project()` 再检查对象权限与覆盖，只输出受限投影。纯 `group_by=all` + `count` 从普通列表只取一条读取 `found_posts`，不是逐对象授权总数。
 
 - `group_by`: `all/year/month/day/category/post_type`，按站点发布日期或直接分类分组。类型比较分别查 post 和 page。分类成员关系可重叠，不能相加当全站数。只列非空分组，不填补零值。禁止混入分页、排序、行字段。
@@ -71,3 +75,41 @@
 对照 Toolkit `e5ec250` 与 Addon 单知识库候选 `45fbbe0`。两者复用 WordPress 匿名 REST；前台备用读取中，唯一标记、对象、主循环和单页判断相似，但不是两套持久正文。Toolkit `scripts/build-release-zip.sh` 只归档自身提交；Addon `scripts/build-release.php` 按本仓 `release-manifest.txt` 复制。两个包均只要求 PHP，没有共用源码分发入口。为合并这段判断而新增打包同步、第三个插件或运行时探测回退会增加维护工作。本次不合并代码，不增加缓存或索引。保留各自的请求标记，单篇续读不能复用批量采集的授权；Addon 的同站 HTTPS、批量上限和撤回处理也不随 Toolkit 开发环境开关变化。
 
 本机 PHP 模拟 WP，直接调用 `mark_public_content` 与 `mark_guest_body`：单独加载分别 9 项，同时加载两种顺序分别 18 项。单个有效请求只标记一次；分页、循环外、非主查询、对象不符、登录、密码保护、草稿、错误令牌不标记。不是整站安装或真实 HTTP 验收。若已有共同打包入口，或实测同任务重复读取、标记规则漂移，先复验这些行为以及版本错配，再考虑共享无状态部分。不能仅凭索引有命中便替代当前公开、完整且有权读取的正文。
+
+## 2026-12-29 本地回归：公开列表与批量正文
+
+- 基线 `cde0d89`。用 WordPress 6.9 分支的 `WP_Query`、`wpdb::get_col()` 和替身数据库/缓存重放：首次 ID 查询失败，随后两次独立读取复用空页，三次均为 `total=0`，合计只执行一次模拟 SQL。候选仅为 `public_titles_only=true`（含本地窗口）禁用该查询结果缓存，避免失败先被持久化；查询计数增加且返回时数据库仍报错则返回通用 `npcink_abilities_toolkit_post_query_failed`（503），不附原始错误。修正后同序列为错误、正常空、正常空，各执行一次，无自动重试。代价是跨请求成功空页也要重新查询，普通列表及宿主单轮去重不变。未覆盖数据库替换层、第三方钩子改写错误状态及真实站点缓存。
+- `tests/audit-regressions.php` 覆盖失败、无新查询的旧错误、真空、有结果及撤权。Toolbox 的取证入口按既有错误契约消费，不从 `WP_Error` 推断零命中。
+- `tests/workspace-readonly-pilot.php` 另覆盖受限 Workspace 本轮已搜到的公开关于页与无关近文。每批各模拟一次匿名读取。旧实现读取后一篇时若前一篇转为私密，仍会交还前一篇；候选复用 `allows()` 在多对象正文返回前核验当前可见性和本轮绑定，失败不交还整批，不追加正文请求。只验证当前请求可观察到的变化，不承诺跨进程缓存实时失效，也不代表普通站点已开通、模型已自主选文或准确理解网站。
+
+## 公开站点资料（2026-12-29，联合开发候选）
+
+`cde0d89` 的 `npcink-abilities-toolkit/site-info` 已提供名称、说明和语言。Smart Ask 请求级投影可用 `set_public_profile()` 和 `policy()` 第四参数声明 `field=profile`；默认仍只允许语言和时区。原能力仍执行空参数查询；主机回调只接收首页、名称、说明和语言，复用 Addon 的出站检查并按许可补 WordPress 日期时间格式。只允许五个字符串字段，不扩展底层 MCP、工作流或 `core/get-site-info`。`php tests/smart-ask.php` 检查默认、授权、拒绝以及额外字段。联合验证与撤回见 Toolbox 的 AI 入口验收记录。
+
+## Workspace 与 Smart Ask 的取证差异（2026-12-29，本机候选）
+
+- `Workspace_Readonly` 已复用 `Smart_Ask_Projection` 参数、输入准备与结果投影。`list-terms` 改用同一目录说明：关联数可重叠，不是某时间段公开文章数。`list-posts` 明示标题搜索、发布日期范围、本轮引用只供 `check-post`。正文需要本轮公开搜索授权的 ID，列表引用不能换取正文。Addon 仍只传白名单字段。
+- “近期各分类写了多少篇”：Smart Ask 可在日期窗口按直接分类分组。Workspace 的目录只有名称和全站关联数，检查只有是否分配分类，不能把二者拼成逐篇归属。这里缺的是关系事实，不是缺少另一套查询。未向 Workspace 开放成员关系、分组、词项引用或标签明细；需要时先确认对外范围，沿用既有投影，不从标题猜测。
+- `cde0d89` 只有检查工具在源能力执行后复核。`tests/workspace-readonly-pilot.php` 先复现分类权限中途撤回仍返回目录；现三个工具均复核源对象、输入和当前投影。模拟分类权限、管理员权限、源权限中途撤销各执行一次源读取，不重试、不交还结果；选择器重新运行（含空候选）使旧引用失效。正常授权读取仍成功。无写入、付费或异步回执；未验实站或模型选工具。回退仅还原本轮 Workspace 适配增量，会恢复上述撤权缺口。
+
+### 公开文章关联（2026-12-29，接续上述差异）
+
+旧目录与有无检查不能证明近期专题归属。仅在独立授权的 development Workspace 内扩展现有两个工具，不再适用上文“未向 Workspace 开放”的结论；未授权路径不变。`list-posts.membership` 可选 `categories`、`tags` 或 `categories,tags`，仅为公开无密码文章返回直接归属。`list-terms` 的本轮随机引用可交给 `list-posts.term` 与日期组合；`group_by=category` 复用 Smart Ask 500 篇本地窗口和 30 组上限，分类可重叠且不含零项，截断不是完整排名。分组不与行选项混用，无法核实窗口成员时拒绝。既有搜索 ID 才能读正文。无新增注册工具、存储、索引或后台任务。
+
+发现参数不授予执行权。宿主用 `npcink_workspace_post_relations_allowed` 分开判断声明与读取；`npcink_workspace_post_relations_verified` 按本轮、用户、站点、源能力、参数和结果核对，并重查公开性。选择器重置时清空请求级摘要与引用。`tests/workspace-readonly-pilot.php` 模拟一次目录、一次日期与分类筛选、一次本地分组，三次源读取，不读正文；验证同 ID 不同分类体系、未知与空、撤权、旧引用和结果变形。撤销宿主许可恢复原范围。实站查询与模型调用未验。
+
+### Workspace 列表接续公开阅读（2026-12-29，本地候选）
+
+更新上文“既有搜索 ID 才能读正文”：development 且单独开启公开读取时，`npcink_workspace_listed_post_ids` 可从已执行的列表回执按行解析 ID。复用同一 `listed_posts` 引用表；复核选择轮次、站点、用户、参数、完整结果、来源权限及公开性。分组不提供候选。列表本身不返回数字 ID 或正文，随机引用仍仅供检查；只有兼容 Addon 在获准使用两项原生公开工具时才经公开策略投影 ID 和链接。没有此组合仍可按原规则搜索。撤回关联授权不能重用原关联回执。`php tests/workspace-readonly-pilot.php` 覆盖分组拒绝、可见行、撤权、无额外查询及仅解析不授予正文读取。
+
+### P2 公开结构标识（2026-12-29，本地候选）
+
+`Smart_Ask_Projection::public_identifier_sources()` 返回本类已审查的来源名，不是注册表或授权。每个来源在 `PUBLIC_IDENTIFIERS` 一处声明说明、可选参数、必填范围、固定查询选项和结果标识列；入口仍取实际注册、风险、权限和外发许可的交集。`list-post-types` 和 `list-taxonomies` 共用 `policy → prepare → project`。只输出 `names` 和 `truncated`，不含标签、详情或对象绑定清单。分类体系只查 post/page，列出公开自定义类型不等于可查询其分类或文章。权限仍由各源能力检查。
+
+`tests/smart-ask.php` 用替身 WP 注册数据和实际两个查询回调。四个范围各执行一次，分别将原始结果送入普通和 Workspace 投影模式作对照，不在实际入口间转交结果或授权。`total=0` 和空行才是确认空；缺总数、私有行、无效标识或范围错配不可用，缺行及超过 20 项标为截断。未注册新的 Workspace 工具，未改变 MCP 或云端合同。回退本次定义整理及对应测试即可，不涉及数据或回执迁移。
+
+### P3：Workspace 复用公开标识列表（2026-12-29，本地候选）
+
+接续上面的定义整理。`Workspace_Readonly` 从同一份 `PUBLIC_IDENTIFIERS` 生成一个 `npcink-workspace/public-identifiers` 工具，最多 20 个单字段布尔或枚举选项。选择只查本轮允许的映射，不能传任意能力名或额外参数。只接受本插件注册器持有的只读来源对象。原来源和 Smart Ask 继续使用，不另建查询、索引或持久回执。
+
+仅 development、原试点开启、管理员且宿主过滤器 `npcink_workspace_identifiers_allowed` 明确返回 true 时可用。第二参数 false 表示声明，true 表示读取或验证出站，宿主须独立核准站点、连接和用途，并在读取时确认本轮已选用批准的模型。默认无授权。选择绑定用户和站点；执行前后、发送前复核来源和权限，新一轮清空回执。`tests/workspace-readonly-pilot.php` 覆盖跨站、跨用户、替换、撤权、越界、确认空和读取失败；范围不足看 `truncated` 或声明范围，不能推断全站不存在。回退先撤宿主授权，再撤包装及注册对象跟踪，不影响源能力。

@@ -328,6 +328,8 @@ trait Post_Primitives_Read_Methods {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	private function query_post_list( array $input, bool $local_window = false ) {
+		global $wpdb;
+		$public_titles = true === ( $input['public_titles_only'] ?? false );
 		$post_type = sanitize_key( (string) ( $input['post_type'] ?? 'post' ) );
 		$status_input = $input['status'] ?? $input['post_status'] ?? 'publish';
 		$search = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
@@ -370,12 +372,14 @@ trait Post_Primitives_Read_Methods {
 			'fields'           => 'ids',
 			'suppress_filters' => false,
 		);
-		if ( true === ( $input['public_titles_only'] ?? false ) ) {
+		if ( $public_titles ) {
 			$args['orderby'] = array( $args['orderby'] => $order, 'ID' => $order );
 			$args['post_status']         = 'publish';
 			$args['has_password']        = false;
 			$args['ignore_sticky_posts'] = true;
 			$args['search_columns']      = array( 'post_title' );
+			// WP_Query can cache a failed get_col() as an empty ID page before returning.
+			$args['cache_results']       = false;
 		}
 		if ( $author_id > 0 ) {
 			$args['author'] = $author_id;
@@ -401,25 +405,24 @@ trait Post_Primitives_Read_Methods {
 			if ( '' !== $modified_before ) {
 				$modified_query['before'] = $modified_before;
 			}
-				$args['date_query'][] = $modified_query;
-			}
-			if ( '' !== $taxonomy && ( $term_id > 0 || '' !== $term_slug ) && taxonomy_exists( $taxonomy ) ) {
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- This read endpoint exposes an explicitly requested bounded taxonomy filter.
-				$args['tax_query'] = array(
-					array(
-						'taxonomy' => $taxonomy,
-					'field'    => $term_id > 0 ? 'term_id' : 'slug',
-					'terms'    => $term_id > 0 ? array( $term_id ) : array( $term_slug ),
-				),
-			);
+			$args['date_query'][] = $modified_query;
+		}
+		$this->append_post_tax_query_filter( $args, $taxonomy, $term_id, $term_slug );
+		if ( $public_titles && ( $term_id > 0 || '' !== $term_slug ) && ! isset( $args['tax_query'] ) ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_taxonomy_invalid', __( 'Taxonomy does not exist.', 'npcink-abilities-toolkit' ), array( 'status' => 400 ) );
 		}
 
-		if ( ! empty( $args['date_query'] ) && true === ( $input['public_titles_only'] ?? false ) ) {
+		if ( ! empty( $args['date_query'] ) && $public_titles ) {
 			foreach ( array_keys( $args['date_query'] ) as $index ) {
 				$args['date_query'][ $index ]['inclusive'] = true;
 			}
 		}
-		$query = new \WP_Query( $args );
+		$before = $wpdb->num_queries ?? 0;
+		$query  = new \WP_Query( $args );
+		// A short-circuited read may leave an unrelated earlier database error intact.
+		if ( $public_titles && ! empty( $wpdb->last_error ) && $wpdb->num_queries > $before ) {
+			return new \WP_Error( 'npcink_abilities_toolkit_post_query_failed', __( 'The post list could not be retrieved.', 'npcink-abilities-toolkit' ), array( 'status' => 503 ) );
+		}
 		if ( $local_window && $query->posts ) {
 			_prime_post_caches( $query->posts, true, false );
 		}
@@ -430,7 +433,7 @@ trait Post_Primitives_Read_Methods {
 			if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
 				continue;
 			}
-			if ( true === ( $input['public_titles_only'] ?? false ) ) {
+			if ( $public_titles ) {
 				// Never assemble author, excerpt or links for the restricted view.
 				if ( 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post ) && current_user_can( 'read_post', $post_id ) ) {
 					$items[] = array(

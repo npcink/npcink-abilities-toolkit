@@ -109,7 +109,7 @@ trait Content_Inventory_Read_Methods {
 				'post_type'     => sanitize_key( (string) ( $post->post_type ?? '' ) ),
 				'status'        => sanitize_key( (string) ( $post->post_status ?? '' ) ),
 				'modified'      => sanitize_text_field( (string) ( $post->post_modified ?? '' ) ),
-				'ready'         => empty( $missing ),
+				'ready'         => ! empty( $check_data['ready'] ),
 				'issue_count'   => count( $issues ),
 				'issues'        => $issues,
 				'edit_link'     => function_exists( 'get_edit_post_link' ) ? $this->esc_url_value( (string) get_edit_post_link( $post_id, 'raw' ) ) : '',

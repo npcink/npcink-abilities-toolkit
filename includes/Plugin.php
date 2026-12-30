@@ -152,7 +152,7 @@ final class Plugin {
 		if ( function_exists( 'add_action' ) ) {
 			Security\Article_Trash_Guard::register();
 			if ( defined( 'NPCINK_WORKSPACE_READONLY_PILOT' ) && true === NPCINK_WORKSPACE_READONLY_PILOT ) {
-				( new Integration\Workspace_Readonly() )->boot();
+				( new Integration\Workspace_Readonly( \Closure::fromCallable( array( $this->abilities, 'owns_registration' ) ) ) )->boot();
 			}
 			if ( isset( $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'] ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
 				add_action( 'template_redirect', array( Packages\Read_Definitions\Smart_Ask_Projection::class, 'mark_public_content' ), PHP_INT_MAX );
@@ -179,16 +179,17 @@ final class Plugin {
 		}
 	}
 
-	/**
-	 * Returns the lazily-loaded core read package.
-	 *
-	 * @return Core_Read_Package
-	 */
+	/** @return Core_Read_Package */
 	private function core_read_package() {
 		if ( ! $this->core_read_package instanceof Core_Read_Package ) {
 			$this->core_read_package = new Core_Read_Package( $this->categories, $this->abilities );
 		}
 		return $this->core_read_package;
+	}
+
+	/** @internal Bind projected reads to this installation's actual registrations. */
+	public function owns_read( string $name, object $ability ): bool {
+		return $this->abilities->owns_registration( $name, $ability );
 	}
 
 	/**

@@ -127,6 +127,10 @@ final class Workspace_Public_Read_Policy {
 				break;
 			}
 		}
+		// A later anonymous fetch can outlive an earlier object's visibility or turn binding.
+		if ( ! $search && count( $rows ) > 1 && ! $this->allows( self::BODY, array( 'ids' => array_keys( $rows ) ) ) ) {
+			return null;
+		}
 		return array( $key => array_values( $rows ) );
 	}
 

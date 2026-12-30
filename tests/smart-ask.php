@@ -16,11 +16,24 @@ function rest_validate_value_from_schema( $value, $schema, $key ) {
 function get_post( $id ) { return $GLOBALS['posts'][ $id ] ?? null; }
 function get_post_type( $id ) { return get_post( $id )->post_type; }
 function current_user_can( $cap, $id = 0 ) { return 4 !== $id && ( $GLOBALS['denied'] ?? '' ) !== $cap; }
-function get_the_terms( $id, $type ) { return array( (object) array( 'term_id' => 17, 'name' => 'Garden' ), (object) array( 'term_id' => 22, 'name' => 'Spring' ) ); }
+function get_the_terms( $id, $type ) { return $GLOBALS['terms_by_post'][ $id ][ $type ] ?? array( (object) array( 'term_id' => 17, 'name' => 'Garden' ), (object) array( 'term_id' => 22, 'name' => 'Spring' ) ); }
 function is_post_publicly_viewable( $post ) { return true; }
 function expect_projection( $ok, $why ) { if ( ! $ok ) throw new RuntimeException( $why ); }
 $projection = new Smart_Ask_Projection();
 $prefix = 'npcink-abilities-toolkit/';
+$site_tool = $prefix . 'site-info';
+$profile_args = array( 'field' => 'profile' );
+expect_projection( null === $projection->prepare( $site_tool, $profile_args ), 'No profile by default' );
+$opt_in = new Smart_Ask_Projection();
+$opt_in->set_public_profile( static function ( $raw ) {
+	expect_projection( ! isset( $raw['theme'] ), 'No unrelated raw fields' );
+	return array( 'name' => $raw['name'], 'tagline' => '', 'language' => false, 'extra' => 'private' );
+} );
+expect_projection( array() === $opt_in->prepare( $site_tool, $profile_args ), 'Same zero-argument site ability' );
+expect_projection( array( 'name' => 'Library', 'tagline' => '' ) === $opt_in->project( $site_tool, $profile_args, array( 'name' => 'Library', 'theme' => 'private' ) ), 'Bounded public profile only' );
+$GLOBALS['denied'] = 'manage_options';
+expect_projection( array() === $opt_in->project( $site_tool, $profile_args, array() ), 'Revoked host permission' );
+unset( $GLOBALS['denied'] );
 $list = $prefix . 'list-posts';
 $comments = $prefix . 'list-comments';
 $args = array( 'post_type' => 'post' );
@@ -173,11 +186,86 @@ unset( $GLOBALS['denied'] );
 require_once __DIR__ . '/bootstrap.php';
 $categories = new Category_Registrar();
 $reader = new Core_Read_Package( $categories, new Ability_Registrar( $categories, new Contract_Normalizer( new Schema_Normalizer() ) ) );
+// Feed real source callbacks through both policy modes; one query per fact, not per consumer.
+function get_post_types( $args, $output ) {
+	++$GLOBALS['type_queries'];
+	return array(
+		'post' => (object) array( 'public' => true, '_builtin' => true ),
+		'book' => (object) array( 'public' => true, 'label' => 'PRIVATE' ),
+		'note' => (object) array( 'public' => false ),
+	);
+}
+function get_taxonomies( $args, $output ) {
+	++$GLOBALS['taxonomy_queries'];
+	return array(
+		'genre' => (object) array( 'public' => true, 'object_type' => array( 'book' ) ),
+		'category' => (object) array( 'public' => true, 'object_type' => array( 'post' ) ),
+		'internal' => (object) array( 'public' => false, 'object_type' => array( 'post' ) ),
+	);
+}
+$type_queries = $taxonomy_queries = 0;
+( static function () use ( $reader, $projection, $prefix ) {
+	global $type_queries, $taxonomy_queries;
+	$types = $prefix . 'list-post-types';
+	$taxonomies = $prefix . 'list-taxonomies';
+	$public_sources = Smart_Ask_Projection::public_identifier_sources();
+	expect_projection( array( $types, $taxonomies ) === $public_sources, 'Only reviewed identifier reads, not every read-only ability' );
+	$workspace = Smart_Ask_Projection::for_workspace( false );
+	foreach ( array(
+		array( $types, array(), array( 'book', 'post' ) ),
+		array( $types, array( 'include_builtin' => false ), array( 'book' ) ),
+		array( $taxonomies, array( 'object_type' => 'post' ), array( 'category' ) ),
+		array( $taxonomies, array( 'object_type' => 'page' ), array() ),
+	) as [ $source, $args, $expected ] ) {
+		$input = $projection->prepare( $source, $args );
+		expect_projection( null !== $input && $input === $workspace->prepare( $source, $args ), 'Shared public input with no private or detail option' );
+		$raw = $types === $source ? $reader->list_post_types( $input ) : $reader->list_taxonomies( $input );
+		foreach ( array( $projection, $workspace ) as $consumer ) {
+			$result = $consumer->project( $source, $args, $raw );
+			expect_projection( array( 'names' => $expected, 'truncated' => false ) === $result, 'Names only, including a verified empty scope' );
+			expect_projection( ! $consumer->project( $source, $args, array( 'items' => array() ) ), 'Missing total is not a verified zero' );
+			expect_projection( $consumer->project( $source, $args, array( 'items' => array(), 'total' => 1 ) )['truncated'], 'Incomplete input cannot establish absence' );
+		}
+	}
+	expect_projection( 2 === $type_queries && 2 === $taxonomy_queries, 'Projection never re-executes the query' );
+	foreach ( array( 'include_private', 'include_details', 'show_ui_only' ) as $flag ) {
+		expect_projection( null === $projection->prepare( $types, array( $flag => true ) ), 'No raw ability options' );
+	}
+	expect_projection( null === $workspace->prepare( $taxonomies, array( 'object_type' => 'book' ) ), 'Discovering a type does not grant a wider taxonomy scope' );
+	foreach ( array( array( 'public' => false ), array( 'public' => true, 'object_types' => array( 'book' ) ), array( 'public' => true, 'taxonomy' => 'not an identifier' ) ) as $invalid ) {
+		$row = $invalid + array( 'taxonomy' => 'internal', 'object_types' => array( 'post' ) );
+		expect_projection( ! $workspace->project( $taxonomies, array( 'object_type' => 'post' ), array( 'total' => 1, 'items' => array( $row ) ) ), 'Reject private, mismatched or malformed rows, not an empty success' );
+	}
+	$many = array_map( static fn( $i ) => array( 'post_type' => 'type_' . $i, 'public' => true ), range( 1, 21 ) );
+	$limited = $projection->project( $types, array(), array( 'total' => 21, 'items' => $many ) );
+	expect_projection( 20 === count( $limited['names'] ) && $limited['truncated'], 'Bounded identifiers report incomplete coverage' );
+} )();
 $post = $GLOBALS['posts'][1];
 $post->ID = 1;
 $post->post_name = 'test';
 $post->post_excerpt = '';
 $post->post_author = 1;
+foreach ( array( 11, 12, 13 ) as $id ) {
+	$GLOBALS['posts'][ $id ] = clone $post;
+	$GLOBALS['posts'][ $id ]->ID = $id;
+	$GLOBALS['posts'][ $id ]->post_content = str_repeat( 'word ', 40 );
+}
+$GLOBALS['terms_by_post'][12]['category'] = false;
+$GLOBALS['terms_by_post'][13]['category'] = new WP_Error( 'failed', 'PRIVATE' );
+$batch = $reader->get_bulk_publishing_checklist( array( 'post_ids' => array( 11, 12, 13, 11, 4 ) ) )['data']['items'];
+expect_projection( array( 'pass', 'fail', 'warning' ) === array_column( array_column( $batch, 'check_statuses' ), 'categories' ) && isset( $batch[3]['error'] ), 'Assigned, confirmed absent, failed and denied are distinct' );
+expect_projection( ! $batch[2]['ready'] && ! in_array( 'categories', $batch[2]['missing'], true ) && ! str_contains( json_encode( $batch ), 'PRIVATE' ), 'Unknown category blocks readiness without asserting absence' );
+$full = $reader->get_article_publish_preflight_context( array( 'post_id' => 13 ) );
+expect_projection( in_array( 'categories_unavailable', $batch[2]['warnings'], true ) && ! $full['data']['summary']['ready_for_host_approval'], 'Failed lookup is a distinct review issue, never ready' );
+$batch_call = array( 'refs' => array( 'a', 'b', 'c', 'd' ), 'fields' => array( 'categories' ), 'input' => array( 'post_ids' => array( 11, 12, 13, 4 ) ) );
+$raw_batch = array( 'success' => true, 'data' => array( 'items' => $batch, 'total' => 4 ) );
+$projected = Smart_Ask_Projection::project_batch( $batch_call, $raw_batch )['items'];
+expect_projection( array( 'reference' => 'a', 'categories' => array( 'assigned' => true ) ) === $projected[0] && false === $projected[1]['categories']['assigned'], 'Selection only, no summary or severity' );
+foreach ( array( 2, 3 ) as $i ) {
+	expect_projection( array( 'reference' => $batch_call['refs'][ $i ], 'unavailable_fields' => array( 'categories' ) ) === $projected[ $i ], 'No error or reason disclosed' );
+}
+$raw_batch['data']['items'] = array_reverse( $batch );
+expect_projection( null === Smart_Ask_Projection::project_batch( $batch_call, $raw_batch ), 'No cross-object substitution' );
 $mb = function_exists( 'mb_strlen' );
 foreach ( array( 'content' => 120, 'content_depth' => 320 ) as $field => $minimum ) {
 	$preflight = 'content' === $field;
@@ -218,7 +306,7 @@ unset( $_SERVER['HTTP_X_NPCINK_PUBLIC_BODY'], $GLOBALS['numpages'], $GLOBALS['np
 function rest_url( $path ) { return ( $GLOBALS['origin'] ?? 'https://site.invalid' ) . '/wp-json/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_strip_all_tags( $html ) { return trim( strip_tags( $html ) ); }
-function is_wp_error( $response ) { return false; }
+function is_wp_error( $response ) { return $response instanceof WP_Error; }
 function get_permalink( $id ) { return $GLOBALS['permalink'] ?? 'https://site.invalid/article/'; }
 function wp_remote_retrieve_response_code( $response ) { if ( is_array( $response ) ) return $response[0]; return $GLOBALS['code'] ?? 200; }
 function wp_remote_retrieve_body( $response ) { return is_array( $response ) ? $response[1] : $response; }
@@ -256,6 +344,38 @@ $post->post_content = $has_html ? '<!-- wp:paragraph --><p>松树<strong>下</st
 $post->post_excerpt = '作者原摘';
 $other = $GLOBALS['posts'][5];
 $other->post_content = $has_html ? '石头<!-- 松树 -->' : '石头';
+// Follow a term to recent articles, then reuse the selected article for evidence.
+$recent = $args + array( 'date_after' => '2026-01-01', 'fields' => 'title,published,categories' );
+foreach ( array( 'category', 'post_tag' ) as $taxonomy ) {
+	$terms = $text->project( $prefix . 'list-taxonomy-terms', array( 'taxonomy' => $taxonomy ), array( 'total' => 1, 'items' => array( array( 'id' => 17, 'name' => 'Garden', 'count' => 90 ) ) ) );
+	$filter = array( 'term' => $terms['items'][0]['reference'] );
+	$prepared = $text->prepare( $list, $recent + $filter );
+	$meaning = Smart_Ask_Projection::meaning( $list, $recent + $filter, array( 'total' => 2 ) );
+	expect_projection( ( 'category' === $taxonomy ) === ( 'category_including_descendants' === ( $meaning['term'] ?? null ) ), 'Only category filters include descendant categories' );
+	expect_projection( $taxonomy === $prepared['taxonomy'] && 17 === $prepared['term_id'] && '2026-01-01' === $prepared['date_after'], 'Use the issued taxonomy and date together' );
+	expect_projection( null === $text->prepare( $list, array( 'post_type' => 'page' ) + $filter ) && null === $projection->prepare( $list, $recent + $filter ), 'No page or cross-request reuse' );
+}
+$GLOBALS['terms_by_post'][5]['category'] = array( (object) array( 'term_id' => 17, 'name' => 'Garden' ) );
+$ranking = $text->project( $list, $args + array( 'date_after' => '2026-01-01', 'group_by' => 'category' ), $sample );
+expect_projection( 2 === $ranking['included'] && array( 'Garden' => 2, 'Spring' => 1 ) === array_column( $ranking['groups'], 'count', 'label' ), 'Two recent articles, three direct memberships, not the directory count' );
+$GLOBALS['terms_by_post'][5]['category'] = new WP_Error( 'failed', 'PRIVATE' );
+$joined = $text->project( $list, $recent, $sample );
+expect_projection( array( 'categories' ) === ( $joined['unavailable_fields'] ?? null ) && $second['reference'] === $joined['items'][1]['reference'] && isset( $joined['items'][1]['title'], $joined['items'][1]['published'] ) && ! isset( $joined['items'][1]['categories'] ) && array( 'Garden', 'Spring' ) === $joined['items'][0]['categories'], 'One unavailable membership must not erase both articles or imply no category' );
+expect_projection( ! $text->project( $list, $args + array( 'group_by' => 'category' ), $sample ), 'No ranking with unknown membership' );
+$matched = $text->project( $list, $recent + array( 'body_contains' => '石头' ), $sample );
+if ( $mb ) {
+	expect_projection( array( 'categories' ) === $matched['unavailable_fields'] && 1 === $matched['matches'], 'Local body matches retain unknown membership' );
+} else {
+	expect_projection( 0 === $matched['checked'] && $matched['scan_truncated'], 'No text support is not a verified miss' );
+}
+$GLOBALS['terms_by_post'][5]['category'] = false;
+$joined = $text->project( $list, $recent, $sample );
+expect_projection( array() === $joined['items'][1]['categories'] && ! isset( $joined['unavailable_fields'] ), 'Known empty membership' );
+$GLOBALS['terms_by_post'][1]['post_tag'] = array( (object) array( 'term_id' => 17, 'name' => 'Garden' ) );
+$evidence = $text->project( $detail, array( 'reference' => $joined['items'][0]['reference'], 'fields' => 'tags,body,link' ), $local );
+expect_projection( array( 'Garden' ) === $evidence['tags'] && $evidence['link'], 'Selected article supplies its own tags and link marker' );
+expect_projection( $mb ? str_contains( $evidence['body'], '松树' ) : array( 'body' ) === $evidence['unavailable_fields'], 'Unsupported text stays unavailable' );
+unset( $GLOBALS['terms_by_post'] );
 $detail_args = $first + array( 'fields' => 'body,text_chars,manual_excerpt,comments_open,tags,link' );
 $value = $text->project( $detail, $detail_args, $local + array( 'content' => $post->post_content ) );
 expect_projection( false === $value['comments_open'] && true === $value['link'] && ! str_contains( json_encode( $value ), 'PRIVATE' ) && ! str_contains( json_encode( $value ), 'https' ), 'Closed is evidence even with existing comments. No raw fields or URLs' );
