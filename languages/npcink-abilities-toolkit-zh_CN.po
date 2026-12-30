@@ -5350,3 +5350,7 @@ msgstr "回调"
 #: includes/Admin/Catalog_Sections.php
 msgid "Details"
 msgstr "详情"
+
+#: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php
+msgid "The post list could not be retrieved."
+msgstr "暂时无法获取文章列表。"

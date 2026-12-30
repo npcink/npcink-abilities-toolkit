@@ -19,26 +19,18 @@ final class Ability_Registrar {
 	const CATALOG_RATE_LIMIT_PREFIX = 'npcink_abilities_toolkit_catalog_emit_';
 	const CATALOG_RATE_LIMIT_TTL    = 86400;
 
-	/**
-	 * Category registrar.
-	 *
-	 * @var Category_Registrar
-	 */
-	private $categories;
+	private Category_Registrar $categories;
+	private Contract_Normalizer $contract_normalizer;
 
-	/**
-	 * Contract normalizer.
-	 *
-	 * @var Contract_Normalizer
-	 */
-	private $contract_normalizer;
-
-	/**
-	 * Ability definitions.
-	 *
-	 * @var array<string,array<string,mixed>>
-	 */
+	/** @var array<string,array<string,mixed>> Ability definitions. */
 	private $abilities = array();
+
+	/** @var array<string,object> Successful registrations, excluding pre-existing names. */
+	private array $registered = array();
+
+	public function owns_registration( string $name, object $ability ): bool {
+		return ( $this->registered[ $name ] ?? null ) === $ability;
+	}
 
 	/**
 	 * Cached catalog fingerprint for the current request.
@@ -380,7 +372,7 @@ final class Ability_Registrar {
 				)
 			);
 		}
-		wp_register_ability(
+		$registered = wp_register_ability(
 			$ability_id,
 			array(
 				'label'               => $definition['label'],
@@ -393,6 +385,9 @@ final class Ability_Registrar {
 				'meta'                => $definition['meta'],
 			)
 		);
+		if ( is_object( $registered ) ) {
+			$this->registered[ $ability_id ] = $registered;
+		}
 	}
 
 	/**

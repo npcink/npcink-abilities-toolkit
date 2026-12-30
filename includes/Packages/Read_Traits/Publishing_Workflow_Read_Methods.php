@@ -53,7 +53,10 @@ trait Publishing_Workflow_Read_Methods {
 		$seo_title = function_exists( 'get_post_meta' ) ? sanitize_text_field( (string) get_post_meta( $post_id, (string) ( $seo_meta_keys['title'] ?? '' ), true ) ) : '';
 		$seo_description = function_exists( 'get_post_meta' ) ? $this->sanitize_metadata_text( (string) get_post_meta( $post_id, (string) ( $seo_meta_keys['description'] ?? '' ), true ) ) : '';
 		$featured_media_id = function_exists( 'get_post_thumbnail_id' ) ? $this->absint_value( get_post_thumbnail_id( $post_id ) ) : 0;
-		$category_names = function_exists( 'get_the_terms' ) ? $this->format_term_name_list( get_the_terms( $post_id, 'category' ) ) : array();
+		$terms = function_exists( 'get_the_terms' ) ? get_the_terms( $post_id, 'category' ) : null;
+		// WordPress returns false for no assignments, WP_Error for a failed lookup.
+		$category_unavailable = 'post' === $post_type && false !== $terms && ! is_array( $terms );
+		$category_names = is_array( $terms ) ? $this->format_term_name_list( $terms ) : array();
 
 		$checks = array();
 		$this->append_publishing_check( $checks, 'title', '' !== $title, 'fail', __( 'Title is present.', 'npcink-abilities-toolkit' ), __( 'Add a clear post title before publishing.', 'npcink-abilities-toolkit' ) );
@@ -61,7 +64,7 @@ trait Publishing_Workflow_Read_Methods {
 		$this->append_publishing_check( $checks, 'slug', '' !== $slug, 'fail', __( 'Slug is set.', 'npcink-abilities-toolkit' ), __( 'Set a stable URL slug before publishing.', 'npcink-abilities-toolkit' ) );
 		$this->append_publishing_check( $checks, 'author', $author_id > 0, 'fail', __( 'Author is assigned.', 'npcink-abilities-toolkit' ), __( 'Assign an author before publishing.', 'npcink-abilities-toolkit' ) );
 
-		if ( 'post' === $post_type && function_exists( 'get_the_terms' ) ) {
+		if ( 'post' === $post_type && ! $category_unavailable ) {
 			$this->append_publishing_check( $checks, 'categories', ! empty( $category_names ), 'fail', __( 'At least one category is assigned.', 'npcink-abilities-toolkit' ), __( 'Assign at least one category before publishing.', 'npcink-abilities-toolkit' ) );
 		} elseif ( 'post' === $post_type ) {
 			$this->append_publishing_check( $checks, 'categories', false, 'warning', __( 'Category lookup is available.', 'npcink-abilities-toolkit' ), __( 'Category lookup is unavailable in this runtime; verify categories in WordPress.', 'npcink-abilities-toolkit' ) );
@@ -86,13 +89,13 @@ trait Publishing_Workflow_Read_Methods {
 				$missing[] = $key;
 			}
 			if ( 'warning' === $status && 'warning' === $severity && '' !== $key ) {
-				$warnings[] = $key;
+				$warnings[] = 'categories' === $key && $category_unavailable ? 'categories_unavailable' : $key;
 			}
 		}
 
 		return $this->build_analysis_success_response(
 			array(
-				'ready'         => empty( $missing ),
+				'ready'         => empty( $missing ) && ! $category_unavailable,
 				'post_id'       => $post_id,
 				'post_type'     => $post_type,
 				'current_status' => sanitize_key( (string) ( $post->post_status ?? '' ) ),
@@ -128,11 +131,7 @@ trait Publishing_Workflow_Read_Methods {
 		$input = is_array( $input ) ? $input : array();
 		$post_ids = is_array( $input['post_ids'] ?? null ) ? $input['post_ids'] : array();
 		$post_ids = array_values(
-			array_unique(
-				array_filter(
-					array_map( array( $this, 'absint_value' ), $post_ids )
-				)
-			)
+			array_unique( array_filter( array_map( array( $this, 'absint_value' ), $post_ids ) ) )
 		);
 		$post_ids = array_slice( $post_ids, 0, 50 );
 		if ( empty( $post_ids ) ) {
@@ -191,6 +190,7 @@ trait Publishing_Workflow_Read_Methods {
 				'current_status' => sanitize_key( (string) ( $data['current_status'] ?? '' ) ),
 				'target_status'  => $target_status,
 				'ready'          => $ready,
+				'check_statuses' => array_column( $data['checks'], 'status', 'key' ),
 				'missing'        => $missing,
 				'warnings'       => $warnings,
 				'summary'        => is_array( $data['summary'] ?? null ) ? $data['summary'] : array(),
@@ -422,7 +422,7 @@ trait Publishing_Workflow_Read_Methods {
 				'summary'       => array(
 					'target_status' => $target_status,
 					'risk_count'    => count( $risk_items ),
-					'next_action'   => in_array( $risk_level, array( 'high', 'medium' ), true ) ? 'resolve_publish_risks' : 'ready_for_editorial_review',
+					'next_action'   => ( empty( $checklist_data['ready'] ) || in_array( $risk_level, array( 'high', 'medium' ), true ) ) ? 'resolve_publish_risks' : 'ready_for_editorial_review',
 				),
 			),
 			array(

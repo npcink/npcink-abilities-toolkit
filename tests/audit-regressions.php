@@ -5,11 +5,15 @@ function get_posts( $args ) {
 	$GLOBALS['audit_query_args'] = $args;
 	return array_slice( $GLOBALS['audit_reference_posts'] ?? array(), 0, $args['posts_per_page'] );
 }
+function is_post_publicly_viewable( $post ) { return 'publish' === $post->post_status; }
 class WP_Query {
 	public $posts = array();
 	public $found_posts = 0;
 	public function __construct( $args ) {
 		$GLOBALS['audit_query_args'] = $args;
+		if ( isset( $GLOBALS['audit_list_query'] ) ) {
+			$GLOBALS['audit_list_query']( $this );
+		}
 		if ( 'revision' === $args['post_type'] ) {
 			$this->found_posts = 5000;
 			$this->posts = array( (object) array( 'ID' => 999, 'post_parent' => 101, 'post_author' => 0, 'post_title' => 'Revision' ) );
@@ -92,4 +96,43 @@ $invoke( $r, 'set_cached_read_response', $key, array( 'success' => true, 'data' 
 $plugin->bump_read_cache_version();
 $new_key = $invoke( $r, 'build_read_cache_key', 'content_inventory_health', array() );
 $check( $key !== $new_key && null === $invoke( $r, 'get_cached_read_response', $new_key ), 'write-read-write invalidates an intermediate cached report' );
+// A failed ID query can look exactly like a successful empty first page.
+$wpdb = (object) array( 'num_queries' => 0, 'last_error' => '' );
+$public = array( 'post_type' => 'post', 'public_titles_only' => true );
+$GLOBALS['audit_list_query'] = static function () use ( $wpdb ) {
+	++$wpdb->num_queries;
+	$wpdb->last_error = 'PRIVATE_DATABASE_ERROR';
+};
+$failed = $r->list_posts( $public );
+$check( is_wp_error( $failed ) && 503 === $failed->get_error_data()['status'] && ! str_contains( $failed->get_error_message(), 'PRIVATE_DATABASE_ERROR' ), 'Query failure must not become a zero or expose database text' );
+$check( 1 === $wpdb->num_queries && false === $GLOBALS['audit_query_args']['cache_results'], 'Never retry or let WP_Query persist a failed public page as empty' );
+unset( $GLOBALS['audit_list_query'] );
+$check( 0 === $r->list_posts( $public )['total'] && 1 === $wpdb->num_queries, 'A short-circuited result must ignore a stale error' );
+$GLOBALS['audit_list_query'] = static function ( $query ) use ( $wpdb ) {
+	++$wpdb->num_queries;
+	$wpdb->last_error = '';
+	$query->posts = $GLOBALS['audit_ids'];
+	$query->found_posts = count( $query->posts );
+};
+$GLOBALS['audit_ids'] = array();
+$empty = $r->list_posts( $public );
+$check( 0 === $empty['total'] && array() === $empty['items'], 'An actual miss remains a successful empty result' );
+$GLOBALS['audit_ids'] = array( 102 );
+$GLOBALS['npcink_abilities_toolkit_unit_style_posts'][102] = (object) array( 'ID' => 102, 'post_type' => 'post', 'post_status' => 'publish', 'post_password' => '', 'post_title' => 'Public', 'post_date' => '', 'post_modified' => '' );
+$GLOBALS['npcink_abilities_toolkit_unit_current_user_caps'] = array( 'edit_post' => true, 'read_post' => true );
+$check( 'Public' === $r->list_posts( $public )['items'][0]['title'], 'Recovery returns visible results' );
+$before = $wpdb->num_queries;
+$invalid = $r->list_posts( $public + array( 'taxonomy' => 'gone', 'term_id' => 17 ) );
+$check( is_wp_error( $invalid ) && $before === $wpdb->num_queries, 'A lost taxonomy must not broaden a public read' );
+foreach ( array( 'category', 'post_tag' ) as $taxonomy ) {
+	$r->list_posts( $public + array( 'taxonomy' => $taxonomy, 'term_id' => 17, 'date_after' => '2026-01-01' ) );
+	$query = $GLOBALS['audit_query_args'];
+	$check( $taxonomy === $query['tax_query'][0]['taxonomy'] && array( 17 ) === $query['tax_query'][0]['terms'] && '2026-01-01' === $query['date_query'][0]['after'] && $query['date_query'][0]['inclusive'], 'Term and publication window must reach the same query' );
+}
+$check( $before + 2 === $wpdb->num_queries, 'One list query per valid filter' );
+$GLOBALS['npcink_abilities_toolkit_unit_current_user_caps']['read_post'] = false;
+$check( array() === $r->list_posts( $public )['items'], 'Recheck read access on subsequent results' );
+unset( $GLOBALS['audit_list_query'] );
+$r->list_posts( array() );
+$check( ! isset( $GLOBALS['audit_query_args']['cache_results'] ), 'Do not change ordinary post list caching' );
 echo "OK: {$assertions} audit boundary regressions\n";

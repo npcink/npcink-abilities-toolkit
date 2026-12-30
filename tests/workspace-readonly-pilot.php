@@ -14,7 +14,7 @@ function shortcode_exists( $name ) { return '42' === $name; }
 function verify_read( $ok, $label ) { if ( ! $ok ) throw new RuntimeException( $label ); }
 function add_action( $hook, $callback ) { $GLOBALS['hooks'][ $hook ] = $callback; }
 function add_filter( $hook, $callback ) { add_action( $hook, $callback ); }
-function apply_filters( $hook, $value ) { return isset( $GLOBALS['hooks'][ $hook ] ) ? $GLOBALS['hooks'][ $hook ]( $value ) : $value; }
+function apply_filters( $hook, $value, ...$args ) { return isset( $GLOBALS['hooks'][ $hook ] ) ? $GLOBALS['hooks'][ $hook ]( $value, ...$args ) : $value; }
 function do_action( $hook, ...$args ) { if ( 'wp_ability_invoked' === $hook ) $GLOBALS['invocations'][] = $args[1]; }
 function wp_has_ability( $name ) {
 	static $initialized = false;
@@ -83,6 +83,9 @@ if ( $fixtures ) {
 	class WP_Ability {
 		public function __construct( private string $name, private array $args ) {}
 		public function get_name() { return $this->name; }
+		public function get_output_schema() { return $this->args['output_schema']; }
+		public function get_input_schema() { return $this->args['input_schema']; }
+		public function get_description() { return $this->args['description']; }
 		public function get_meta_item( $k ) { return $this->args['meta'][ $k ]; }
 		public function prepare_input( $v ) { return $v ?? $this->args['input_schema']['default'] ?? null; }
 		public function validate_input( $v ) { return is_array( $v ); }
@@ -151,13 +154,38 @@ function add_query_arg( $args, $url ) { return $url; }
 function wp_safe_remote_get( $url, $opts ) {
 	verify_read( empty( $opts['cookies'] ) && 0 === $opts['redirection'], 'no credentials or redirect' );
 	if ( ! empty( $GLOBALS['revoke'] ) ) $GLOBALS['denied'] = 'read_post';
+	if ( isset( $GLOBALS['visitor_pages'] ) ) {
+		$GLOBALS['visitor_calls'][] = $url;
+		if ( ! empty( $GLOBALS['withdraw_about'] ) && str_ends_with( $url, '/posts/1' ) ) $GLOBALS['posts'][5]->post_status = 'private';
+		return $GLOBALS['visitor_pages'][ $url ];
+	}
 	return $GLOBALS['code'];
 }
-function wp_remote_retrieve_response_code( $r ) { return $r; }
-function wp_remote_retrieve_body( $r ) { return json_encode( array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<p>Visitor only</p>' ) ) ); }
+function wp_remote_retrieve_response_code( $r ) { return is_array( $r ) ? 200 : $r; }
+function wp_remote_retrieve_body( $r ) { return json_encode( is_array( $r ) ? $r : array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<p>Visitor only</p>' ) ) ); }
 $code = 200;
 $project = fn() => $policy->project( 'ai/read-content-bodies', array( 'posts' => array( array( 'id' => 1, 'content' => 'untrusted' ) ) ) );
 verify_read( 'Visitor only' === $project()['posts'][0]['content'], 'development uses anonymous text only' );
+// A public About page and an unrelated recent post must remain separate evidence.
+$posts[5] = clone $posts[1];
+$posts[5]->ID = 5;
+$posts[5]->post_type = 'page';
+$posts[5]->post_title = 'About';
+$pair = array( array( 'id' => 5 ), array( 'id' => 1 ) );
+$policy->project( 'ai/search-content', array( 'results' => $pair ) );
+verify_read( $policy->allows( 'ai/read-content-bodies', array( 'ids' => array( 5, 1 ), 'raw' => false ) ), 'Both current search hits may be read together' );
+$visitor_pages = array(
+	rest_url( 'wp/v2/pages/5' ) => array( 'id' => 5, 'content' => array( 'protected' => false, 'rendered' => '<p>We digitize local library archives.</p>' ) ),
+	rest_url( 'wp/v2/posts/1' ) => array( 'id' => 1, 'content' => array( 'protected' => false, 'rendered' => '<p>Office hours changed.</p>' ) ),
+);
+$visitor_calls = array();
+$read_pair = fn() => $policy->project( 'ai/read-content-bodies', array( 'posts' => $pair ) );
+$projected = $read_pair();
+verify_read( array( 5 => 'We digitize local library archives.', 1 => 'Office hours changed.' ) === array_column( $projected['posts'], 'content', 'id' ), 'Only anonymous text, bound to the right site page and article' );
+$withdraw_about = true;
+verify_read( null === $read_pair(), 'Withdrawal of the earlier page during the second read invalidates the batch' );
+verify_read( array_merge( array_keys( $visitor_pages ), array_keys( $visitor_pages ) ) === $visitor_calls, 'One anonymous request per object per batch, including withdrawal' );
+unset( $visitor_pages, $visitor_calls, $withdraw_about, $posts[5] );
 $code = 503;
 verify_read( null === $project(), 'no stored fallback' );
 $code = 200;
@@ -235,6 +263,7 @@ foreach ( array( 'list-posts', 'get-article-publish-preflight-context', 'list-ta
 		'permission_callback' => static function ( $input ) { $GLOBALS['checked'] = $input; return current_user_can( 'source' ); },
 		'execute_callback' => static function ( $input ) use ( $source ) {
 			$GLOBALS['calls'][] = $input;
+			if ( isset( $GLOBALS['during_read'] ) ) ( $GLOBALS['during_read'] )();
 			if ( 'list-posts' === $source ) return array( 'items' => array( array( 'id' => 1, 'title' => 'PRIVATE', 'body' => 'PRIVATE', 'author' => 99 ), array( 'id' => 2 ), array( 'id' => 3 ), array( 'id' => 4 ) ), 'total' => 4 );
 			if ( 'list-taxonomy-terms' === $source ) return array( 'items' => array( array( 'id' => 8, 'name' => 'Garden', 'count' => 3, 'description' => 'PRIVATE', 'user_email' => 'PRIVATE' ) ), 'total' => 1 );
 			if ( isset( $GLOBALS['during_check'] ) ) ( $GLOBALS['during_check'] )();
@@ -299,6 +328,150 @@ foreach ( array( 'manage_options', 'manage_categories', 'term_permission', 'sour
 verify_read( ! preflight_read( $list, array() ) && ! preflight_read( $check, $ref ), 'source denied' );
 $denied = '';
 verify_read( ! preflight_read( $terms, array( 'taxonomy' => 'private' ) ) && array( 'name' => 'Garden', 'count' => 3 ) === $terms->execute( $tax )['items'][0], 'terms only' );
+foreach ( array(
+	array( $terms, $tax, 'term_permission' ),
+	array( $list, $filter, 'manage_options' ),
+	array( $terms, $tax, 'source' ),
+) as [ $tool, $input, $cap ] ) {
+	$before_calls = count( $calls );
+	$during_read = static function () use ( $cap ) { $GLOBALS['denied'] = $cap; };
+	verify_read( is_wp_error( $tool->execute( $input ) ) && count( $calls ) === $before_calls + 1, 'deny revocation during read without retry: ' . $cap );
+	unset( $during_read, $denied );
+}
+$during_read = static function () use ( $hook ) { apply_filters( $hook, array() ); };
+verify_read( is_wp_error( $list->execute( $filter ) ), 'No list from a superseded turn' );
+unset( $during_read );
+$policy_spec = \Npcink_Abilities_Toolkit\Packages\Read_Definitions\Smart_Ask_Projection::policy( 'npcink-abilities-toolkit/list-taxonomy-terms' );
+verify_read( $policy_spec['description'] === $terms->get_description() && str_contains( $terms->get_description(), 'date-filtered' ), 'Same count scope in both tool descriptions' );
+verify_read( 'Garden' === $terms->execute( $tax )['items'][0]['name'], 'Fresh authorized read still succeeds' );
+$fresh_ref = array( 'reference' => $list->execute( null )['items'][0]['reference'] );
+verify_read( preflight_read( $check, $fresh_ref ), 'Current list reference works before selector reset' );
+apply_filters( $hook, null );
+verify_read( ! preflight_read( $check, $fresh_ref ), 'Even an empty selector invalidates the previous turn' );
 apply_filters( $hook, array() );
 verify_read( ! preflight_read( $check, $ref ), 'fresh selector, no previous handle' );
+// Use the registered tools again in an explicitly approved development context.
+function get_the_terms( $id, $type ) {
+	if ( 'post_tag' === $type ) return $GLOBALS['tag_result'] ?? false;
+	return array( (object) array( 'term_id' => 8, 'name' => 'Garden' ) );
+}
+class Workspace_Window_Fixture {
+	public static function instance() { return new self(); }
+	public function read_smart_ask_post_window( $input ) {
+		$GLOBALS['calls'][] = $input;
+		return array( 'total' => 1, 'items' => array( array( 'id' => 1 ) ) );
+	}
+}
+class_alias( Workspace_Window_Fixture::class, 'Npcink_Abilities_Toolkit\Plugin' );
+$membership = array( 'membership' => 'categories,tags', 'date_after' => '2026-01-01' );
+verify_read( ! preflight_read( $list, $membership ) && ! isset( $list->get_input_schema()['properties']['membership'] ), 'Body access is not membership consent' );
+$env = 'development';
+$grant = true;
+add_filter( 'npcink_workspace_post_relations_allowed', static fn() => $GLOBALS['grant'] );
+foreach ( $names as $name ) unset( $registry[ $name ] );
+$pilot->register();
+[ $list, $check, $terms ] = array_map( 'wp_get_ability', $names );
+verify_read( isset( $list->get_input_schema()['properties']['membership'] ), 'Discover memberships when authorized' );
+foreach ( array( array( 'group_by' => 'month' ), array( 'membership' => 'body' ), array( 'term' => 'category_ref_1' ), array( 'group_by' => 'category', 'page' => 1 ), array( 'group_by' => 'category' ) + $membership ) as $bad ) {
+	verify_read( ! preflight_read( $list, $bad ), 'Do not widen membership reads' );
+}
+$before_calls = count( $calls );
+$catalog = $terms->execute( $tax );
+$recent = $membership + array( 'term' => $catalog['items'][0]['reference'] );
+$joined = $list->execute( $recent );
+verify_read( 8 === end( $calls )['term_id'] && 'category' === end( $calls )['taxonomy'] && '2026-01-01' === end( $calls )['date_after'], 'Resolve category in the dated query' );
+verify_read( array( 'Garden' ) === $joined['items'][0]['categories'] && array() === $joined['items'][0]['tags'] && ! isset( $joined['total'] ), 'Visible membership and confirmed empty tags; no rejected-row count' );
+$group_args = array( 'group_by' => 'category', 'date_after' => '2026-01-01' );
+$group = $list->execute( $group_args );
+verify_read( 1 === $group['groups'][0]['count'] && 'Garden' === $group['groups'][0]['label'] && $before_calls + 3 === count( $calls ), 'Directory, dated list, bounded grouped window: three source reads' );
+$verified = static fn( $args, $data ) => apply_filters( 'npcink_workspace_post_relations_verified', false, 'npcink-workspace/list-posts', $args, $data );
+verify_read( $verified( $recent, $joined ) && $verified( $group_args, $group ) && ! $verified( $membership, $joined ) && ! $verified( $recent, $joined + array( 'private' => 1 ) ), 'Exact argument and result binding' );
+$listed_ids = static fn( $args, $data ) => apply_filters( 'npcink_workspace_listed_post_ids', null, $args, $data );
+verify_read( array( 1 ) === $listed_ids( $recent, $joined ) && null === $listed_ids( $group_args, $group ) && ! $policy->allows( $body, $one ), 'Only visible rows, never aggregate members; resolving alone is not body access' );
+verify_read( $before_calls + 3 === count( $calls ), 'No extra list query to resolve the public candidates' );
+$posts[1]->post_password = 'changed';
+verify_read( ! $verified( $recent, $joined ) && ! $verified( $group_args, $group ), 'Recheck visibility before sending' );
+$posts[1]->post_password = '';
+$denied = 'term_permission';
+verify_read( ! $verified( $recent, $joined ) && ! preflight_read( $list, $recent ), 'Recheck taxonomy permissions' );
+$denied = '';
+$tag_result = new WP_Error();
+verify_read( array( 'tags', 'total' ) === $list->execute( $recent )['unavailable_fields'], 'Retain both unknowns' );
+$tag_result = array( (object) array( 'term_id' => 8, 'name' => 'Plant' ) );
+$tag_catalog = $terms->execute( array( 'taxonomy' => 'post_tag' ) );
+$tagged = $list->execute( array( 'term' => $tag_catalog['items'][0]['reference'] ) + $membership );
+verify_read( 'post_tag' === end( $calls )['taxonomy'] && array( 'Plant' ) === $tagged['items'][0]['tags'] && ! $policy->allows( $body, $one ), 'Same numeric ID, distinct taxonomy; no body grant' );
+$grant = false;
+verify_read( ! $verified( $recent, $joined ) && null === $listed_ids( $recent, $joined ) && ! preflight_read( $list, $membership ), 'Revoked consent' );
+$grant = true;
+apply_filters( $hook, array() );
+$terms->execute( $tax );
+verify_read( ! $verified( $recent, $joined ) && ! preflight_read( $list, $recent ), 'Earlier turn cannot reuse even a relisted term' );
+// Same wrapper, two existing sources. Discovery is not authorization to execute.
+$family = 'npcink-workspace/public-identifiers';
+$type_name = 'npcink-abilities-toolkit/list-post-types';
+$tax_name = 'npcink-abilities-toolkit/list-taxonomies';
+$owned = array();
+$choice_calls = array();
+foreach ( array( $type_name, $tax_name ) as $source ) {
+	$owned[ $source ] = wp_register_ability( $source, array(
+		'label' => $source, 'description' => $source, 'category' => 'data',
+		'input_schema' => array( 'type' => 'object' ), 'output_schema' => array( 'type' => 'object' ),
+		'meta' => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ) ),
+		'permission_callback' => static fn() => current_user_can( 'source' ),
+		'execute_callback' => static function ( $input ) {
+			$GLOBALS['choice_calls'][] = $input;
+			if ( isset( $GLOBALS['change_scope'] ) ) { ( $GLOBALS['change_scope'] )(); }
+			if ( isset( $GLOBALS['choice_failure'] ) ) { return new WP_Error( 'unavailable', 'PRIVATE' ); }
+			if ( 'page' === ( $input['object_type'] ?? '' ) ) { return array( 'total' => 0, 'items' => array() ); }
+			return array( 'total' => 1, 'items' => array( array( 'public' => true, 'post_type' => 'book', 'taxonomy' => 'genre', 'object_types' => array( 'post' ), 'label' => 'PRIVATE' ) ) );
+		},
+	) );
+}
+$identifier_pilot = new Workspace_Readonly( static fn( $name, $object ) => ( $owned[ $name ] ?? null ) === $object );
+$identifier_pilot->boot();
+$identifier_pilot->register();
+verify_read( ! wp_has_ability( $family ), 'No implicit grant from other pilots' );
+$read_grant = false;
+add_filter( 'npcink_workspace_identifiers_allowed', static fn( $unused, $reading ) => ! $reading || $GLOBALS['read_grant'] );
+$identifier_pilot->register();
+verify_read( isset( apply_filters( $hook, array() )[ $family ] ), 'One extra tool for the family' );
+$tool = wp_get_ability( $family );
+$choices = $tool->get_input_schema()['properties']['selection']['enum'];
+$type_args = array( 'selection' => 'list-post-types:include_builtin=false' );
+$tax_args = array( 'selection' => 'list-taxonomies:object_type=post' );
+verify_read( 4 === count( $choices ) && ! preflight_read( $tool, $type_args ) && ! $choice_calls, 'No automatic reading on discovery' );
+$read_grant = true;
+foreach ( array( $type_args + array( 'include_private' => true ), array( 'selection' => 'list-taxonomies:object_type=book' ), array( 'selection' => 'delete-post' ) ) as $invalid ) {
+	verify_read( ! preflight_read( $tool, $invalid ), 'No passthrough input' );
+}
+foreach ( array( 'blog', 'user' ) as $scope ) {
+	$previous = $GLOBALS[ $scope ] ?? null;
+	$GLOBALS[ $scope ] = 987;
+	verify_read( ! preflight_read( $tool, $type_args ) && ! apply_filters( 'npcink_workspace_identifier_tool', null ) && ! $choice_calls, 'Selection cannot move across sites or users' );
+	$GLOBALS[ $scope ] = $previous;
+}
+$types_read = $tool->execute( $type_args );
+$tax_read = $tool->execute( $tax_args );
+$receipt_ok = static fn( $args, $data ) => apply_filters( 'npcink_workspace_identifiers_verified', false, $args, $data );
+verify_read( array( 'names' => array( 'book' ), 'truncated' => false ) === $types_read && array( 'genre' ) === $tax_read['names'] && 2 === count( $choice_calls ), 'One read per selected source' );
+verify_read( ! $choice_calls[0]['include_private'] && ! $choice_calls[0]['include_builtin'] && $choice_calls[1]['public_only'], 'No implicit broadening' );
+verify_read( $receipt_ok( $type_args, $types_read ) && $receipt_ok( $tax_args, $tax_read ) && ! $receipt_ok( $type_args, $tax_read ) && 2 === count( $choice_calls ), 'Both receipts reverified without reading' );
+$denied = 'source';
+verify_read( ! $receipt_ok( $type_args, $types_read ) && ! preflight_read( $tool, $tax_args ), 'Source permission rechecked' );
+$denied = '';
+$registry[ $type_name ] = $registry[ $tax_name ];
+verify_read( ! $receipt_ok( $type_args, $types_read ), 'No substituted ability' );
+$registry[ $type_name ] = $owned[ $type_name ];
+$empty = $tool->execute( array( 'selection' => 'list-taxonomies:object_type=page' ) );
+verify_read( array( 'names' => array(), 'truncated' => false ) === $empty, 'Confirmed empty scope' );
+$choice_failure = true;
+verify_read( is_wp_error( $tool->execute( $tax_args ) ), 'Failure is not empty' );
+unset( $choice_failure );
+$change_scope = static function () { $GLOBALS['read_grant'] = false; };
+verify_read( is_wp_error( $tool->execute( $type_args ) ) && ! $receipt_ok( $type_args, $types_read ), 'Withdrawal blocks pending and earlier results' );
+unset( $change_scope );
+$read_grant = true;
+apply_filters( $hook, array() );
+verify_read( ! $receipt_ok( $tax_args, $tax_read ), 'New selector invalidates old receipts' );
 echo "Workspace pilot behavior OK\n";
