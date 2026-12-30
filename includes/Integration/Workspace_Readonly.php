@@ -80,6 +80,11 @@ final class Workspace_Readonly {
 		}
 	}
 
+	private static function accepts_input( object $ability, array $input ): bool {
+		$prepared = method_exists( $ability, 'prepare_input' ) ? $ability->prepare_input( $input ) : $input;
+		return $prepared === $input && true === $ability->validate_input( $input ) && true === $ability->check_permissions( $input );
+	}
+
 	private function identifier_call( $args ): ?array {
 		$selection = $this->selection;
 		if ( ! $this->selected_here() || ! is_array( $args ) || array( 'selection' ) !== array_keys( $args ) || ! is_string( $args['selection'] )
@@ -89,7 +94,7 @@ final class Workspace_Readonly {
 		[ $source, $filters ] = $this->choices[ $args['selection'] ];
 		$ability = $this->identifier_source( $source, true );
 		$input = Smart_Ask_Projection::for_workspace( false )->prepare( $source, $filters );
-		if ( ! $ability || null === $input || $input !== $ability->prepare_input( $input ) || true !== $ability->validate_input( $input ) || true !== $ability->check_permissions( $input ) ) {
+		if ( ! $ability || null === $input || ! self::accepts_input( $ability, $input ) ) {
 			return null;
 		}
 		return $selection === $this->selection && $this->selected_here() ? array( $ability, $input, $selection ) : null;
@@ -133,6 +138,13 @@ final class Workspace_Readonly {
 	private static function relations( bool $reading = true ): bool {
 		return self::enabled() && 'development' === wp_get_environment_type() && current_user_can( 'manage_options' )
 			&& true === apply_filters( 'npcink_workspace_post_relations_allowed', false, $reading );
+	}
+
+	private static function receipt_scopes( string $key, array $args, bool $relations ): array {
+		$related = $relations && ( 'list-terms' === $key || array_intersect( self::RELATIONS, array_keys( $args ) ) );
+		$listed = 'list-posts' === $key && 'development' === wp_get_environment_type()
+			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS;
+		return array( $related, $listed );
 	}
 
 	private ?Smart_Ask_Projection $projection = null;
@@ -291,8 +303,16 @@ final class Workspace_Readonly {
 			return null;
 		}
 		$ability = wp_get_ability( $source );
-		$annotations = $ability ? $ability->get_meta_item( 'annotations' ) : null;
-		if ( ! $ability || true !== ( $annotations['readonly'] ?? null ) || false !== ( $annotations['destructive'] ?? null ) ) {
+		// prepare() runs before reading, after source callbacks and on receipt verification.
+		if ( ! $ability ) {
+			return null;
+		}
+		[ $related, $listed ] = self::receipt_scopes( $key, $args, $relations );
+		if ( ( $related || $listed ) && ( ! $this->owns || ! ( $this->owns )( $source, $ability ) ) ) {
+			return null;
+		}
+		$annotations = $ability->get_meta_item( 'annotations' );
+		if ( true !== ( $annotations['readonly'] ?? null ) || false !== ( $annotations['destructive'] ?? null ) ) {
 			return null;
 		}
 		$scope = get_current_blog_id() . ':' . get_current_user_id() . ':' . (int) $relations;
@@ -348,11 +368,10 @@ final class Workspace_Readonly {
 				return null;
 			}
 		}
-		$prepared = method_exists( $ability, 'prepare_input' ) ? $ability->prepare_input( $input ) : $input;
-		if ( $prepared !== $input || true !== $ability->validate_input( $prepared ) || true !== $ability->check_permissions( $prepared ) ) {
+		if ( ! self::accepts_input( $ability, $input ) ) {
 			return null;
 		}
-		return array( $ability, $prepared, $args, $this->projection, $window, $relations );
+		return array( $ability, $input, $args, $this->projection, $window, $relations );
 	}
 
 	private function verified_ids( string $key, array $args, array $data ): ?array {
@@ -411,10 +430,8 @@ final class Workspace_Readonly {
 				unset( $result['items'][ $index ]['reference'] );
 			}
 		}
-		$related = $relations && ( 'list-terms' === $key || array_intersect( self::RELATIONS, array_keys( $args ?? array() ) ) );
-		$listed = 'list-posts' === $key && ! empty( $result['items'] ) && 'development' === wp_get_environment_type()
-			&& defined( 'NPCINK_WORKSPACE_PUBLIC_READS' ) && true === NPCINK_WORKSPACE_PUBLIC_READS;
-		if ( $result && ( $related || $listed ) ) {
+		[ $related, $listed ] = self::receipt_scopes( $key, $args ?? array(), $relations );
+		if ( $result && ( $related || ( $listed && ! empty( $result['items'] ) ) ) ) {
 			$ids = 'list-posts' === $key ? array_column( $raw['items'], 'id' ) : array();
 			if ( $window && ( $result['included'] !== min( 500, $raw['total'] ) || count( $ids ) !== $result['included'] ) ) {
 				return $error;

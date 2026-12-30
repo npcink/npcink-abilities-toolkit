@@ -80,23 +80,28 @@ if ( $fixtures ) {
 	foreach ( array( 'Tool_Policy', 'Proposal_Store', 'Tool_Selector' ) as $file ) require "$fixtures/ai/includes/Experiments/AI_Workspace/$file.php";
 } else {
 	class WP_Error {}
-	class WP_Ability {
-		public function __construct( private string $name, private array $args ) {}
+	class Legacy_Ability {
+		public function __construct( private string $name, protected array $args ) {}
 		public function get_name() { return $this->name; }
 		public function get_output_schema() { return $this->args['output_schema']; }
 		public function get_input_schema() { return $this->args['input_schema']; }
 		public function get_description() { return $this->args['description']; }
 		public function get_meta_item( $k ) { return $this->args['meta'][ $k ]; }
-		public function prepare_input( $v ) { return $v ?? $this->args['input_schema']['default'] ?? null; }
 		public function validate_input( $v ) { return is_array( $v ); }
 		public function check_permissions( $v ) { return ( $this->args['permission_callback'] )( $v ); }
 		public function execute( $v ) {
-			$v = $this->prepare_input( $v );
 			return $this->validate_input( $v ) && $this->check_permissions( $v ) ? ( $this->args['execute_callback'] )( $v ) : new WP_Error();
 		}
 	}
+	class WP_Ability extends Legacy_Ability {
+		public function prepare_input( $v ) { return $v ?? $this->args['input_schema']['default'] ?? null; }
+		public function execute( $v ) { return parent::execute( $this->prepare_input( $v ) ); }
+	}
 }
-$pilot = new Workspace_Readonly();
+$owned_lists = array();
+$pilot = new Workspace_Readonly( static function ( $name, $object ) use ( &$owned_lists ) {
+	return ( $owned_lists[ $name ] ?? null ) === $object;
+} );
 $pilot->boot();
 verify_read( empty( $hooks ), 'off by default' );
 define( 'NPCINK_WORKSPACE_READONLY_PILOT', true );
@@ -369,8 +374,13 @@ $env = 'development';
 $grant = true;
 add_filter( 'npcink_workspace_post_relations_allowed', static fn() => $GLOBALS['grant'] );
 foreach ( $names as $name ) unset( $registry[ $name ] );
+$posts_source = 'npcink-abilities-toolkit/list-posts';
+$terms_source = 'npcink-abilities-toolkit/list-taxonomy-terms';
 $pilot->register();
 [ $list, $check, $terms ] = array_map( 'wp_get_ability', $names );
+$before_calls = count( $calls );
+verify_read( is_wp_error( $list->execute( $membership ) ) && is_wp_error( $terms->execute( $tax ) ) && count( $calls ) === $before_calls, 'Preoccupied names are not owned sources' );
+$owned_lists = array( $posts_source => $registry[ $posts_source ], $terms_source => $registry[ $terms_source ] );
 verify_read( isset( $list->get_input_schema()['properties']['membership'] ), 'Discover memberships when authorized' );
 foreach ( array( array( 'group_by' => 'month' ), array( 'membership' => 'body' ), array( 'term' => 'category_ref_1' ), array( 'group_by' => 'category', 'page' => 1 ), array( 'group_by' => 'category' ) + $membership ) as $bad ) {
 	verify_read( ! preflight_read( $list, $bad ), 'Do not widen membership reads' );
@@ -389,6 +399,19 @@ verify_read( $verified( $recent, $joined ) && $verified( $group_args, $group ) &
 $listed_ids = static fn( $args, $data ) => apply_filters( 'npcink_workspace_listed_post_ids', null, $args, $data );
 verify_read( array( 1 ) === $listed_ids( $recent, $joined ) && null === $listed_ids( $group_args, $group ) && ! $policy->allows( $body, $one ), 'Only visible rows, never aggregate members; resolving alone is not body access' );
 verify_read( $before_calls + 3 === count( $calls ), 'No extra list query to resolve the public candidates' );
+$terms_verified = static fn() => apply_filters( 'npcink_workspace_post_relations_verified', false, 'npcink-workspace/list-terms', $tax, $catalog );
+verify_read( $terms_verified(), 'Owned directory receipt' );
+$owned_before = $owned_lists;
+$owned_lists = array();
+verify_read( ! $terms_verified() && ! $verified( $recent, $joined ) && null === $listed_ids( $recent, $joined ), 'Same registry objects still require ownership at handoff' );
+$owned_lists = $owned_before;
+$registry[ $terms_source ] = clone $owned_lists[ $terms_source ];
+verify_read( ! $terms_verified() && is_wp_error( $terms->execute( $tax ) ), 'Replacement directory cannot reuse or issue references' );
+$registry[ $terms_source ] = $owned_lists[ $terms_source ];
+$registry[ $posts_source ] = clone $owned_lists[ $posts_source ];
+verify_read( ! $verified( $recent, $joined ) && null === $listed_ids( $recent, $joined ), 'Replacement invalidates earlier list receipts' );
+verify_read( is_wp_error( $list->execute( $recent ) ) && is_wp_error( $list->execute( $group_args ) ) && count( $calls ) === $before_calls + 3, 'No substitute reads or grouped window' );
+$registry[ $posts_source ] = $owned_lists[ $posts_source ];
 $posts[1]->post_password = 'changed';
 verify_read( ! $verified( $recent, $joined ) && ! $verified( $group_args, $group ), 'Recheck visibility before sending' );
 $posts[1]->post_password = '';
@@ -403,6 +426,16 @@ $tagged = $list->execute( array( 'term' => $tag_catalog['items'][0]['reference']
 verify_read( 'post_tag' === end( $calls )['taxonomy'] && array( 'Plant' ) === $tagged['items'][0]['tags'] && ! $policy->allows( $body, $one ), 'Same numeric ID, distinct taxonomy; no body grant' );
 $grant = false;
 verify_read( ! $verified( $recent, $joined ) && null === $listed_ids( $recent, $joined ) && ! preflight_read( $list, $membership ), 'Revoked consent' );
+$plain = $list->execute( $filter );
+$before_calls = count( $calls );
+verify_read( array( 1 ) === $listed_ids( $filter, $plain ), 'Owned list can seed IDs without relationship consent' );
+$registry[ $posts_source ] = clone $owned_lists[ $posts_source ];
+verify_read( null === $listed_ids( $filter, $plain ) && is_wp_error( $list->execute( $filter ) ) && count( $calls ) === $before_calls, 'Unowned plain list cannot seed IDs' );
+$registry[ $posts_source ] = $owned_lists[ $posts_source ];
+$during_read = static function () use ( &$owned_lists ) { $owned_lists = array(); };
+verify_read( is_wp_error( $list->execute( $filter ) ) && count( $calls ) === $before_calls + 1, 'Ownership lost in flight: discard without retry' );
+unset( $during_read );
+$owned_lists = $owned_before;
 $grant = true;
 apply_filters( $hook, array() );
 $terms->execute( $tax );
@@ -414,7 +447,7 @@ $tax_name = 'npcink-abilities-toolkit/list-taxonomies';
 $owned = array();
 $choice_calls = array();
 foreach ( array( $type_name, $tax_name ) as $source ) {
-	$owned[ $source ] = wp_register_ability( $source, array(
+	$definition = array(
 		'label' => $source, 'description' => $source, 'category' => 'data',
 		'input_schema' => array( 'type' => 'object' ), 'output_schema' => array( 'type' => 'object' ),
 		'meta' => array( 'annotations' => array( 'readonly' => true, 'destructive' => false ) ),
@@ -426,7 +459,11 @@ foreach ( array( $type_name, $tax_name ) as $source ) {
 			if ( 'page' === ( $input['object_type'] ?? '' ) ) { return array( 'total' => 0, 'items' => array() ); }
 			return array( 'total' => 1, 'items' => array( array( 'public' => true, 'post_type' => 'book', 'taxonomy' => 'genre', 'object_types' => array( 'post' ), 'label' => 'PRIVATE' ) ) );
 		},
-	) );
+	);
+	// Exercise one legacy source alongside a modern source in the same selector.
+	$owned[ $source ] = ! $fixtures && $source === $type_name
+		? ( $registry[ $source ] = new Legacy_Ability( $source, $definition ) )
+		: wp_register_ability( $source, $definition );
 }
 $identifier_pilot = new Workspace_Readonly( static fn( $name, $object ) => ( $owned[ $name ] ?? null ) === $object );
 $identifier_pilot->boot();
