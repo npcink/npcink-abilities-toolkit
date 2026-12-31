@@ -283,7 +283,8 @@ final class Smart_Ask_Projection {
 		);
 	}
 
-	private static function visible( int $id ): bool {
+	/** @internal Post or page visibility only; not authorization for delivery. */
+	public static function visible( int $id ): bool {
 		$post = $id > 0 ? get_post( $id ) : null;
 		return $post && in_array( $post->post_type, array( 'post', 'page' ), true ) && 'publish' === $post->post_status && '' === $post->post_password && is_post_publicly_viewable( $post ) && current_user_can( 'read_post', $id ) && current_user_can( 'edit_post', $id );
 	}
