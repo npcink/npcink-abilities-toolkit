@@ -18,6 +18,7 @@ function check( $ok ) {
 }
 function get_posts( $args ) {
 	++$GLOBALS['queries'];
+	if ( str_starts_with( $args['s'], 'C:' ) ) { check( 'C:\Temp' === stripslashes( $args['s'] ) ); }
 	check( false === $args['cache_results'] && $args['sentence'] && 'post' === $args['post_type'] && 'publish' === $args['post_status'] && false === $args['has_password'] && 6 === $args['numberposts'] );
 	if ( 'error' === $args['s'] && empty( $GLOBALS['retry'] ) ) { $GLOBALS['wpdb']->last_error = 'failed'; return array(); }
 	if ( 'malformed' === $args['s'] ) { return array( 1 ); }
@@ -31,7 +32,20 @@ function get_current_user_id() { return 7; }
 function is_post_publicly_viewable( $post ) { return true; }
 function get_permalink( $post ) { return '/post/' . $post->ID; }
 
-$wpdb = (object) array( 'last_error' => '' );
+$wpdb = new class {
+	public $posts = 'wp_posts', $last_error = '', $checks = 0, $ids, $database, $fail = false;
+	public function prepare( $sql, ...$ids ) {
+		check( count( $ids ) <= 5 && count( $ids ) === substr_count( $sql, '%d' ) );
+		$this->ids = $ids;
+		return $sql;
+	}
+	public function get_results( $sql ) {
+		++$this->checks;
+		check( str_contains( $sql, "AND post_type = 'post' AND post_status = 'publish' AND post_password = ''" ) );
+		if ( $this->fail ) { $this->last_error = 'failed'; return array(); }
+		return array_filter( $this->database ?? $GLOBALS['posts'], fn( $p ) => in_array( $p->ID, $this->ids, true ) && '' === $p->post_password && 'publish' === $p->post_status && 'post' === $p->post_type );
+	}
+};
 $posts = array( 1 => (object) array( 'ID' => 1, 'post_status' => 'publish', 'post_type' => 'post', 'post_password' => '', 'post_title' => 'Title', 'post_modified_gmt' => 'now' ) );
 $queries = $reads = 0;
 $active = false;
@@ -58,7 +72,9 @@ check( array( 'rows' => array(), 'partial' => true ) === $reader->search( 'offli
 foreach ( range( 2, 6 ) as $id ) { $posts[ $id ] = clone $posts[1]; $posts[ $id ]->ID = $id; }
 check( 'knowledge_denied' === $reader->search( 'late', $grant )->get_error_code() && 3 === $reads );
 $active = true;
+$before = $wpdb->checks;
 $result = ( new Public_Article_Search() )->search( 'many', $grant );
+check( $before + 1 === $wpdb->checks && range( 1, 5 ) === $wpdb->ids );
 check( $result['partial'] && 5 === count( $result['rows'] ) && 8 === $reads );
 echo "Bounded local search, cache, error and revocation passed.\n";
 check( 'keyword_unavailable' === $reader->search( 'malformed', $grant )->get_error_code() );
@@ -87,3 +103,12 @@ class_alias( Literal_Query::class, 'WP_Query' );
 $posts[1]->post_password = '';
 check( 'Anonymous -foo' === ( new Public_Article_Search() )->search( '-foo', $grant )['rows'][1]['match'] );
 check( empty( $GLOBALS['npcink_abilities_toolkit_unit_filters']['post_search_columns'] ) && empty( $GLOBALS['npcink_abilities_toolkit_unit_filters']['wp_query_search_exclusion_prefix'] ) );
+
+check( 'Anonymous C:\Temp' === ( new Public_Article_Search() )->search( 'C:\Temp', $grant )['rows'][1]['match'] );
+foreach ( array( 'post_password' => 'locked', 'post_status' => 'private', 'post_type' => 'page', 'post_title' => 'new', 'post_modified_gmt' => 'later' ) as $field => $value ) {
+	$wpdb->database = array( 1 => clone $posts[1] );
+	$wpdb->database[1]->$field = $value;
+	check( array( 'rows' => array(), 'partial' => true ) === ( new Public_Article_Search() )->search( 'title', $grant ) );
+}
+$wpdb->fail = true;
+check( 'keyword_unavailable' === ( new Public_Article_Search() )->search( 'test', $grant )->get_error_code() );

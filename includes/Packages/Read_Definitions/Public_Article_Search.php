@@ -117,7 +117,7 @@ final class Public_Article_Search {
 		}
 		global $wpdb;
 		$args = array(
-			's'                      => $query,
+			's'                      => addslashes( $query ), // Core strips one layer in parse_search().
 			'cache_results'          => false,
 			'sentence'               => true,
 			'post_type'              => 'post',
@@ -179,6 +179,30 @@ final class Public_Article_Search {
 			if ( ! $current || $versions[ $id ] !== array( $current->post_modified_gmt, $current->post_title ) ) {
 				unset( $rows[ $id ] );
 				$partial = true;
+			}
+		}
+		// A concurrent edit need not invalidate this request's object cache.
+		if ( $rows ) {
+			$ids = array_keys( $rows );
+			$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$fresh = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT ID, post_modified_gmt, post_title FROM $wpdb->posts WHERE ID IN ($in) AND post_type = 'post' AND post_status = 'publish' AND post_password = ''",
+					...$ids
+				)
+			);
+			if ( $wpdb->last_error || ! is_array( $fresh ) ) {
+				return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
+			}
+			$verified = array();
+			foreach ( $fresh as $record ) {
+				$verified[ (int) $record->ID ] = array( $record->post_modified_gmt, $record->post_title );
+			}
+			foreach ( $ids as $id ) {
+				if ( ( $verified[ $id ] ?? null ) !== $versions[ $id ] ) {
+					unset( $rows[ $id ] );
+					$partial = true;
+				}
 			}
 		}
 		if ( ! self::authorized( $grant ) ) {
