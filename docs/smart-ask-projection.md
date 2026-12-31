@@ -119,3 +119,7 @@
 基线 Toolkit `a66114f`、Toolbox `f980162b`。原 `Daily_Article_Access::search()` 既按入口核对授权，又查询 WordPress 和筛选公开片段。通用 `search-posts` 可按多状态分页，不能当成对外的公开片段。按 Toolbox 公开文章搜索迁移记录（`5f381832`），仅将本地连续短语查询、对象复核和请求内片段复用移至 Toolkit `Packages/Read_Definitions/Public_Article_Search.php`。复用 `Smart_Ask_Projection::public_match()`，不注册新 Ability、复制索引或授权。原工具名、WordPress 权限、外发范围、站点限额、编辑器和 Cloud 检索不变；入口传入实时授权检查，Toolkit 不保存许可、不管理配额。
 
 先升级 Toolkit，再升级 Toolbox。缺查询实现时新消费者不执行本地或混合查询，不用付费查询替代。两仓需核对正常、空、失败、截断、撤权、旧版本和相同请求的调用次数；停用受影响入口后先回退消费者再回退提供方，不恢复已撤销授权。此阶段不代表已实现无 Toolbox 的官方 MCP 注册或授权管理。
+
+### 最近文章审阅样本（迁移前）
+
+Toolbox `b4fb9f86` 的 `Provider_Taxonomy_Tag_Service` 和 `Provider_Internal_Link_Review_Service` 各自查询最近发布的文章，未排除密码，可能在 `run_hosted_ai_site_helper` 中使用其标题或摘录。查询错误也可能按空样本继续。Toolkit `dc505e2` 的 `list-posts` 每页最多 50 条，不能等价替换一次最多 150 条的审阅窗口；500 条统计窗用途不同。计划由 Toolkit 在 PHP 内复用原可见性检查和一次原生查询，Toolbox 保留稀疏判定、预览、外发授权与回执。无新公开工具、不恢复隐藏入口。先升级 Toolkit；缺依赖、查错或撤权不交付。验证密码、权限、空集、失败及两种传输次数。发生范围漂移时停用相关审阅，先核实在途再回退消费者和提供方，不重投旧请求。
