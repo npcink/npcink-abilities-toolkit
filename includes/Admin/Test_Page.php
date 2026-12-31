@@ -69,6 +69,7 @@ final class Test_Page {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_npcink_abilities_toolkit_readonly_check', array( $this, 'run_readonly_check' ) );
 		Read_Only_Mode::boot();
+		add_action( 'admin_init', array( Article_Search_Access::class, 'register' ) );
 		( new Welcome_Notice() )->boot();
 	}
 
@@ -179,6 +180,7 @@ final class Test_Page {
 			$this->render_status_attention( $this->get_environment_status(), $registered );
 			$this->render_save_notice( $this->get_admin_query_arg( 'atk_saved' ) );
 			Read_Only_Mode::render();
+			Article_Search_Access::render();
 			$this->render_ability_catalog( $registered );
 			$this->render_developer_info( $registered );
 			?>

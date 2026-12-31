@@ -1,11 +1,12 @@
 <?php
-/** Bounded WordPress phrase search. The caller owns consent and rate limiting. */
+/** Bounded WordPress phrase search. The host must verify consent and reserve once before querying. */
 namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
 
 defined( 'ABSPATH' ) || exit;
 
 /** One instance per request or MCP execution. Never reuse a grant. */
 final class Public_Article_Search {
+	private const RATE = 'npcink_toolbox_public_article_rate';
 	private array $fragments = array();
 
 	/** @internal Ordered local candidates only. No authority to export post fields. */
@@ -140,5 +141,71 @@ final class Public_Article_Search {
 			return new \WP_Error( 'knowledge_denied', 'Access revoked.' );
 		}
 		return array( 'rows' => $rows, 'partial' => $partial );
+	}
+
+	/** One non-autoloaded counter shared by all workers and both destinations. */
+	public static function reserve(): bool {
+		global $wpdb;
+		if ( false === get_option( self::RATE ) ) {
+			// Another worker may already have reserved a slot after our cached miss.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- never overwrite a concurrent reservation.
+			$created = $wpdb->query(
+				$wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, '0', 'no')", self::RATE )
+			);
+			if ( false === $created ) {
+				return false;
+			}
+			wp_cache_delete( 'notoptions', 'options' );
+		}
+		$base = intdiv( time(), 60 ) * 100;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- conditional atomic increment; cached value only used to check existence.
+		return 1 === $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE $wpdb->options SET option_value = GREATEST(CAST(option_value AS UNSIGNED), %d) + 1 WHERE option_name = %s AND CAST(option_value AS UNSIGNED) < %d",
+				$base,
+				self::RATE,
+				$base + 10
+			)
+		);
+	}
+
+	/** Shared by local-only clients. The pilot's semantic results have a different shape. */
+	public static function local_search_schema(): array {
+		return array(
+			'type'       => 'object',
+			'required'   => array( 'results', 'partial', 'semantic', 'degraded' ),
+			'properties' => array(
+				'results'  => array(
+					'type'        => 'array',
+					'description' => '仅为当前授权范围内的候选。没有匹配不代表全站没有。',
+					'maxItems'    => 5,
+					'items'       => array(
+						'type'       => 'object',
+						'required'   => array( 'id', 'title', 'link' ),
+						'properties' => array(
+							'id'    => array( 'type' => 'integer' ),
+							'title' => array( 'type' => 'string' ),
+							'link'  => array( 'type' => 'string' ),
+							'match' => array(
+								'type'        => 'string',
+								'description' => '匿名访问可见的正文片段，不是全文。仅标题命中时可能没有此字段。',
+							),
+						),
+					),
+				),
+				'partial'  => array(
+					'type'        => 'boolean',
+					'description' => 'true 表示已知截断或片段读取不全，即使候选为空也不能判断为未命中。',
+				),
+				'semantic' => array(
+					'type' => 'string',
+					'enum' => array( 'not_requested' ),
+				),
+				'degraded' => array(
+					'type' => 'boolean',
+					'enum' => array( false ),
+				),
+			),
+		);
 	}
 }

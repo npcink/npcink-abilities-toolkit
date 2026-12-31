@@ -131,3 +131,9 @@ Toolbox `b4fb9f86` 的 `Provider_Taxonomy_Tag_Service` 和 `Provider_Internal_Li
 Toolkit `f3e374b` 提供本地查询，Toolbox `1019365f` 的 `Daily_Article_Access` 同时负责普通 MCP、Workspace 和配对试点，`Public_Article_Grants` 提供两个选择器和一个原子计数器。仅使用官方 MCP Adapter 也得安装工作流界面。用户批准将本地读取资源保护交给 Toolkit，商业配额、传输和审批不迁移。
 
 计划保持 `npcink-toolbox/search-public-articles` 与显式 `mode=keyword`，在 Toolkit 现有设置页单独授权，默认关闭，不导入旧 MCP 账号。旧 Toolbox 运行时保留旧宿主；新版只保留 Workspace 账号与开发配对，旧 MCP 授权须先撤销。沿用原计数键 `npcink_toolbox_public_article_rate`（每站每分钟十次），移交卸载责任。旧版卸载脚本仍可能删除共享键，升级前停用相关调用并撤销旧 MCP 授权，避免混用卸载程序。验证独立、新旧组合、空集、失败、撤权、计数和卸载。异常先撤销并断开连接，核实在途后先回退 Toolbox 再回退 Toolkit；不恢复旧许可，不回退语义检索或重复请求。
+
+### 独立 MCP 读取：本地候选（未发布）
+
+普通站点由“AI 能力集”中的 `Article_Search_Access` 管理一个本站账号，`Article_Search_Mcp` 按需注册，默认目录不增加工具。仅 MCP Adapter 执行入口可提交一次匹配当前站点、账号和参数的请求，不开放直接 REST。工具描述可能被客户端发现，发现不授予执行权。每次执行前和交付前复核；本地查询使用同一 `Public_Article_Search`，无 Cloud 调用、商业计费、文章写入或异步回执。匿名片段仍依赖本站可用的公开响应，客户端模型可能收费。Workspace 继续由 Toolbox 授权。先撤销旧许可、升级 Toolkit 再升级 Toolbox，最后显式选人；旧 Toolbox 或配对试点在场时不接管。停用不是撤销；切换宿主前先关闭原授权并断开长连接。新版 Toolbox 卸载不清理 Toolkit 的授权和计数，卸载 Toolkit 清理这两项，不代替撤销 Workspace。
+
+`tests/article-search-mcp.php` 在 WordPress 替身中启动插件，覆盖默认关闭、管理员表单、同名冲突、执行绑定、撤权、错误与空集。模拟十次预留后第十一次被拒，未再查文章。设置 `NPCINK_TEST_MCP_ROOT` 指向解压的官方 MCP Adapter 0.7.4，实载发现、权限和执行类通过，无 Toolbox、Governance Core 或 Addon。跨仓模拟同站 Workspace 一次与 MCP 六次用完剩余七次。两仓卸载脚本离线通过。未验证真实 WordPress 设置保存、并发数据库、外部客户端及生产，不据此放开试点。

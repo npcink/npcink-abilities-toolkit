@@ -170,6 +170,9 @@ final class Plugin {
 		}
 		if ( $this->is_package_enabled( 'admin_test_page' ) ) {
 			$this->test_page()->boot();
+			if ( $this->is_package_enabled( 'core_read' ) ) {
+				add_action( 'wp_abilities_api_init', array( Integration\Article_Search_Mcp::class, 'register' ), 95 );
+			}
 			if ( function_exists( 'add_filter' ) && function_exists( 'plugin_basename' ) && defined( 'NPCINK_ABILITIES_TOOLKIT_FILE' ) ) {
 				add_filter( 'plugin_action_links_' . plugin_basename( (string) constant( 'NPCINK_ABILITIES_TOOLKIT_FILE' ) ), array( $this, 'filter_plugin_action_links' ) );
 			}
@@ -314,10 +317,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Checks whether a built-in package should boot.
-	 *
-	 * Supported package slugs are core_read, core_write, core_destructive,
-	 * core_comment, npcink_catalog_bridge, admin_test_page, and read_cache_hooks.
+	 * Checks whether a package from Registration_Profile::defaults() should boot.
 	 *
 	 * @param string $package Package slug.
 	 * @return bool

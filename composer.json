@@ -106,6 +106,7 @@
       "@php tests/workspace-readonly-pilot.php",
       "@php tests/smart-ask.php",
       "@php tests/public-article-search.php",
+      "@php tests/article-search-mcp.php",
       "@php tests/recent-article-ids.php",
       "@php tests/media-inventory-cursor.php",
       "@test:temporary-media-backup",
