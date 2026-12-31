@@ -24,6 +24,8 @@ function npcink_abilities_toolkit_uninstall_current_site() {
 	delete_option( 'npcink_abilities_toolkit_catalog_observability_state' );
 	delete_option( 'npcink_abilities_toolkit_read_cache_version' );
 	delete_option( 'npcink_abilities_toolkit_read_only_mode' );
+	delete_option( 'npcink_abilities_toolkit_article_mcp' );
+	delete_option( 'npcink_toolbox_public_article_rate' );
 	delete_option( 'npcink_abilities_toolkit_media_backup_cleanup_cursor' );
 	delete_option( 'npcink_abilities_toolkit_media_backup_manual_cleanup_cursor' );
 	npcink_abilities_toolkit_uninstall_admin_user_meta();

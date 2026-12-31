@@ -835,17 +835,9 @@ trait Media_Read_Methods {
 
 		$mime_type = sanitize_text_field( (string) ( $input['mime_type'] ?? '' ) );
 		$search = sanitize_text_field( (string) ( $input['search'] ?? '' ) );
-		$attachment_ids = array_slice(
-			array_values(
-				array_unique(
-					array_filter(
-						array_map( array( $this, 'absint_value' ), is_array( $input['attachment_ids'] ?? null ) ? $input['attachment_ids'] : array() )
-					)
-				)
-			),
-			0,
-			20
-		);
+		$requested = is_array( $input['attachment_ids'] ?? null ) ? $input['attachment_ids'] : array();
+		$ids = array_map( array( $this, 'absint_value' ), $requested );
+		$attachment_ids = array_slice( array_unique( array_filter( $ids ) ), 0, 20 );
 		$per_page = max( 1, min( 100, $this->absint_value( $input['per_page'] ?? 50 ) ) );
 		$page = max( 1, $this->absint_value( $input['page'] ?? 1 ) );
 		$stable_order = sanitize_key( (string) ( $input['stable_order'] ?? 'date_desc' ) );
@@ -853,6 +845,9 @@ trait Media_Read_Methods {
 			$stable_order = 'date_desc';
 		}
 		$query_result = $this->query_media_inventory( $mime_type, $search, $per_page, $page, $attachment_ids, $stable_order );
+		if ( ! empty( $query_result['query_failed'] ) ) {
+			return new \WP_Error( 'npcink_media_window_unavailable', 'Media inventory unavailable.', array( 'status' => 503 ) );
+		}
 		$attachment_ids = is_array( $query_result['attachment_ids'] ?? null ) ? $query_result['attachment_ids'] : array();
 		$items = array();
 		$issue_counts = array();
@@ -3942,6 +3937,7 @@ trait Media_Read_Methods {
 			$args['s'] = $search;
 		}
 		if ( ! empty( $attachment_ids ) ) {
+			$args['cache_results']  = false;
 			$args['post__in']       = array_values( array_map( array( $this, 'absint_value' ), $attachment_ids ) );
 			$args['orderby']        = 'post__in';
 			$args['posts_per_page'] = min( 20, count( $args['post__in'] ) );
@@ -3949,8 +3945,10 @@ trait Media_Read_Methods {
 		}
 
 		if ( class_exists( '\WP_Query' ) ) {
+			global $wpdb;
 			$query = new \WP_Query( $args );
 			return array(
+				'query_failed'   => ! empty( $wpdb->last_error ) || ! is_array( $query->posts ?? null ),
 				'attachment_ids' => is_array( $query->posts ?? null ) ? array_values( array_map( array( $this, 'absint_value' ), $query->posts ) ) : array(),
 				'total'          => (int) ( $query->found_posts ),
 			);

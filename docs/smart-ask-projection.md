@@ -113,3 +113,39 @@
 接续上面的定义整理。`Workspace_Readonly` 从同一份 `PUBLIC_IDENTIFIERS` 生成一个 `npcink-workspace/public-identifiers` 工具，最多 20 个单字段布尔或枚举选项。选择只查本轮允许的映射，不能传任意能力名或额外参数。只接受本插件注册器持有的只读来源对象。原来源和 Smart Ask 继续使用，不另建查询、索引或持久回执。
 
 仅 development、原试点开启、管理员且宿主过滤器 `npcink_workspace_identifiers_allowed` 明确返回 true 时可用。第二参数 false 表示声明，true 表示读取或验证出站，宿主须独立核准站点、连接和用途，并在读取时确认本轮已选用批准的模型。默认无授权。选择绑定用户和站点；执行前后、发送前复核来源和权限，新一轮清空回执。`tests/workspace-readonly-pilot.php` 覆盖跨站、跨用户、替换、撤权、越界、确认空和读取失败；范围不足看 `truncated` 或声明范围，不能推断全站不存在。回退先撤宿主授权，再撤包装及注册对象跟踪，不影响源能力。
+
+## 公开文章短语检索：迁移前边界
+
+基线 Toolkit `a66114f`、Toolbox `f980162b`。原 `Daily_Article_Access::search()` 既按入口核对授权，又查询 WordPress 和筛选公开片段。通用 `search-posts` 可按多状态分页，不能当成对外的公开片段。按 Toolbox 公开文章搜索迁移记录（`5f381832`），仅将本地连续短语查询、对象复核和请求内片段复用移至 Toolkit `Packages/Read_Definitions/Public_Article_Search.php`。复用 `Smart_Ask_Projection::public_match()`，不注册新 Ability、复制索引或授权。原工具名、WordPress 权限、外发范围、站点限额、编辑器和 Cloud 检索不变；入口传入实时授权检查，Toolkit 不保存许可、不管理配额。
+
+先升级 Toolkit，再升级 Toolbox。缺查询实现时新消费者不执行本地或混合查询，不用付费查询替代。两仓需核对正常、空、失败、截断、撤权、旧版本和相同请求的调用次数；停用受影响入口后先回退消费者再回退提供方，不恢复已撤销授权。此阶段不代表已实现无 Toolbox 的官方 MCP 注册或授权管理。
+
+### 最近文章审阅样本（迁移前）
+
+Toolbox `b4fb9f86` 的 `Provider_Taxonomy_Tag_Service` 和 `Provider_Internal_Link_Review_Service` 各自查询最近发布的文章，未排除密码，可能在 `run_hosted_ai_site_helper` 中使用其标题或摘录。查询错误也可能按空样本继续。Toolkit `dc505e2` 的 `list-posts` 每页最多 50 条，不能等价替换一次最多 150 条的审阅窗口；500 条统计窗用途不同。计划由 Toolkit 在 PHP 内复用原可见性检查和一次原生查询，Toolbox 保留稀疏判定、预览、外发授权与回执。无新公开工具、不恢复隐藏入口。先升级 Toolkit；缺依赖、查错或撤权不交付。验证密码、权限、空集、失败及两种传输次数。发生范围漂移时停用相关审阅，先核实在途再回退消费者和提供方，不重投旧请求。
+
+本地候选：`Public_Article_Search::recent_ids()` 查询一次 ID 窗口，复用 `Smart_Ask_Projection::visible_posts()` 逐篇复核，不返回正文、不新增 Ability 或默认 MCP 暴露。`tests/recent-article-ids.php` 验证越界、无权、异常、有效空集、密码、重复和正常样本。Toolbox 在传输前重新检查所选 ID。窗口查询次数不等于数据库总请求数，未实测冷缓存开销。
+
+### 独立 MCP 读取迁移前记录
+
+Toolkit `f3e374b` 提供本地查询，Toolbox `1019365f` 的 `Daily_Article_Access` 同时负责普通 MCP、Workspace 和配对试点，`Public_Article_Grants` 提供两个选择器和一个原子计数器。仅使用官方 MCP Adapter 也得安装工作流界面。用户批准将本地读取资源保护交给 Toolkit，商业配额、传输和审批不迁移。
+
+计划保持 `npcink-toolbox/search-public-articles` 与显式 `mode=keyword`，在 Toolkit 现有设置页单独授权，默认关闭，不导入旧 MCP 账号。旧 Toolbox 运行时保留旧宿主；新版只保留 Workspace 账号与开发配对，旧 MCP 授权须先撤销。沿用原计数键 `npcink_toolbox_public_article_rate`（每站每分钟十次），移交卸载责任。旧版卸载脚本仍可能删除共享键，升级前停用相关调用并撤销旧 MCP 授权，避免混用卸载程序。验证独立、新旧组合、空集、失败、撤权、计数和卸载。异常先撤销并断开连接，核实在途后先回退 Toolbox 再回退 Toolkit；不恢复旧许可，不回退语义检索或重复请求。
+
+### 独立 MCP 读取：本地候选（未发布）
+
+普通站点由“AI 能力集”中的 `Article_Search_Access` 管理一个本站账号，`Article_Search_Mcp` 按需注册，默认目录不增加工具。仅 MCP Adapter 执行入口可提交一次匹配当前站点、账号和参数的请求，不开放直接 REST。工具描述可能被客户端发现，发现不授予执行权。每次执行前和交付前复核；本地查询使用同一 `Public_Article_Search`，无 Cloud 调用、商业计费、文章写入或异步回执。匿名片段仍依赖本站可用的公开响应，客户端模型可能收费。Workspace 继续由 Toolbox 授权。先撤销旧许可、升级 Toolkit 再升级 Toolbox，最后显式选人；旧 Toolbox 或配对试点在场时不接管。停用不是撤销；切换宿主前先关闭原授权并断开长连接。新版 Toolbox 卸载不清理 Toolkit 的授权和计数，卸载 Toolkit 清理这两项，不代替撤销 Workspace。
+
+`tests/article-search-mcp.php` 在 WordPress 替身中启动插件，覆盖默认关闭、管理员表单、同名冲突、执行绑定、撤权、错误与空集。模拟十次预留后第十一次被拒，未再查文章。设置 `NPCINK_TEST_MCP_ROOT` 指向解压的官方 MCP Adapter 0.7.4，实载发现、权限和执行类通过，无 Toolbox、Governance Core 或 Addon。跨仓模拟同站 Workspace 一次与 MCP 六次用完剩余七次。两仓卸载脚本离线通过。未验证真实 WordPress 设置保存、并发数据库、外部客户端及生产，不据此放开试点。
+
+### 119 独立预览验收（2026-12-31，未发布）
+
+Toolkit `011f002`、WordPress 7.2、MySQL、官方 MCP Adapter 0.7.4。首次挂载官方插件目录不符合共存检查，未安装即回收；重新按模板只读挂载候选插件，官方依赖置于会话 WordPress 临时文件系统。未接常驻站、Cloud、治理插件或真实模型。以下结果取代上段对应的未验项。
+
+- 初始仅启用 Toolkit 和 Adapter，未授权时未注册。PC 浏览器登录合成管理员，设置从关闭保存为指定账号。MCP TypeScript SDK 1.32.3 通过实际 WP-CLI stdio 发现并执行。同词四篇合成文章只返回公开无密码的 ID 4，不含私密、草稿或密码文章。省略模式和 hybrid 拒绝；不存在的词为空且 `partial=false`。数据库共计两次。后台关闭后原连接下一次返回 `Permission denied`。
+- 加装 Toolbox `4dfd8263` 和官方 AI 1.6.0，分别保存账号。官方回合上下文内一次查询后，三个独立 MCP 客户端各发四次，九次成功、三次限流，数据库同分钟计数十。关闭 Workspace 后 MCP 可读。停用、执行 Toolbox 卸载钩子后仍可读；撤销 MCP 后重启 Toolbox 未恢复授权。Toolkit 卸载后两项键均不存在。只读挂载用 `--skip-delete`，未验证插件文件删除。
+- **正文片段仍未验通**：同一公开 REST 内容由匿名浏览器读取为 200，WordPress 容器访问本站预览域名和端口则 cURL 7（入口只在客户端设备监听）。两入口均返回标题、链接、`partial=true`，没有 `match`。不是未命中，不得以登录态正文替代。仅在 WordPress 能直接匿名回访本站的隔离环境补验片段。不代表对话模型自主选工具或生产验收。临时入口、容器、项目网络与私有材料已回收。
+
+**同日补验，取代上述片段待验结论。** 另建独立 119 WordPress 7.2，使用 `37bf1ee`，仅启用 Toolkit 和 MCP Adapter 0.7.4。在预览入口完成浏览器授权后，仅把合成站的 home 与 siteurl 同时切换至容器内自身 HTTP 原点。匿名 REST 返回 200，未修改 HTTP 防护、读取实现或响应。SDK 经 stdio 搜索仅正文包含的短语，四篇同词文章只返回无密码的公开文章（ID 5）及其正确 `match`，`partial=false`，未返回私密、密码或草稿文章。这证明可回访站点的正文读取，不代表外部客户端可以打开该容器内部链接。原预览域名不可回访时仍应按不完整处理。
+
+**复审修正。** 只在传给 WordPress 搜索时补一层转义，片段、标题仍匹配原始短语。匿名回访后保留逐篇能力检查，并对拟交付的 1–5 个 ID 一次查库核对公开状态、密码、版本和标题，不依赖同请求的旧对象缓存。已变化的行不返回，标记不完整；核对失败返回 `keyword_unavailable`，不能当成零命中。无拟交付行不增加查询，不重复计次。离线回归覆盖数据库与对象缓存不一致、批量次数、查询失败和反斜杠。这是交付前的状态检查，不是跨请求事务锁。

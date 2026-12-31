@@ -5354,3 +5354,27 @@ msgstr "详情"
 #: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php
 msgid "The post list could not be retrieved."
 msgstr "暂时无法获取文章列表。"
+
+#: includes/Admin/Article_Search_Access.php:51
+msgid "Public article search via MCP Adapter"
+msgstr "通过 MCP Adapter 搜索公开文章"
+
+#: includes/Admin/Article_Search_Access.php:54
+msgid "Toolbox currently owns search. Saving here only revokes the inactive Toolkit grant."
+msgstr "当前由 Toolbox 管理搜索。在此保存只会撤销暂未生效的 Toolkit 授权。"
+
+#: includes/Admin/Article_Search_Access.php:62
+msgid "Choose one account to search public posts it can edit. Titles, links and excerpts may reach the client, its models and history. Local search does not call Cloud. Client models may charge fees. Select Off to revoke future access. The site shares 10 local searches per minute. Reconnect MCP after saving."
+msgstr "选择一个账号，仅搜索该账号可编辑的公开文章。标题、链接和片段可能进入客户端、模型和历史记录。本地搜索不调用 Cloud，客户端模型可能收费。选择关闭可撤销后续访问。全站每分钟共享 10 次本地搜索。保存后请重新连接 MCP。"
+
+#: includes/Admin/Article_Search_Access.php:64
+msgid "Save search access"
+msgstr "保存搜索授权"
+
+#: includes/Integration/Article_Search_Mcp.php:22
+msgid "Search public articles"
+msgstr "搜索公开文章"
+
+#: includes/Integration/Article_Search_Mcp.php:23
+msgid "Use mode=keyword for a local phrase search of editable public posts. At most five candidates. Optional match is an anonymous excerpt. Partial or empty results do not establish site-wide absence. No Cloud search."
+msgstr "指定 mode=keyword，按连续短语查本站当前账号可编辑的公开文章。最多五篇候选，match 是匿名可见的正文片段。结果不全或为空不代表全站没有。不调用 Cloud。"

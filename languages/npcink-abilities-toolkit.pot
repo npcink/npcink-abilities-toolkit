@@ -4711,3 +4711,27 @@ msgstr ""
 #: includes/Packages/Read_Traits/Post_Primitives_Read_Methods.php
 msgid "The post list could not be retrieved."
 msgstr ""
+
+#: includes/Admin/Article_Search_Access.php:51
+msgid "Public article search via MCP Adapter"
+msgstr ""
+
+#: includes/Admin/Article_Search_Access.php:54
+msgid "Toolbox currently owns search. Saving here only revokes the inactive Toolkit grant."
+msgstr ""
+
+#: includes/Admin/Article_Search_Access.php:62
+msgid "Choose one account to search public posts it can edit. Titles, links and excerpts may reach the client, its models and history. Local search does not call Cloud. Client models may charge fees. Select Off to revoke future access. The site shares 10 local searches per minute. Reconnect MCP after saving."
+msgstr ""
+
+#: includes/Admin/Article_Search_Access.php:64
+msgid "Save search access"
+msgstr ""
+
+#: includes/Integration/Article_Search_Mcp.php:22
+msgid "Search public articles"
+msgstr ""
+
+#: includes/Integration/Article_Search_Mcp.php:23
+msgid "Use mode=keyword for a local phrase search of editable public posts. At most five candidates. Optional match is an anonymous excerpt. Partial or empty results do not establish site-wide absence. No Cloud search."
+msgstr ""
