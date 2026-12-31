@@ -113,3 +113,9 @@
 接续上面的定义整理。`Workspace_Readonly` 从同一份 `PUBLIC_IDENTIFIERS` 生成一个 `npcink-workspace/public-identifiers` 工具，最多 20 个单字段布尔或枚举选项。选择只查本轮允许的映射，不能传任意能力名或额外参数。只接受本插件注册器持有的只读来源对象。原来源和 Smart Ask 继续使用，不另建查询、索引或持久回执。
 
 仅 development、原试点开启、管理员且宿主过滤器 `npcink_workspace_identifiers_allowed` 明确返回 true 时可用。第二参数 false 表示声明，true 表示读取或验证出站，宿主须独立核准站点、连接和用途，并在读取时确认本轮已选用批准的模型。默认无授权。选择绑定用户和站点；执行前后、发送前复核来源和权限，新一轮清空回执。`tests/workspace-readonly-pilot.php` 覆盖跨站、跨用户、替换、撤权、越界、确认空和读取失败；范围不足看 `truncated` 或声明范围，不能推断全站不存在。回退先撤宿主授权，再撤包装及注册对象跟踪，不影响源能力。
+
+## 公开文章短语检索：迁移前边界
+
+基线 Toolkit `a66114f`、Toolbox `f980162b`。原 `Daily_Article_Access::search()` 既按入口核对授权，又查询 WordPress 和筛选公开片段。通用 `search-posts` 可按多状态分页，不能当成对外的公开片段。按 Toolbox 公开文章搜索迁移记录（`5f381832`），仅将本地连续短语查询、对象复核和请求内片段复用移至 Toolkit `Packages/Read_Definitions/Public_Article_Search.php`。复用 `Smart_Ask_Projection::public_match()`，不注册新 Ability、复制索引或授权。原工具名、WordPress 权限、外发范围、站点限额、编辑器和 Cloud 检索不变；入口传入实时授权检查，Toolkit 不保存许可、不管理配额。
+
+先升级 Toolkit，再升级 Toolbox。缺查询实现时新消费者不执行本地或混合查询，不用付费查询替代。两仓需核对正常、空、失败、截断、撤权、旧版本和相同请求的调用次数；停用受影响入口后先回退消费者再回退提供方，不恢复已撤销授权。此阶段不代表已实现无 Toolbox 的官方 MCP 注册或授权管理。
