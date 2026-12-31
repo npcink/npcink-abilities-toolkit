@@ -70,7 +70,7 @@ echo "Public content sample passed.\n";
 
 // Local-only inventory shares visibility and database checks, not excerpt budgets.
 class WP_Post extends stdClass {}
-function wp_count_posts( $type ) { return (object) array( 'publish' => 9, 'private' => 2 ); }
+function wp_count_posts( $type ) { return $GLOBALS['inventory_counts'] ?? (object) array( 'publish' => 9, 'private' => 2 ); }
 function inventory_denied( $operation ) {
 	try { $operation(); } catch ( RuntimeException|InvalidArgumentException $e ) { return true; }
 	return false;
@@ -83,6 +83,12 @@ foreach ( $post as $key => $value ) { $page->$key = $value; }
 $GLOBALS['npcink_abilities_toolkit_unit_style_posts'] = array( 8 => $page );
 $inventory = new Npcink_Abilities_Toolkit\Packages\Read_Definitions\Public_Post_Inventory();
 expect_sample( 2 === $inventory->counts()['page']['private'] );
+foreach ( array( false, (object) array( 'draft' => null ), (object) array( 'private' => 'unknown' ), (object) array( 'future' => -1 ) ) as $inventory_counts ) {
+	expect_sample( inventory_denied( fn() => $inventory->counts() ) );
+}
+$inventory_counts = (object) array( 'publish' => '0' );
+expect_sample( 0 === $inventory->counts()['post']['publish'] );
+unset( $inventory_counts );
 expect_sample( array() === $inventory->selected( array() ) );
 expect_sample( inventory_denied( fn() => $inventory->selected( range( 1, 121 ) ) ) );
 $page->post_date = '2020-02-01';
@@ -95,6 +101,12 @@ expect_sample( array( $page ) === $inventory->selected( array( 8 ) ) );
 expect_sample( '2020' === $inventory->publication_year( 8 ) );
 $wpdb->record = clone $page;
 $inventory->verify();
+$wpdb->record->post_date = '2025-01-01';
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
+$page->post_date = $wpdb->record->post_date;
+expect_sample( inventory_denied( fn() => $inventory->oldest_modified( 50 ) ) );
+expect_sample( inventory_denied( fn() => $inventory->publication_year( 8 ) ) );
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
 $wpdb->record = null;
 expect_sample( inventory_denied( fn() => $inventory->verify() ) );
 $wpdb->last_error = 'failed';

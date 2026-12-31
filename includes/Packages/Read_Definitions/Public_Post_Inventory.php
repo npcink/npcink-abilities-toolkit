@@ -37,8 +37,15 @@ final class Public_Post_Inventory {
 			$this->check_access();
 			$counts = wp_count_posts( $type );
 			$this->check_query();
+			if ( ! is_object( $counts ) ) {
+				throw new \RuntimeException( 'Invalid post counts.' );
+			}
 			foreach ( array( 'publish', 'draft', 'pending', 'private', 'future' ) as $status ) {
-				$out[ $type ][ $status ] = max( 0, (int) ( $counts->$status ?? 0 ) );
+				$value = property_exists( $counts, $status ) ? $counts->$status : 0;
+				if ( ! ( is_int( $value ) || is_string( $value ) ) || (string) (int) $value !== (string) $value || (int) $value < 0 ) {
+					throw new \RuntimeException( 'Invalid status count.' );
+				}
+				$out[ $type ][ $status ] = (int) $value;
 			}
 		}
 		return $out;
@@ -105,13 +112,21 @@ final class Public_Post_Inventory {
 				continue;
 			}
 			$items[ $id ] = $post;
-			$this->versions[ $id ] = array( $post->post_modified_gmt, $post->post_title, $post->post_type );
+			$this->remember( $post );
 			if ( count( $items ) === $limit ) {
 				break;
 			}
 		}
 		$this->check_access();
 		return array_values( $items );
+	}
+
+	private function remember( \WP_Post $post ): void {
+		$version = array( $post->post_modified_gmt, $post->post_title, $post->post_type, $post->post_date );
+		if ( isset( $this->versions[ $post->ID ] ) && $this->versions[ $post->ID ] !== $version ) {
+			throw new \RuntimeException( 'Conflicting inventory versions.' );
+		}
+		$this->versions[ $post->ID ] = $version;
 	}
 
 	/** Only the stratum endpoints need dates. Never overwrite a sampled version. */
@@ -124,7 +139,7 @@ final class Public_Post_Inventory {
 		if ( ! $post || $post->ID !== $id || ! preg_match( '/^(\d{4})/', $post->post_date, $matches ) || (int) $matches[1] < 1990 ) {
 			return '';
 		}
-		$this->versions[ $id ] ??= array( $post->post_modified_gmt, $post->post_title, $post->post_type );
+		$this->remember( $post );
 		return $matches[1];
 	}
 
