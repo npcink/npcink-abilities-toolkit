@@ -91,3 +91,9 @@ Inventory is evidence for a proposal, never an authorization or a complete
 impact assessment. Any later replacement must still bind the exact reviewed
 items and source state and verify affected references through the governed
 write/recovery path.
+
+## 本地图片清单续读（迁移前记录）
+
+Toolkit `010e06b` 的 `get-media-inventory-health` 支持页码和指定附件，不能表达 ID 下界。Toolbox `e0239b3c` 的 `Provider_Client::toolkit_media_inventory_after_id()` 先用 SQL 取下一组 ID，再调用该能力逐项复核。离线注入数据库失败、返回空数组，`after_id=32` 被误报为 `empty / has_more=false`。指定 ID 的二次查询也需区分失败和有效空集。
+
+计划只迁移本地候选读取至 Toolkit 内部 PHP 方法，保留原能力 schema、上传和逐项编辑权限，不暴露候选给模型。每批最多十项，额外一项仅判断续页。Toolbox 仍持有任务状态、重试和在途回执。验证失败、空集、翻页、撤权及缺依赖，先升级提供方再升级消费者；异常时暂停续跑，保留游标和在途回执，先回退消费者再回退提供方，不自动重投。原实现有误判风险，仅供恢复和对照。
