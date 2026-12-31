@@ -43,8 +43,13 @@ static workflow definitions, permission callbacks, risk metadata, diagnostics
 redaction, and bounded performance checks.
 
 This package does not own model routing, prompt selection, workflow runtime
-execution, final write authorization, approval storage, billing, quota, cloud
+execution, final write authorization, approval storage, billing, commercial quota, cloud
 execution, or MCP gateway policy.
+
+Approved local exception: Toolkit may bound its own WordPress reads, including
+one atomic per-site resource counter shared by local public article readers.
+Keep per-entry grants separate. No billing, provider budgets, general quota
+service, MCP authentication or transport policy belongs here.
 
 Product UI, market packaging, China-market site-owner workflows, commercial
 onboarding, and end-user toolbox experiences belong in consuming products, not
