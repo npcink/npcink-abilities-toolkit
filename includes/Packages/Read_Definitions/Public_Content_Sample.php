@@ -68,7 +68,7 @@ final class Public_Content_Sample {
 		}
 		$version = array( $post->post_modified_gmt, $post->post_title, $post->post_type );
 		$text = Smart_Ask_Projection::public_article_text( $id );
-		if ( null === $text ) {
+		if ( null === $text || ! function_exists( 'mb_substr' ) ) {
 			return self::unavailable();
 		}
 		$this->versions[ $id ] = $version;
@@ -77,8 +77,8 @@ final class Public_Content_Sample {
 			'post_type'         => $version[2],
 			'title'             => sanitize_text_field( $version[1] ),
 			'url'               => esc_url_raw( (string) get_permalink( $id ) ),
-			'excerpt'           => sanitize_textarea_field( wp_trim_words( $text, 55, '' ) ),
-			'content_excerpt'   => sanitize_textarea_field( wp_trim_words( $text, 90, '' ) ),
+			'excerpt'           => mb_substr( sanitize_textarea_field( wp_trim_words( $text, 55, '' ) ), 0, 320, 'UTF-8' ),
+			'content_excerpt'   => mb_substr( sanitize_textarea_field( wp_trim_words( $text, 90, '' ) ), 0, 540, 'UTF-8' ),
 			'word_count_approx' => str_word_count( $text ),
 			'modified_gmt'      => $version[0],
 			'published_gmt'     => $post->post_date_gmt,

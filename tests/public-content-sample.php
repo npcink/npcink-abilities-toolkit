@@ -49,6 +49,9 @@ expect_sample( 'knowledge_unavailable' === $sample->item( 8 )->get_error_code() 
 $GLOBALS['npcink_abilities_toolkit_unit_http_responses'][ rest_url( 'wp/v2/pages/8' ) ] = array( 'body' => '{"id":8,"content":{"protected":false,"rendered":"<p>Public</p>"}}' );
 $row = $sample->item( 8 );
 expect_sample( 'Public' === $row['content_excerpt'] && ! str_contains( json_encode( $row ), 'STORED' ) );
+$GLOBALS['npcink_abilities_toolkit_unit_http_responses'][ rest_url( 'wp/v2/pages/8' ) ]['body'] = json_encode( array( 'id' => 8, 'content' => array( 'protected' => false, 'rendered' => str_repeat( '文', 50000 ) . 'TAIL' ) ) );
+$long = ( new Public_Content_Sample() )->item( 8 );
+expect_sample( str_repeat( '文', 320 ) === $long['excerpt'] && str_repeat( '文', 540 ) === $long['content_excerpt'] );
 $wpdb->record = clone $post;
 expect_sample( true === $sample->verify() );
 
