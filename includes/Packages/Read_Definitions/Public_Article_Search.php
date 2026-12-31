@@ -70,6 +70,12 @@ final class Public_Article_Search {
 		return self::authorized( $grant ) && self::current( $id ) ? $this->fragments[ $key ] : null;
 	}
 
+	/** @phpstan-impure Each query replaces the database error, including queries inside hooks. */
+	private static function query_failed(): bool {
+		global $wpdb;
+		return ! empty( $wpdb->last_error );
+	}
+
 	/** WordPress filters can replace the expected post objects. */
 	private static function valid_candidates( $posts ): bool {
 		if ( ! is_array( $posts ) ) {
@@ -130,7 +136,7 @@ final class Public_Article_Search {
 			'update_post_term_cache' => false,
 		);
 		$posts = str_starts_with( $query, '-' ) ? self::literal_candidates( $args ) : get_posts( $args );
-		if ( $wpdb->last_error || ! self::valid_candidates( $posts ) ) {
+		if ( self::query_failed() || ! self::valid_candidates( $posts ) ) {
 			return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
 		}
 		if ( ! self::authorized( $grant ) ) {
@@ -191,7 +197,7 @@ final class Public_Article_Search {
 					...$ids
 				)
 			);
-			if ( $wpdb->last_error || ! is_array( $fresh ) ) {
+			if ( self::query_failed() || ! is_array( $fresh ) ) {
 				return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
 			}
 			$verified = array();
