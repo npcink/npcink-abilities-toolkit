@@ -8,6 +8,37 @@ defined( 'ABSPATH' ) || exit;
 final class Public_Article_Search {
 	private array $fragments = array();
 
+	/** @internal Ordered local candidates only. No authority to export post fields. */
+	public static function recent_ids( int $limit ): array|\WP_Error {
+		global $wpdb;
+		if ( $limit < 1 || $limit > 150 || ! current_user_can( 'edit_posts' ) ) {
+			return new \WP_Error( 'knowledge_denied', 'Access denied.', array( 'status' => 403 ) );
+		}
+		$query = new \WP_Query(
+			array(
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'has_password'        => false,
+				'posts_per_page'      => $limit,
+				'orderby'             => 'date',
+				'order'               => 'DESC',
+				'fields'              => 'ids',
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+				'cache_results'       => false,
+			)
+		);
+		$ids = $query->posts;
+		if ( ! empty( $wpdb->last_error ) || ! is_array( $ids ) || count( $ids ) > $limit
+			|| array_filter( $ids, static fn( $id ) => ! is_int( $id ) || $id <= 0 ) || count( array_unique( $ids ) ) !== count( $ids ) ) {
+			return new \WP_Error( 'knowledge_unavailable', 'Local query failed.', array( 'status' => 503 ) );
+		}
+		if ( ! Smart_Ask_Projection::visible_posts( $ids ) ) {
+			return new \WP_Error( 'knowledge_denied', 'Access denied.', array( 'status' => 403 ) );
+		}
+		return $ids;
+	}
+
 	/** @phpstan-impure Hooks and anonymous requests can revoke consent during a read. */
 	private static function authorized( callable $grant ): bool {
 		return true === $grant();

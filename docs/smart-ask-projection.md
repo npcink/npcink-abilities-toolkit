@@ -123,3 +123,5 @@
 ### 最近文章审阅样本（迁移前）
 
 Toolbox `b4fb9f86` 的 `Provider_Taxonomy_Tag_Service` 和 `Provider_Internal_Link_Review_Service` 各自查询最近发布的文章，未排除密码，可能在 `run_hosted_ai_site_helper` 中使用其标题或摘录。查询错误也可能按空样本继续。Toolkit `dc505e2` 的 `list-posts` 每页最多 50 条，不能等价替换一次最多 150 条的审阅窗口；500 条统计窗用途不同。计划由 Toolkit 在 PHP 内复用原可见性检查和一次原生查询，Toolbox 保留稀疏判定、预览、外发授权与回执。无新公开工具、不恢复隐藏入口。先升级 Toolkit；缺依赖、查错或撤权不交付。验证密码、权限、空集、失败及两种传输次数。发生范围漂移时停用相关审阅，先核实在途再回退消费者和提供方，不重投旧请求。
+
+本地候选：`Public_Article_Search::recent_ids()` 查询一次 ID 窗口，复用 `Smart_Ask_Projection::visible_posts()` 逐篇复核，不返回正文、不新增 Ability 或默认 MCP 暴露。`tests/recent-article-ids.php` 验证越界、无权、异常、有效空集、密码、重复和正常样本。Toolbox 在传输前重新检查所选 ID。窗口查询次数不等于数据库总请求数，未实测冷缓存开销。
