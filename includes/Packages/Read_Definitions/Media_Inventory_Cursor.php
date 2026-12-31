@@ -42,6 +42,15 @@ final class Media_Inventory_Cursor {
 		if ( ! is_array( $data ) || ! is_array( $data['items'] ?? null ) || ! current_user_can( 'upload_files' ) ) {
 			return $failure;
 		}
+		// A filter may replace post__in results. Never advance on a foreign or duplicate row.
+		$remaining = array_fill_keys( $ids, true );
+		foreach ( $data['items'] as $item ) {
+			$id = $item['attachment_id'] ?? null;
+			if ( ! is_int( $id ) || ! isset( $remaining[ $id ] ) ) {
+				return $failure;
+			}
+			unset( $remaining[ $id ] );
+		}
 		$data['continuation_has_more'] = $more;
 		$data['continuation_after_id'] = $ids ? end( $ids ) : $after;
 		return $data;

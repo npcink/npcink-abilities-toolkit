@@ -3937,6 +3937,7 @@ trait Media_Read_Methods {
 			$args['s'] = $search;
 		}
 		if ( ! empty( $attachment_ids ) ) {
+			$args['cache_results']  = false;
 			$args['post__in']       = array_values( array_map( array( $this, 'absint_value' ), $attachment_ids ) );
 			$args['orderby']        = 'post__in';
 			$args['posts_per_page'] = min( 20, count( $args['post__in'] ) );

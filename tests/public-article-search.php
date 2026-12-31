@@ -8,6 +8,7 @@ require __DIR__ . '/bootstrap.php';
 final class Smart_Ask_Projection {
 	public static function public_match( $id, $query ) {
 		++$GLOBALS['reads'];
+		if ( 'Title' === $query ) { $GLOBALS['posts'][1]->post_password = 'changed'; return null; }
 		if ( 'late' === $query ) { $GLOBALS['active'] = false; }
 		return 'offline' === $query ? null : 'Anonymous ' . $query;
 	}
@@ -17,8 +18,8 @@ function check( $ok ) {
 }
 function get_posts( $args ) {
 	++$GLOBALS['queries'];
-	check( $args['sentence'] && 'post' === $args['post_type'] && 'publish' === $args['post_status'] && false === $args['has_password'] && 6 === $args['numberposts'] );
-	if ( 'error' === $args['s'] ) { $GLOBALS['wpdb']->last_error = 'failed'; return array(); }
+	check( false === $args['cache_results'] && $args['sentence'] && 'post' === $args['post_type'] && 'publish' === $args['post_status'] && false === $args['has_password'] && 6 === $args['numberposts'] );
+	if ( 'error' === $args['s'] && empty( $GLOBALS['retry'] ) ) { $GLOBALS['wpdb']->last_error = 'failed'; return array(); }
 	if ( 'malformed' === $args['s'] ) { return array( 1 ); }
 	if ( 'early' === $args['s'] ) { $GLOBALS['active'] = false; }
 	return 'empty' === $args['s'] ? array() : $GLOBALS['posts'];
@@ -61,3 +62,28 @@ $result = ( new Public_Article_Search() )->search( 'many', $grant );
 check( $result['partial'] && 5 === count( $result['rows'] ) && 8 === $reads );
 echo "Bounded local search, cache, error and revocation passed.\n";
 check( 'keyword_unavailable' === $reader->search( 'malformed', $grant )->get_error_code() );
+
+$posts = array( 1 => $posts[1] );
+$retry = true;
+check( 'Anonymous error' === ( new Public_Article_Search() )->search( 'error', $grant )['rows'][1]['match'] );
+check( array( 'rows' => array(), 'partial' => true ) === ( new Public_Article_Search() )->search( 'Title', $grant ) );
+
+// Simulate the two consecutive Core parse_search hooks on nested and target queries.
+function remove_filter( $hook, $callback, $priority ) {
+	$callbacks = &$GLOBALS['npcink_abilities_toolkit_unit_filters'][ $hook ];
+	unset( $callbacks[ array_search( $callback, $callbacks, true ) ] );
+}
+class Literal_Query {
+	public function query( $args ) {
+		check( '-foo' === $args['s'] && false === $args['cache_results'] );
+		apply_filters( 'post_search_columns', array(), '-foo', new self() );
+		check( '-' === apply_filters( 'wp_query_search_exclusion_prefix', '-' ) );
+		apply_filters( 'post_search_columns', array(), '-foo', $this );
+		check( '' === apply_filters( 'wp_query_search_exclusion_prefix', '-' ) );
+		return $GLOBALS['posts'];
+	}
+}
+class_alias( Literal_Query::class, 'WP_Query' );
+$posts[1]->post_password = '';
+check( 'Anonymous -foo' === ( new Public_Article_Search() )->search( '-foo', $grant )['rows'][1]['match'] );
+check( empty( $GLOBALS['npcink_abilities_toolkit_unit_filters']['post_search_columns'] ) && empty( $GLOBALS['npcink_abilities_toolkit_unit_filters']['wp_query_search_exclusion_prefix'] ) );

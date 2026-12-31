@@ -45,13 +45,19 @@ final class Public_Article_Search {
 		return true === $grant();
 	}
 
+	/** @phpstan-impure A different candidate or an anonymous request can change visibility. */
+	private static function current( int $id ): ?object {
+		$post = get_post( $id );
+		return $post && $id === $post->ID && 'post' === $post->post_type && 'publish' === $post->post_status && '' === $post->post_password
+			&& is_post_publicly_viewable( $post ) && current_user_can( 'read_post', $id ) && current_user_can( 'edit_post', $id ) ? $post : null;
+	}
+
 	public function fragment( int $id, string $query, callable $grant ): ?string {
 		if ( ! self::authorized( $grant ) ) {
 			return null;
 		}
-		$post = get_post( $id );
-		if ( ! self::authorized( $grant ) || ! $post || 'post' !== $post->post_type || 'publish' !== $post->post_status || '' !== $post->post_password
-			|| ! is_post_publicly_viewable( $post ) || ! current_user_can( 'read_post', $id ) || ! current_user_can( 'edit_post', $id ) ) {
+		$post = self::current( $id );
+		if ( ! $post || ! self::authorized( $grant ) ) {
 			return null;
 		}
 		$key = implode( ':', array( get_current_blog_id(), get_current_user_id(), $id, $post->post_modified_gmt, $query ) );
@@ -61,7 +67,7 @@ final class Public_Article_Search {
 			}
 			$this->fragments[ $key ] = Smart_Ask_Projection::public_match( $id, $query );
 		}
-		return self::authorized( $grant ) ? $this->fragments[ $key ] : null;
+		return self::authorized( $grant ) && self::current( $id ) ? $this->fragments[ $key ] : null;
 	}
 
 	/** WordPress filters can replace the expected post objects. */
@@ -77,6 +83,29 @@ final class Public_Article_Search {
 		return true;
 	}
 
+	/** Disable Core's exclusion operator for this search only, not nested queries. */
+	private static function literal_candidates( array $args ): array {
+		$target = new \WP_Query();
+		$literal = false;
+		$columns = static function ( $fields, $text, $query ) use ( $target, &$literal ) {
+			$literal = $target === $query;
+			return $fields;
+		};
+		$prefix = static function ( $value ) use ( &$literal ) {
+			$override = $literal;
+			$literal = false;
+			return $override ? '' : $value;
+		};
+		add_filter( 'post_search_columns', $columns, PHP_INT_MAX, 3 );
+		add_filter( 'wp_query_search_exclusion_prefix', $prefix, PHP_INT_MAX );
+		try {
+			return $target->query( $args + array( 'posts_per_page' => 6, 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
+		} finally {
+			remove_filter( 'post_search_columns', $columns, PHP_INT_MAX );
+			remove_filter( 'wp_query_search_exclusion_prefix', $prefix, PHP_INT_MAX );
+		}
+	}
+
 	/** Rows are keyed by post ID for host-side merging. No total is implied. */
 	public function search( string $query, callable $grant ): array|\WP_Error {
 		if ( ! self::authorized( $grant ) ) {
@@ -87,26 +116,27 @@ final class Public_Article_Search {
 			return new \WP_Error( 'keyword_invalid', 'Invalid phrase.' );
 		}
 		global $wpdb;
-		$posts = get_posts(
-			array(
-				's'                      => $query,
-				'sentence'               => true,
-				'post_type'              => 'post',
-				'post_status'            => 'publish',
-				'has_password'           => false,
-				'numberposts'            => 6,
-				'orderby'                => 'relevance',
-				'suppress_filters'       => false,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
+		$args = array(
+			's'                      => $query,
+			'cache_results'          => false,
+			'sentence'               => true,
+			'post_type'              => 'post',
+			'post_status'            => 'publish',
+			'has_password'           => false,
+			'numberposts'            => 6,
+			'orderby'                => 'relevance',
+			'suppress_filters'       => false,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
 		);
+		$posts = str_starts_with( $query, '-' ) ? self::literal_candidates( $args ) : get_posts( $args );
 		if ( $wpdb->last_error || ! self::valid_candidates( $posts ) ) {
 			return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
 		}
 		if ( ! self::authorized( $grant ) ) {
 			return new \WP_Error( 'knowledge_denied', 'Access revoked.' );
 		}
+		$versions = array();
 		$rows    = array();
 		$partial = count( $posts ) > 5;
 		foreach ( array_slice( $posts, 0, 5 ) as $post ) {
@@ -118,6 +148,12 @@ final class Public_Article_Search {
 				|| ! current_user_can( 'read_post', $id ) || ! current_user_can( 'edit_post', $id ) || ! is_post_publicly_viewable( $post ) ) {
 				continue;
 			}
+			$post = self::current( $id );
+			if ( ! $post ) {
+				$partial = true;
+				continue;
+			}
+			$versions[ $id ] = array( $post->post_modified_gmt, $post->post_title );
 			$link = get_permalink( $post );
 			if ( ! $link ) {
 				continue;
@@ -135,6 +171,14 @@ final class Public_Article_Search {
 			);
 			if ( null !== $match && '' !== $match ) {
 				$rows[ $id ]['match'] = $match;
+			}
+		}
+		// Even title-only rows must still be public after all anonymous reads.
+		foreach ( array_keys( $rows ) as $id ) {
+			$current = self::current( $id );
+			if ( ! $current || $versions[ $id ] !== array( $current->post_modified_gmt, $current->post_title ) ) {
+				unset( $rows[ $id ] );
+				$partial = true;
 			}
 		}
 		if ( ! self::authorized( $grant ) ) {
