@@ -67,3 +67,54 @@ expect_sample( 'knowledge_unavailable' === $sample->verify()->get_error_code() )
 $caps['edit_post'] = false;
 expect_sample( 'knowledge_denied' === $sample->verify()->get_error_code() && 4 === $wpdb->checks );
 echo "Public content sample passed.\n";
+
+// Local-only inventory shares visibility and database checks, not excerpt budgets.
+class WP_Post extends stdClass {}
+function wp_count_posts( $type ) { return $GLOBALS['inventory_counts'] ?? (object) array( 'publish' => 9, 'private' => 2 ); }
+function inventory_denied( $operation ) {
+	try { $operation(); } catch ( RuntimeException|InvalidArgumentException $e ) { return true; }
+	return false;
+}
+$caps['edit_post'] = true;
+$caps['manage_options'] = true;
+$wpdb->last_error = '';
+$page = new WP_Post();
+foreach ( $post as $key => $value ) { $page->$key = $value; }
+$GLOBALS['npcink_abilities_toolkit_unit_style_posts'] = array( 8 => $page );
+$inventory = new Npcink_Abilities_Toolkit\Packages\Read_Definitions\Public_Post_Inventory();
+expect_sample( 2 === $inventory->counts()['page']['private'] );
+foreach ( array( false, new WP_Error( 'failed', 'Failed' ), (object) array( 'draft' => null ), (object) array( 'private' => 'unknown' ), (object) array( 'future' => -1 ) ) as $inventory_counts ) {
+	expect_sample( inventory_denied( fn() => $inventory->counts() ) );
+}
+$inventory_counts = (object) array( 'publish' => '0' );
+expect_sample( 0 === $inventory->counts()['post']['publish'] );
+unset( $inventory_counts );
+expect_sample( array() === $inventory->selected( array() ) );
+expect_sample( inventory_denied( fn() => $inventory->selected( range( 1, 121 ) ) ) );
+$page->post_date = '2020-02-01';
+$page->post_password = '0';
+expect_sample( '' === $inventory->publication_year( 8 ) );
+expect_sample( array() === $inventory->oldest_modified( 50 ) );
+$page->post_password = '';
+expect_sample( array( 8 ) === $inventory->date_ids() );
+expect_sample( array( $page ) === $inventory->selected( array( 8 ) ) );
+expect_sample( '2020' === $inventory->publication_year( 8 ) );
+$wpdb->record = clone $page;
+$inventory->verify();
+$wpdb->record->post_date = '2025-01-01';
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
+$page->post_date = $wpdb->record->post_date;
+expect_sample( inventory_denied( fn() => $inventory->oldest_modified( 50 ) ) );
+expect_sample( inventory_denied( fn() => $inventory->publication_year( 8 ) ) );
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
+$wpdb->record = null;
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
+$wpdb->last_error = 'failed';
+expect_sample( inventory_denied( fn() => $inventory->date_ids() ) );
+$wpdb->last_error = '';
+$sample_blog = 2;
+expect_sample( inventory_denied( fn() => $inventory->verify() ) );
+$sample_blog = 1;
+$caps['manage_options'] = false;
+expect_sample( inventory_denied( fn() => $inventory->counts() ) );
+echo "Local inventory passed.\n";

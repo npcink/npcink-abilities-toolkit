@@ -951,7 +951,7 @@ if ( ! function_exists( 'get_posts' ) ) {
 		if ( $after_id > 0 ) {
 			$posts = array_values( array_filter( $posts, static fn( $post ) => is_object( $post ) && (int) ( $post->ID ?? 0 ) > $after_id ) );
 		}
-		if ( 'ID' === (string) ( $args['orderby'] ?? '' ) ) {
+		if ( 'ID' === ( $args['orderby'] ?? '' ) ) {
 			usort( $posts, static fn( $left, $right ) => (int) ( $left->ID ?? 0 ) <=> (int) ( $right->ID ?? 0 ) );
 			if ( 'DESC' === strtoupper( (string) ( $args['order'] ?? 'ASC' ) ) ) {
 				$posts = array_reverse( $posts );

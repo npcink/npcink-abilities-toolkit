@@ -217,7 +217,7 @@ final class Public_Article_Search {
 		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$fresh = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ID, post_modified_gmt, post_title, post_type FROM $wpdb->posts WHERE ID IN ($in) AND $types AND post_status = 'publish' AND post_password = ''",
+				"SELECT ID, post_modified_gmt, post_title, post_type, post_date FROM $wpdb->posts WHERE ID IN ($in) AND $types AND post_status = 'publish' AND post_password = ''",
 				...$ids
 			)
 		);
@@ -226,7 +226,12 @@ final class Public_Article_Search {
 		}
 		$verified = array();
 		foreach ( $fresh as $record ) {
-			$verified[ (int) $record->ID ] = array( $record->post_modified_gmt, $record->post_title, $record->post_type );
+			$id = (int) $record->ID;
+			$verified[ $id ] = array( $record->post_modified_gmt, $record->post_title, $record->post_type );
+			// Local inventory also binds publication date; legacy search and excerpt tuples do not.
+			if ( isset( $versions[ $id ][3] ) ) {
+				$verified[ $id ][] = $record->post_date ?? null;
+			}
 		}
 		return array_values( array_filter( $ids, static fn( $id ) => ( $verified[ $id ] ?? null ) === $versions[ $id ] ) );
 	}
