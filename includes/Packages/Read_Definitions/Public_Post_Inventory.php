@@ -37,18 +37,25 @@ final class Public_Post_Inventory {
 			$this->check_access();
 			$counts = wp_count_posts( $type );
 			$this->check_query();
-			if ( ! is_object( $counts ) ) {
-				throw new \RuntimeException( 'Invalid post counts.' );
-			}
-			foreach ( array( 'publish', 'draft', 'pending', 'private', 'future' ) as $status ) {
-				$value = property_exists( $counts, $status ) ? $counts->$status : 0;
-				if ( ! ( is_int( $value ) || is_string( $value ) ) || (string) (int) $value !== (string) $value || (int) $value < 0 ) {
-					throw new \RuntimeException( 'Invalid status count.' );
-				}
-				$out[ $type ][ $status ] = (int) $value;
-			}
+			$out[ $type ] = self::status_counts( $counts );
 		}
 		return $out;
+	}
+
+	/** Third-party count filters may return malformed data despite the core signature. */
+	private static function status_counts( mixed $counts ): array {
+		$row = array();
+		if ( ! is_object( $counts ) ) {
+			throw new \RuntimeException( 'Invalid post counts.' );
+		}
+		foreach ( array( 'publish', 'draft', 'pending', 'private', 'future' ) as $status ) {
+			$value = property_exists( $counts, $status ) ? $counts->$status : 0;
+			if ( ! ( is_int( $value ) || is_string( $value ) ) || (string) (int) $value !== (string) $value || (int) $value < 0 ) {
+				throw new \RuntimeException( 'Invalid status count.' );
+			}
+			$row[ $status ] = (int) $value;
+		}
+		return $row;
 	}
 
 	private function query( array $args ): array {
