@@ -83,7 +83,7 @@ foreach ( $post as $key => $value ) { $page->$key = $value; }
 $GLOBALS['npcink_abilities_toolkit_unit_style_posts'] = array( 8 => $page );
 $inventory = new Npcink_Abilities_Toolkit\Packages\Read_Definitions\Public_Post_Inventory();
 expect_sample( 2 === $inventory->counts()['page']['private'] );
-foreach ( array( false, (object) array( 'draft' => null ), (object) array( 'private' => 'unknown' ), (object) array( 'future' => -1 ) ) as $inventory_counts ) {
+foreach ( array( false, new WP_Error( 'failed', 'Failed' ), (object) array( 'draft' => null ), (object) array( 'private' => 'unknown' ), (object) array( 'future' => -1 ) ) as $inventory_counts ) {
 	expect_sample( inventory_denied( fn() => $inventory->counts() ) );
 }
 $inventory_counts = (object) array( 'publish' => '0' );

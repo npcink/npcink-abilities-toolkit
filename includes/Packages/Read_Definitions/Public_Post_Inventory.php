@@ -45,7 +45,7 @@ final class Public_Post_Inventory {
 	/** Third-party count filters may return malformed data despite the core signature. */
 	private static function status_counts( mixed $counts ): array {
 		$row = array();
-		if ( ! is_object( $counts ) ) {
+		if ( ! $counts instanceof \stdClass ) {
 			throw new \RuntimeException( 'Invalid post counts.' );
 		}
 		foreach ( array( 'publish', 'draft', 'pending', 'private', 'future' ) as $status ) {
