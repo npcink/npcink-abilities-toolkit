@@ -149,3 +149,9 @@ Toolkit `011f002`、WordPress 7.2、MySQL、官方 MCP Adapter 0.7.4。首次挂
 **同日补验，取代上述片段待验结论。** 另建独立 119 WordPress 7.2，使用 `37bf1ee`，仅启用 Toolkit 和 MCP Adapter 0.7.4。在预览入口完成浏览器授权后，仅把合成站的 home 与 siteurl 同时切换至容器内自身 HTTP 原点。匿名 REST 返回 200，未修改 HTTP 防护、读取实现或响应。SDK 经 stdio 搜索仅正文包含的短语，四篇同词文章只返回无密码的公开文章（ID 5）及其正确 `match`，`partial=false`，未返回私密、密码或草稿文章。这证明可回访站点的正文读取，不代表外部客户端可以打开该容器内部链接。原预览域名不可回访时仍应按不完整处理。
 
 **复审修正。** 只在传给 WordPress 搜索时补一层转义，片段、标题仍匹配原始短语。匿名回访后保留逐篇能力检查，并对拟交付的 1–5 个 ID 一次查库核对公开状态、密码、版本和标题，不依赖同请求的旧对象缓存。已变化的行不返回，标记不完整；核对失败返回 `keyword_unavailable`，不能当成零命中。无拟交付行不增加查询，不重复计次。离线回归覆盖数据库与对象缓存不一致、批量次数、查询失败和反斜杠。这是交付前的状态检查，不是跨请求事务锁。
+
+### 公开文章与页面抽样：迁移前记录
+
+基线 Toolkit `58adce8`、Toolbox `51f3626c`。Toolbox `Provider_Content_Collector_Service::collect_hosted_ai_site_snapshot` 的三次 `get_posts` 只要求 publish，合成密码文章原文进入了 `content_snapshot_suggestions` 模拟请求，不代表生产外发。`recent_ids` 只按文章日期取 post，不能代替按更新顺序读取 post/page。拟由 Toolkit 提供有界、无密码、逐项授权的更新窗口，复用 `Smart_Ask_Projection::public_article_text` 匿名读取，复用搜索的交付前查库，保留搜索仅 post、最多五项与部分结果语义。不得新增公开 Ability、继承外发权、索引、计费或自动补查。分组和外发决定留给 Toolbox。
+
+验证：正常、密码、页面、空集、查询及匿名失败、撤权、缓存与数据库不一致、旧宿主和搜索回归。若不满足，停止抽样交付，先撤消费者再回退 Toolkit，禁止恢复原文外发。只有实际调用或失败证据才扩大范围。
