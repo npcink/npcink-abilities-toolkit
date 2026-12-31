@@ -105,6 +105,7 @@
     "test:all": [
       "@php tests/workspace-readonly-pilot.php",
       "@php tests/smart-ask.php",
+      "@php tests/public-article-search.php",
       "@test:temporary-media-backup",
       "@validate:composer",
       "@audit:composer",
