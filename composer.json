@@ -108,6 +108,7 @@
       "@php tests/public-article-search.php",
       "@php tests/article-search-mcp.php",
       "@php tests/recent-article-ids.php",
+      "@php tests/public-content-sample.php",
       "@php tests/media-inventory-cursor.php",
       "@test:temporary-media-backup",
       "@validate:composer",

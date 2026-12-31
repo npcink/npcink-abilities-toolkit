@@ -121,7 +121,6 @@ final class Public_Article_Search {
 		if ( '' === $query || strlen( $query ) > 720 ) {
 			return new \WP_Error( 'keyword_invalid', 'Invalid phrase.' );
 		}
-		global $wpdb;
 		$args = array(
 			's'                      => addslashes( $query ), // Core strips one layer in parse_search().
 			'cache_results'          => false,
@@ -159,7 +158,7 @@ final class Public_Article_Search {
 				$partial = true;
 				continue;
 			}
-			$versions[ $id ] = array( $post->post_modified_gmt, $post->post_title );
+			$versions[ $id ] = array( $post->post_modified_gmt, $post->post_title, $post->post_type );
 			$link = get_permalink( $post );
 			if ( ! $link ) {
 				continue;
@@ -182,7 +181,7 @@ final class Public_Article_Search {
 		// Even title-only rows must still be public after all anonymous reads.
 		foreach ( array_keys( $rows ) as $id ) {
 			$current = self::current( $id );
-			if ( ! $current || $versions[ $id ] !== array( $current->post_modified_gmt, $current->post_title ) ) {
+			if ( ! $current || $versions[ $id ] !== array( $current->post_modified_gmt, $current->post_title, $current->post_type ) ) {
 				unset( $rows[ $id ] );
 				$partial = true;
 			}
@@ -190,22 +189,12 @@ final class Public_Article_Search {
 		// A concurrent edit need not invalidate this request's object cache.
 		if ( $rows ) {
 			$ids = array_keys( $rows );
-			$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-			$fresh = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT ID, post_modified_gmt, post_title FROM $wpdb->posts WHERE ID IN ($in) AND post_type = 'post' AND post_status = 'publish' AND post_password = ''",
-					...$ids
-				)
-			);
-			if ( self::query_failed() || ! is_array( $fresh ) ) {
-				return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
-			}
-			$verified = array();
-			foreach ( $fresh as $record ) {
-				$verified[ (int) $record->ID ] = array( $record->post_modified_gmt, $record->post_title );
+			$verified = self::unchanged_ids( array_intersect_key( $versions, $rows ) );
+			if ( $verified instanceof \WP_Error ) {
+				return $verified;
 			}
 			foreach ( $ids as $id ) {
-				if ( ( $verified[ $id ] ?? null ) !== $versions[ $id ] ) {
+				if ( ! in_array( $id, $verified, true ) ) {
 					unset( $rows[ $id ] );
 					$partial = true;
 				}
@@ -215,6 +204,31 @@ final class Public_Article_Search {
 			return new \WP_Error( 'knowledge_denied', 'Access revoked.' );
 		}
 		return array( 'rows' => $rows, 'partial' => $partial );
+	}
+
+	/** @internal Bypass stale post objects; only compare already selected versions, never grant access. */
+	public static function unchanged_ids( array $versions, bool $pages = false ): array|\WP_Error {
+		global $wpdb;
+		$ids = array_keys( $versions );
+		if ( ! $ids || count( $ids ) > ( $pages ? 18 : 5 ) || array_filter( $ids, static fn( $id ) => ! is_int( $id ) || $id < 1 ) ) {
+			return new \WP_Error( 'keyword_unavailable', 'Invalid window.' );
+		}
+		$types = $pages ? "post_type IN ('post','page')" : "post_type = 'post'";
+		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$fresh = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_modified_gmt, post_title, post_type FROM $wpdb->posts WHERE ID IN ($in) AND $types AND post_status = 'publish' AND post_password = ''",
+				...$ids
+			)
+		);
+		if ( self::query_failed() || ! is_array( $fresh ) ) {
+			return new \WP_Error( 'keyword_unavailable', 'Local query failed.' );
+		}
+		$verified = array();
+		foreach ( $fresh as $record ) {
+			$verified[ (int) $record->ID ] = array( $record->post_modified_gmt, $record->post_title, $record->post_type );
+		}
+		return array_values( array_filter( $ids, static fn( $id ) => ( $verified[ $id ] ?? null ) === $versions[ $id ] ) );
 	}
 
 	/** One non-autoloaded counter shared by all workers and both destinations. */

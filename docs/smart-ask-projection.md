@@ -155,3 +155,5 @@ Toolkit `011f002`、WordPress 7.2、MySQL、官方 MCP Adapter 0.7.4。首次挂
 基线 Toolkit `58adce8`、Toolbox `51f3626c`。Toolbox `Provider_Content_Collector_Service::collect_hosted_ai_site_snapshot` 的三次 `get_posts` 只要求 publish，合成密码文章原文进入了 `content_snapshot_suggestions` 模拟请求，不代表生产外发。`recent_ids` 只按文章日期取 post，不能代替按更新顺序读取 post/page。拟由 Toolkit 提供有界、无密码、逐项授权的更新窗口，复用 `Smart_Ask_Projection::public_article_text` 匿名读取，复用搜索的交付前查库，保留搜索仅 post、最多五项与部分结果语义。不得新增公开 Ability、继承外发权、索引、计费或自动补查。分组和外发决定留给 Toolbox。
 
 验证：正常、密码、页面、空集、查询及匿名失败、撤权、缓存与数据库不一致、旧宿主和搜索回归。若不满足，停止抽样交付，先撤消费者再回退 Toolkit，禁止恢复原文外发。只有实际调用或失败证据才扩大范围。
+
+本地实现以 `cfbfc25` 为归档点。`Public_Content_Sample` 每次任务持有站点、用户和最多 18 个版本，按修改时间取得 ID，匿名正文只投影摘要，不从登录态补齐。投递前 `verify()` 再验读写权限，和关键词搜索共用 `Public_Article_Search::unchanged_ids` 的一次数据库核对。样本任一项失效停止整次交付，搜索仍按行标记不完整。`tests/public-content-sample.php` 覆盖页面、密码、窗口异常、站点切换、匿名失败、旧对象和查询失败；跨仓合成样本同一项归三组只匿名读一次。未验真实供应商、生产和大样本回访耗时。
