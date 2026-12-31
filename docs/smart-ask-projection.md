@@ -137,3 +137,11 @@ Toolkit `f3e374b` 提供本地查询，Toolbox `1019365f` 的 `Daily_Article_Acc
 普通站点由“AI 能力集”中的 `Article_Search_Access` 管理一个本站账号，`Article_Search_Mcp` 按需注册，默认目录不增加工具。仅 MCP Adapter 执行入口可提交一次匹配当前站点、账号和参数的请求，不开放直接 REST。工具描述可能被客户端发现，发现不授予执行权。每次执行前和交付前复核；本地查询使用同一 `Public_Article_Search`，无 Cloud 调用、商业计费、文章写入或异步回执。匿名片段仍依赖本站可用的公开响应，客户端模型可能收费。Workspace 继续由 Toolbox 授权。先撤销旧许可、升级 Toolkit 再升级 Toolbox，最后显式选人；旧 Toolbox 或配对试点在场时不接管。停用不是撤销；切换宿主前先关闭原授权并断开长连接。新版 Toolbox 卸载不清理 Toolkit 的授权和计数，卸载 Toolkit 清理这两项，不代替撤销 Workspace。
 
 `tests/article-search-mcp.php` 在 WordPress 替身中启动插件，覆盖默认关闭、管理员表单、同名冲突、执行绑定、撤权、错误与空集。模拟十次预留后第十一次被拒，未再查文章。设置 `NPCINK_TEST_MCP_ROOT` 指向解压的官方 MCP Adapter 0.7.4，实载发现、权限和执行类通过，无 Toolbox、Governance Core 或 Addon。跨仓模拟同站 Workspace 一次与 MCP 六次用完剩余七次。两仓卸载脚本离线通过。未验证真实 WordPress 设置保存、并发数据库、外部客户端及生产，不据此放开试点。
+
+### 119 独立预览验收（2026-12-31，未发布）
+
+Toolkit `011f002`、WordPress 7.2、MySQL、官方 MCP Adapter 0.7.4。首次挂载官方插件目录不符合共存检查，未安装即回收；重新按模板只读挂载候选插件，官方依赖置于会话 WordPress 临时文件系统。未接常驻站、Cloud、治理插件或真实模型。以下结果取代上段对应的未验项。
+
+- 初始仅启用 Toolkit 和 Adapter，未授权时未注册。PC 浏览器登录合成管理员，设置从关闭保存为指定账号。MCP TypeScript SDK 1.32.3 通过实际 WP-CLI stdio 发现并执行。同词四篇合成文章只返回公开无密码的 ID 4，不含私密、草稿或密码文章。省略模式和 hybrid 拒绝；不存在的词为空且 `partial=false`。数据库共计两次。后台关闭后原连接下一次返回 `Permission denied`。
+- 加装 Toolbox `4dfd8263` 和官方 AI 1.6.0，分别保存账号。官方回合上下文内一次查询后，三个独立 MCP 客户端各发四次，九次成功、三次限流，数据库同分钟计数十。关闭 Workspace 后 MCP 可读。停用、执行 Toolbox 卸载钩子后仍可读；撤销 MCP 后重启 Toolbox 未恢复授权。Toolkit 卸载后两项键均不存在。只读挂载用 `--skip-delete`，未验证插件文件删除。
+- **正文片段仍未验通**：同一公开 REST 内容由匿名浏览器读取为 200，WordPress 容器访问本站预览域名和端口则 cURL 7（入口只在客户端设备监听）。两入口均返回标题、链接、`partial=true`，没有 `match`。不是未命中，不得以登录态正文替代。仅在 WordPress 能直接匿名回访本站的隔离环境补验片段。不代表对话模型自主选工具或生产验收。临时入口、容器、项目网络与私有材料已回收。
