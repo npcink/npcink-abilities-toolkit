@@ -159,3 +159,7 @@ Toolkit `011f002`、WordPress 7.2、MySQL、官方 MCP Adapter 0.7.4。首次挂
 本地实现以 `cfbfc25` 为归档点。`Public_Content_Sample` 每次任务持有站点、用户和最多 18 个版本，按修改时间取得 ID，匿名正文只投影摘要，不从登录态补齐。投递前 `verify()` 再验读写权限，和关键词搜索共用 `Public_Article_Search::unchanged_ids` 的一次数据库核对。样本任一项失效停止整次交付，搜索仍按行标记不完整。`tests/public-content-sample.php` 覆盖页面、密码、窗口异常、站点切换、匿名失败、旧对象和查询失败；跨仓合成样本同一项归三组只匿名读一次。未验真实供应商、生产和大样本回访耗时。
 
 复审补验：连续 50,000 个汉字在空白分词环境下可穿透词数限制；清洗后再按 UTF-8 截取 320 / 540 字符。配对过滤器与 Addon 模拟接收端均未收到尾部标记。
+
+### Public post inventory: decision before replacement
+
+At `99d1faa` the anonymous sample reader is limited to 18 excerpts and keyword search to five posts. Neither supplies filtered publication-date IDs, up to 120 local structural checks or the 50 oldest modified posts/pages. Toolbox `3df54fc2` selected published but password-protected titles in two simulated QA requests. Plan: share local post eligibility, filtered inventory, status counts and final version checks here, without exposing a new ability, returning bodies to clients, changing search grants or issuing anonymous requests per item. The host retains selection, transport and authorization. Check empty vs failed reads, filters, limits, stale passwords and revoked access with both consumers. Roll back the consumer first with unsafe delivery stopped, then revert this reader only after checking remaining callers. Reopen only for a failing task or changed consumer contract.
