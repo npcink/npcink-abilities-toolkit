@@ -10,20 +10,28 @@ namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
 defined( 'ABSPATH' ) || exit;
 
 trait Public_Article_Markdown {
-	private static function markdown_converter(): ?string {
+	private static function markdown_converter(): ?callable {
 		$converter = 'WordPress\AI\Experiments\Markdown_Feeds\Markdown_Converter';
-		return function_exists( 'mb_strcut' ) && method_exists( '\WP_HTML_Processor', 'get_current_depth' )
-			&& class_exists( 'IntlBreakIterator' ) && class_exists( $converter ) && method_exists( $converter, 'convert' ) ? $converter : null;
+		if ( ! function_exists( 'mb_strcut' ) || ! class_exists( 'IntlBreakIterator' ) || ! class_exists( $converter ) ) {
+			return null;
+		}
+		$convert = array( new $converter(), 'convert' );
+		return is_callable( $convert ) ? $convert : null;
 	}
 
 	public static function supports_article_markdown(): bool {
 		return null !== self::markdown_converter();
 	}
 
+	/** @phpstan-impure Anonymous fetch and conversion may run hooks that change access. */
+	private static function may_read_article( int $id ): bool {
+		return self::visible( $id ) && current_user_can( 'manage_options' );
+	}
+
 	/** Public rendered HTML only. Keep version evidence local, never send destinations. */
 	public static function public_article_markdown( int $id, int $offset, ?string $version ): ?array {
 		$converter = self::markdown_converter();
-		if ( null === $converter || ! self::visible( $id ) || ! current_user_can( 'manage_options' ) ) {
+		if ( null === $converter || ! self::may_read_article( $id ) ) {
 			return null;
 		}
 		$html = ( new self() )->public_html( $id );
@@ -65,11 +73,11 @@ trait Public_Article_Markdown {
 		$address = '~https?://[^\s<>"\'，。；、！？「」『』]*~iu';
 		$safe = preg_replace( $address, '〔网址已省略〕', $safe );
 		if ( null === $safe ) { return null; }
-		$body = preg_replace( $address, '〔网址已省略〕', ( new $converter() )->convert( $safe ) );
+		$body = preg_replace( $address, '〔网址已省略〕', $converter( $safe ) );
 		if ( null === $body ) { return null; }
 		$digest = hash( 'sha256', $html . "\0" . $body );
 		if ( '' === $body || $offset < 0 || $offset >= strlen( $body ) || ( 0 === $offset ? null !== $version : $digest !== $version )
-			|| ! mb_check_encoding( substr( $body, $offset ), 'UTF-8' ) || ! self::visible( $id ) || ! current_user_can( 'manage_options' ) ) {
+			|| ! mb_check_encoding( substr( $body, $offset ), 'UTF-8' ) || ! self::may_read_article( $id ) ) {
 			return null;
 		}
 		$remaining = substr( $body, $offset );
