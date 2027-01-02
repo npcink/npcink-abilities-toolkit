@@ -48,10 +48,7 @@ trait Public_Article_Markdown {
 				continue;
 			}
 			if ( '#text' === $tag ) {
-				// A destination can also be visible text, including in code examples.
-				$text = preg_replace( '~https?://[^\s<>"\'，。；、！？「」『』]+~iu', '〔网址已省略〕', $parser->get_modifiable_text() );
-				if ( null === $text ) { return null; }
-				$safe .= htmlspecialchars( $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+				$safe .= htmlspecialchars( $parser->get_modifiable_text(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 			} elseif ( 'A' === $tag ) {
 				$href = $parser->get_attribute( 'href' );
 				if ( ! $parser->is_tag_closer() && is_string( $href ) && '' !== trim( $href ) ) {
@@ -64,7 +61,12 @@ trait Public_Article_Markdown {
 			}
 		}
 		if ( $parser->get_last_error() || $parser->paused_at_incomplete_token() ) { return null; }
-		$body = ( new $converter() )->convert( $safe );
+		// Omitted inline tags can join URL fragments. Redact before wrapping and after rendering, never per page.
+		$address = '~https?://[^\s<>"\'，。；、！？「」『』]*~iu';
+		$safe = preg_replace( $address, '〔网址已省略〕', $safe );
+		if ( null === $safe ) { return null; }
+		$body = preg_replace( $address, '〔网址已省略〕', ( new $converter() )->convert( $safe ) );
+		if ( null === $body ) { return null; }
 		$digest = hash( 'sha256', $html . "\0" . $body );
 		if ( '' === $body || $offset < 0 || $offset >= strlen( $body ) || ( 0 === $offset ? null !== $version : $digest !== $version )
 			|| ! mb_check_encoding( substr( $body, $offset ), 'UTF-8' ) || ! self::visible( $id ) || ! current_user_can( 'manage_options' ) ) {
