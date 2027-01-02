@@ -12,9 +12,11 @@ use Npcink_Abilities_Toolkit\Plugin;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/Preflight_Batch.php';
+require_once __DIR__ . '/Public_Article_Markdown.php';
 
 final class Smart_Ask_Projection {
 	use Preflight_Batch;
+	use Public_Article_Markdown;
 
 	/** Reviewed identifier-only reads. Membership is not permission to execute or export. */
 	private const PUBLIC_IDENTIFIERS = array(
@@ -1178,7 +1180,7 @@ final class Smart_Ask_Projection {
 	}
 
 	/** Both paths are independent anonymous requests. Never render in the operator session. */
-	private function public_body( int $id, bool $include_links = true ): ?string {
+	private function public_html( int $id ): ?string {
 		$route = 'wp/v2/' . ( 'page' === get_post_type( $id ) ? 'pages/' : 'posts/' ) . $id;
 		$url = add_query_arg( array( 'context' => 'view', '_fields' => 'id,content.rendered,content.protected' ), rest_url( $route ) );
 		if ( ! str_starts_with( $url, home_url( '/' ) ) || ! function_exists( 'mb_strlen' ) ) {
@@ -1211,6 +1213,12 @@ final class Smart_Ask_Projection {
 		if ( ! is_string( $html ) || ! self::visible( $id ) ) {
 			return null;
 		}
+		return $html;
+	}
+
+	private function public_body( int $id, bool $include_links = true ): ?string {
+		$html = $this->public_html( $id );
+		if ( null === $html ) { return null; }
 		$html = preg_replace( '~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|tr|td|th|blockquote|pre|section))>~i', "$0\n", $html );
 		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$text = preg_replace( array( '/\R/u', '/[^\S\n]+/u', '/ *\n */', '/\n{3,}/' ), array( "\n", ' ', "\n", "\n\n" ), $text );

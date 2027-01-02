@@ -167,3 +167,9 @@ At `99d1faa` the anonymous sample reader is limited to 18 excerpts and keyword s
 Implemented after `d0331a3`: `Public_Post_Inventory` is an internal administrator-only local reader. It retains host filters, excludes password-protected posts/pages, returns candidate IDs in publication order, checks at most 120 selected posts or 50 by modification, and checks dates for up to six stratum endpoints used by Toolbox. `counts()` retains the five site status buckets. The host must call `verify()` for each delivery (database comparisons in groups of 18). Empty selections do not broaden the query. `tests/public-content-sample.php` and paired Toolbox REST fixtures cover access changes, stale records, query failure, empty selection and one mock dispatch per successful QA. No model, anonymous body fetch, write or background job. Full-site latency and live integration remain unverified.
 
 Review follow-up: repeated observations must agree with the first version. The inventory tuple includes local publication date, compared by the existing fresh query; three-field search and anonymous sample tuples are unchanged. Malformed count containers and invalid supplied values are rejected rather than reported as zero. Covered by the same local inventory test, including date-only changes, overlapping reads and valid sparse zero counts.
+
+### 2027-01-02｜托管阅读离线候选
+
+基线 `0cb2374` 的 `public_article_text` 丢弃链接结构，`get-post` 又会追加原始地址。#19025 的节选被误判为全文，不能把这两条旧路径直接用于新的阅读契约。保留原调用方；在同一匿名读取后按需投影标题、代码和匿名链接/图片标记。复用 WordPress AI 转换器与 `limit_body`，不注册能力、不读取后台原文、不新增存储或发版。验证真实转换器、跨仓合成任务、截断、撤权和变更；回退先停新请求，不迁移或重发在途。
+
+本地结果：`composer test:all`、PHPStan 和边界检查通过。Cloud `test_managed_agent_shared.py -k markdown` 以合成文章加载真实 WP HTML Processor 与 AI 转换器，标题、代码、匿名标记和末段证据可见；转换器可能折行，忽略换行后中文与表情完整。全文变更或转草稿均未提交续段。只证明本地投影与回放，不证明模型判断或站点兼容。
