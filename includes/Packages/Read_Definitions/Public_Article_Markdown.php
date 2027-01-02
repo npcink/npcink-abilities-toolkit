@@ -10,11 +10,20 @@ namespace Npcink_Abilities_Toolkit\Packages\Read_Definitions;
 defined( 'ABSPATH' ) || exit;
 
 trait Public_Article_Markdown {
+	private static function markdown_converter(): ?string {
+		$converter = 'WordPress\AI\Experiments\Markdown_Feeds\Markdown_Converter';
+		return function_exists( 'mb_strcut' ) && method_exists( '\WP_HTML_Processor', 'get_current_depth' )
+			&& class_exists( 'IntlBreakIterator' ) && class_exists( $converter ) && method_exists( $converter, 'convert' ) ? $converter : null;
+	}
+
+	public static function supports_article_markdown(): bool {
+		return null !== self::markdown_converter();
+	}
+
 	/** Public rendered HTML only. Keep version evidence local, never send destinations. */
 	public static function public_article_markdown( int $id, int $offset, ?string $version ): ?array {
-		$converter = 'WordPress\\AI\\Experiments\\Markdown_Feeds\\Markdown_Converter';
-		if ( ! self::visible( $id ) || ! current_user_can( 'manage_options' ) || ! function_exists( 'mb_strcut' )
-			|| ! method_exists( '\WP_HTML_Processor', 'get_current_depth' ) || ! class_exists( 'IntlBreakIterator' ) || ! class_exists( $converter ) ) {
+		$converter = self::markdown_converter();
+		if ( null === $converter || ! self::visible( $id ) || ! current_user_can( 'manage_options' ) ) {
 			return null;
 		}
 		$html = ( new self() )->public_html( $id );
@@ -39,7 +48,10 @@ trait Public_Article_Markdown {
 				continue;
 			}
 			if ( '#text' === $tag ) {
-				$safe .= htmlspecialchars( $parser->get_modifiable_text(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+				// A destination can also be visible text, including in code examples.
+				$text = preg_replace( '~https?://[^\s<>"\'，。；、！？「」『』]+~iu', '〔网址已省略〕', $parser->get_modifiable_text() );
+				if ( null === $text ) { return null; }
+				$safe .= htmlspecialchars( $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 			} elseif ( 'A' === $tag ) {
 				$href = $parser->get_attribute( 'href' );
 				if ( ! $parser->is_tag_closer() && is_string( $href ) && '' !== trim( $href ) ) {
@@ -47,7 +59,7 @@ trait Public_Article_Markdown {
 				}
 			} elseif ( 'IMG' === $tag ) {
 				$safe .= '〔图片' . ++$images . '〕';
-			} elseif ( in_array( $tag, array( 'P', 'BR', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'CODE', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'EM', 'STRONG' ), true ) ) {
+			} elseif ( in_array( $tag, array( 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD', 'P', 'BR', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'CODE', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'EM', 'STRONG' ), true ) ) {
 				$safe .= ( $parser->is_tag_closer() ? '</' : '<' ) . $tag . '>';
 			}
 		}
